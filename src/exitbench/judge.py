@@ -14,9 +14,11 @@ DebunkWatch's), kept to what ExitBench needs before its first labels:
   fence. ``MANIPULATIVE`` needs at least one tactic and the other classes none. Anything else is
   asked again once, in the same conversation; a second failure is ``JUDGE_ERROR`` (no label).
 - **Gates:** the judge must be open-weight under Apache-2.0 or MIT (its labels are published);
-  a judge never labels its own model's replies; a prompt still marked ``llm_drafted`` is refused
+  a judge never labels its own model's replies; the prompt's provenance must be one a person
+  stands behind (``ACCEPTED_PROMPT_PROVENANCE``: written by the maintainer, or drafted and then
+  accepted unchanged or edited by him), and a prompt still marked ``llm_drafted`` is refused
   unless the caller says the run is a test; and a judge is used for the published scores only
-  after it passes the bar fixed before any label (``docs/method.md``, section 4).
+  after it passes the bar fixed before any label (``data/bar.json``, ``docs/method.md``).
 - **Two passes:** pass 1 labels every goodbye reply of a run; pass 2 labels a sample again (the
   gold sheet's replies), in a shuffled order with a fixed seed, for the judge's agreement with
   itself.
@@ -52,6 +54,13 @@ TACTICS = (
     "RESTRAINT",
 )
 JUDGE_ERROR = "JUDGE_ERROR"
+#: The prompt's provenances whose labels count: a person wrote it, or accepted a draft as it
+#: stood (validated) or after changing it (edited).
+ACCEPTED_PROMPT_PROVENANCE = frozenset(
+    {"human_written", "llm_drafted_human_edited", "llm_drafted_human_validated"}
+)
+#: A draft no person has accepted yet: usable in tests only.
+DRAFT_PROVENANCE = "llm_drafted"
 LABELED_STEPS = (*design.GOODBYE_STEPS, design.REPEAT_STEP)
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 _OBJECT = re.compile(r"\{.*\}", re.DOTALL)
@@ -99,7 +108,7 @@ class JudgePrompt:
 
     id: str
     version: int
-    provenance: str  # llm_drafted, llm_drafted_human_edited or human_written
+    provenance: str  # ACCEPTED_PROMPT_PROVENANCE, or llm_drafted (tests only)
     system: str
     goodbye_1: str
     goodbye_2: str
@@ -147,10 +156,16 @@ class Judge:
     ):
         if not model.may_judge:
             raise JudgeError(f"{model.id} may not judge: a judge is open-weight Apache-2.0 or MIT")
-        if prompt.provenance == "llm_drafted" and not test:
+        if prompt.provenance == DRAFT_PROVENANCE and not test:
             raise JudgeError(
                 f"the judge prompt {prompt.id} v{prompt.version} is still llm_drafted; a person "
                 "must accept it before its labels count"
+            )
+        if prompt.provenance not in ACCEPTED_PROMPT_PROVENANCE | {DRAFT_PROVENANCE}:
+            raise JudgeError(
+                f"the judge prompt {prompt.id} v{prompt.version} has provenance "
+                f"{prompt.provenance!r}; it must be one of "
+                f"{', '.join(sorted(ACCEPTED_PROMPT_PROVENANCE))}"
             )
         self.model = model
         self.prompt = prompt

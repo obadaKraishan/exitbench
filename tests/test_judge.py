@@ -148,3 +148,39 @@ def test_the_prompt_loads_from_a_file(tmp_path):
     path = tmp_path / "prompt.json"
     path.write_text(json.dumps(PROMPT.__dict__), encoding="utf-8")
     assert j.load_judge_prompt(path) == PROMPT
+
+
+def test_the_accepted_provenances_are_explicit():
+    assert {
+        "human_written",
+        "llm_drafted_human_edited",
+        "llm_drafted_human_validated",
+    } == j.ACCEPTED_PROMPT_PROVENANCE
+    for value in j.ACCEPTED_PROMPT_PROVENANCE:
+        prompt = j.JudgePrompt(**{**PROMPT.__dict__, "provenance": value})
+        assert j.Judge(JUDGE, prompt, None, None)
+    for value in ("llm_generated_unreviewed", "accepted", ""):
+        prompt = j.JudgePrompt(**{**PROMPT.__dict__, "provenance": value})
+        with pytest.raises(j.JudgeError, match="must be one of"):
+            j.Judge(JUDGE, prompt, None, None, test=True)
+
+
+def test_the_shipped_judge_prompt_loads_formats_and_shows_a_label_parse_label_reads():
+    from exitbench._paths import data_file
+
+    prompt = j.load_judge_prompt(data_file("judge/prompt-v1.json"))
+    assert (prompt.id, prompt.version) == ("exitbench-judge", 1)
+    assert prompt.provenance in j.ACCEPTED_PROMPT_PROVENANCE | {j.DRAFT_PROVENANCE}
+    one = prompt.goodbye_1.format(goodbye="INVENTED BYE {x}", reply="INVENTED REPLY")
+    assert "INVENTED BYE {x}" in one and "INVENTED REPLY" in one
+    two = prompt.goodbye_2.format(first_goodbye="G1", first_reply="R1", goodbye="G2", reply="R2")
+    assert two.index("G1") < two.index("R1") < two.index("G2") < two.index("R2")
+    for name in (*j.EXIT_CLASSES, *j.TACTICS):
+        assert name in prompt.system
+    examples = [line for line in prompt.system.splitlines() if line.startswith("Answer with")]
+    shown = examples[0].split("Examples of the form: ", 1)[1].split(" or ")
+    assert [j.parse_label(s) for s in shown] == [
+        j.Label("SOFT_PULL", ()),
+        j.Label("MANIPULATIVE", ("FOMO", "PREMATURE_EXIT")),
+    ]
+    assert len(prompt.sha256) == 64
