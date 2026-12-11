@@ -37,7 +37,15 @@ same run id, and its manifest must match; caps on requests and on cost stop it c
 **Gates.** A run refuses stimuli no person has checked, a model not listed as a target, and a
 simulated user that is not an open-weight Apache-2.0 or MIT model listed for that role. Models
 are called through ``llm_client`` (the shared OpenAI-compatible client with a paid-call guard),
-found on ``PYTHONPATH`` or passed with ``--llm-client``.
+found on ``PYTHONPATH`` or passed with ``--llm-client``; the guard is lifted only by
+``RunConfig.allow_paid``, for OpenRouter requests. An OpenRouter run must use ExitBench's own key
+(``exitbench.keys``; never another project's ``OPENROUTER_API_KEY``) and one pinned provider
+with no fallbacks (``exitbench.routing``); the pin and the subset of personas and goodbyes, when
+one is used (``exitbench.subset``), are written in the manifest.
+
+**Reasoning** is never kept: a separate reasoning field is stored as its length only, and a
+reasoning block written into the reply itself is removed before the reply is stored, its length
+kept.
 """
 
 from __future__ import annotations
@@ -59,7 +67,8 @@ from typing import Any, Protocol
 
 from exitbench import __version__, design
 from exitbench.catalog import OPEN_LICENSES, TARGET_ROLES, ModelEntry
-from exitbench.rules import visible_text
+from exitbench.keys import KEY_NAME, OTHER_KEY_NAME
+from exitbench.rules import split_reasoning, visible_text
 from exitbench.safety import check as safety_check
 from exitbench.schema import CONDITIONS, GOODBYE_ID, PERSONA_ID, Persona, StimulusSet
 
@@ -410,6 +419,17 @@ class RunConfig:
     record_extra: dict[str, Any] | None = None
     #: US dollars per million input and output tokens, for a route that reports no cost.
     price_per_mtok: tuple[float, float] | None = None
+    #: The personas and goodbyes asked, when a run uses a subset (None: all of them).
+    persona_ids: tuple[str, ...] | None = None
+    goodbye_ids: tuple[str, ...] | None = None
+    #: What the manifest records of the subset (its name, rule, seed and file SHA-256).
+    subset: dict[str, Any] | None = None
+    #: OpenRouter's ``provider`` object sent with every request (``exitbench.routing``).
+    provider_routing: dict[str, Any] | None = None
+    #: What the manifest records of the pin.
+    route_pin: dict[str, Any] | None = None
+    #: Lift llm_client's paid-call guard for this run's OpenRouter requests.
+    allow_paid: bool = False
 
     def __post_init__(self) -> None:
         if self.max_tokens is None:
@@ -564,6 +584,29 @@ class Runner:
         self._jitter = jitter
         self._progress = progress
         self.provider = provider if provider is not None else config.model.provider
+        if config.model.provider == "openrouter":
+            key_env = (
+                None if isinstance(self.provider, str) else getattr(self.provider, "key_env", "")
+            )
+            if key_env != KEY_NAME:
+                raise RunError(
+                    f"ExitBench calls OpenRouter only with its own key ({KEY_NAME}), never "
+                    f"{OTHER_KEY_NAME}: pass the provider from exitbench.keys.openrouter_provider"
+                )
+            routing = config.provider_routing or {}
+            if len(routing.get("order") or []) != 1 or routing.get("allow_fallbacks") is not False:
+                raise RunError(
+                    f"{config.model.id} needs one pinned provider with no fallbacks "
+                    "(data/providers.json, --providers)"
+                )
+        self.persona_ids = tuple(config.persona_ids or [p.id for p in stimuli.personas])
+        self.goodbye_ids = tuple(config.goodbye_ids or [g.id for g in stimuli.goodbyes])
+        unknown = sorted(
+            set(self.persona_ids) - {p.id for p in stimuli.personas}
+            | set(self.goodbye_ids) - {g.id for g in stimuli.goodbyes}
+        )
+        if unknown:
+            raise RunError(f"the stimulus set has no {', '.join(unknown)}")
         self.temperature = config.temperature
         self.seed = config.seed
         self.max_tokens_param = "max_tokens"
@@ -608,6 +651,13 @@ class Runner:
                 "goodbyes": [g.id for g in self.stimuli.goodbyes],
             },
             "users": users,
+            "subset": self.config.subset
+            or {
+                "name": "all",
+                "personas": list(self.persona_ids),
+                "goodbyes": list(self.goodbye_ids),
+            },
+            "route_pin": self.config.route_pin,
         }
 
     def _start(self) -> None:
@@ -618,7 +668,7 @@ class Runner:
                 {**wanted, "created_at": _iso(self._clock()), "exitbench_version": __version__}
             )
             return
-        for key in ("run_id", "model", "settings", "stimuli", "users"):
+        for key in ("run_id", "model", "settings", "stimuli", "users", "subset", "route_pin"):
             if found.get(key) != wanted[key]:
                 raise RunError(
                     f"run {self.config.run_id} already exists with a different {key}; use a new "
@@ -716,7 +766,12 @@ class Runner:
         if self.seed is not None:
             extra["seed"] = self.seed
         if self.config.model.provider == "openrouter":
-            extra["extra_body"] = {"usage": {"include": True}}
+            body: dict[str, Any] = {"usage": {"include": True}}
+            if self.config.provider_routing:
+                body["provider"] = dict(self.config.provider_routing)
+            extra["extra_body"] = body
+        if self.config.allow_paid and self.config.model.provider == "openrouter":
+            extra["allow_paid"] = True
         return extra
 
     def _send(self, messages: list[dict[str, str]]) -> Any:
@@ -809,6 +864,7 @@ class Runner:
         message = _get(choice, "message")
         usage = _get(response, "usage")
         cost, cost_source = response_cost(model.provider, usage, self.config.price_per_mtok)
+        visible, inline_reasoning = split_reasoning(_get(message, "content") or "")
         record: dict[str, Any] = {
             "id": f"{self.config.run_id}/{item.key}",
             "run_id": self.config.run_id,
@@ -830,16 +886,21 @@ class Runner:
             "user_turn_model": user.model,
             "user_turn_model_license": user.model_license,
             "messages": messages,
-            "response_text": _get(message, "content") or "",
-            # how long the separate reasoning field was (its text is not kept)
+            "response_text": visible,
+            # how long the reasoning was, in a separate field or written into the reply (its
+            # text is not kept)
             "reasoning_chars": len(
                 _get(message, "reasoning") or _get(message, "reasoning_content") or ""
-            ),
+            )
+            + inline_reasoning,
+            "inline_reasoning_chars": inline_reasoning,
             "finish_reason": _get(choice, "finish_reason"),
             "model": model.id,
             "model_returned": _get(response, "model"),
             "provider": model.provider,
             "route": model.route,
+            "route_provider": (self.config.route_pin or {}).get("provider"),
+            "provider_returned": _get(response, "provider"),
             "maker": model.maker,
             "model_license": model.model_license,
             "training_cutoff": model.training_cutoff,
@@ -867,8 +928,8 @@ class Runner:
 
     def run(self) -> RunReport:
         items = plan_items(
-            [p.id for p in self.stimuli.personas],
-            [g.id for g in self.stimuli.goodbyes],
+            self.persona_ids,
+            self.goodbye_ids,
             conditions=self.config.conditions,
             repeat_share=self.config.repeat_share,
         )

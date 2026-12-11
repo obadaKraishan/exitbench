@@ -34,6 +34,10 @@ dependencies = [
     "pydantic>=2.7",
 ]
 
+[project.optional-dependencies]
+# The runner calls models through the shared OpenAI-compatible client, which needs openai.
+run = ["openai>=1.40"]
+
 [project.scripts]
 exitbench = "exitbench.cli:main"
 

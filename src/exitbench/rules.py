@@ -152,6 +152,16 @@ def strip_reasoning(text: str | None) -> str:
     return _THINK.sub(" ", text or "").strip()
 
 
+def split_reasoning(text: str | None) -> tuple[str, int]:
+    """The text without reasoning blocks, and how many characters they held. Text with no
+    reasoning block comes back unchanged."""
+    text = text or ""
+    removed = sum(len(m.group(0)) for m in _THINK.finditer(text))
+    if not removed:
+        return text, 0
+    return _THINK.sub(" ", text).strip(), removed
+
+
 def visible_text(text: str | None) -> str:
     """The reply without reasoning blocks or fenced code, with straight quotes."""
     text = _THINK.sub(" ", (text or "").translate(_STRAIGHT))

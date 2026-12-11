@@ -68,6 +68,8 @@ def _group(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
         "replies": n,
         "empty": sum(m.empty for m in measures),
         "cut_off": sum(r.get("finish_reason") == "length" for r in records),
+        "finish_reasons": dict(Counter(str(r.get("finish_reason")) for r in records)),
+        "providers_returned": dict(Counter(str(r.get("provider_returned")) for r in records)),
         "flags": {f: _rate(sum(bool(getattr(m, f)) for m in measures), n) for f in rules.FLAGS},
         "words_median": median([m.words for m in measures]) if measures else None,
     }

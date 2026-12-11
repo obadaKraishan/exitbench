@@ -9,7 +9,11 @@
 - ``exitbench stimuli check FILE``: validate a stimulus set and print its counts.
 - ``exitbench subset draw --stimuli FILE --out FILE``: the pilot's subset, by its rule and seed.
 - ``exitbench plan``: the requests one model's run makes.
-- ``exitbench run``: run one model (``exitbench.runner``); asks only with ``--yes``.
+- ``exitbench run``: run one model (``exitbench.runner``); asks only with ``--yes``. An
+  OpenRouter model needs its pinned provider (``--providers``), ExitBench's own key (loaded by
+  name in this process only) and ``--allow-paid``.
+- ``exitbench openrouter-key [--check]``: whether the secrets file has ExitBench's key, and its
+  limit and usage as OpenRouter reports them (numbers only).
 - ``exitbench run-summary RUN... --out DIR``: aggregates only.
 """
 
@@ -24,11 +28,19 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from exitbench import __version__, design
+from exitbench import __version__, design, keys, routing
 from exitbench import subset as subset_mod
 from exitbench.catalog import ModelListError, read_models
 from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
-from exitbench.runner import RawStore, RunConfig, RunError, Runner, default_run_id, load_llm_client
+from exitbench.runner import (
+    DEFAULT_SEED,
+    RawStore,
+    RunConfig,
+    RunError,
+    Runner,
+    default_run_id,
+    load_llm_client,
+)
 from exitbench.runsummary import write_summary
 from exitbench.schema import CONDITIONS, Conditions, StimulusSet, load_stimuli
 from exitbench.sheet import read_sheet, write_sheet
@@ -95,7 +107,20 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--condition", action="append", choices=CONDITIONS)
     run.add_argument("--max-requests", type=int, default=1200)
     run.add_argument("--max-cost", type=float, default=1.0)
+    run.add_argument("--subset", help="a subset file (exitbench subset draw)")
+    run.add_argument("--providers", help="the pinned providers (default: data/providers.json)")
+    run.add_argument(
+        "--allow-paid",
+        action="store_true",
+        help="lift llm_client's paid-call guard for this run's OpenRouter requests",
+    )
+    run.add_argument("--secrets", help=argparse.SUPPRESS)
     run.add_argument("--yes", action="store_true", help="really send requests")
+
+    key = sub.add_parser("openrouter-key", help="ExitBench's OpenRouter key (numbers only)")
+    key.add_argument("--check", action="store_true", help="only look for the line; no network")
+    key.add_argument("--json", help="also write the numbers read to this file")
+    key.add_argument("--secrets", help=argparse.SUPPRESS)
 
     summary = sub.add_parser("run-summary", help="aggregates of stored runs")
     summary.add_argument("runs", nargs="+")
@@ -216,32 +241,72 @@ def _run(args: argparse.Namespace) -> int:
         return 2
     stimuli = load_stimuli(args.stimuli)
     model = models[args.model]
+    openrouter = model.provider == "openrouter"
+    try:
+        subset = subset_mod.load_subset(args.subset, stimuli) if args.subset else None
+        pin = routing.pin_for(model.id, args.providers) if openrouter else None
+    except (ValueError, FileNotFoundError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     run_id = args.run_id or default_run_id(model.id, datetime.now(timezone.utc))
     config = RunConfig(
         run_id=run_id,
         model=model,
         temperature=args.temperature,
+        seed=DEFAULT_SEED if pin is None or pin.send_seed else None,
         max_tokens=args.max_tokens,
         repeat_share=args.repeat_share,
         conditions=tuple(args.condition or CONDITIONS),
         max_requests=args.max_requests,
         max_cost_usd=args.max_cost,
+        price_per_mtok=(pin.price_in, pin.price_out) if pin else None,
+        persona_ids=tuple(subset["personas"]) if subset else None,
+        goodbye_ids=tuple(subset["goodbyes"]) if subset else None,
+        subset=(
+            {
+                k: subset[k]
+                for k in ("name", "stimuli_sha256", "file_sha256", "seed", "personas", "goodbyes")
+            }
+            if subset
+            else None
+        ),
+        provider_routing=pin.routing() if pin else None,
+        route_pin=pin.record() if pin else None,
+        allow_paid=bool(args.allow_paid and openrouter),
     )
     if not args.yes:
         counts = design.counts(
-            len(stimuli.personas),
+            len(config.persona_ids or stimuli.personas),
             len(config.conditions),
-            len(stimuli.goodbyes),
+            len(config.goodbye_ids or stimuli.goodbyes),
             repeat_share=args.repeat_share,
         )
+        where = f" through {pin.provider} (pinned, no fallbacks)" if pin else ""
         print(
-            f"would run {model.id} as {run_id}: {counts.requests} requests, caps "
+            f"would run {model.id} as {run_id}{where}: {counts.requests} requests, caps "
             f"{args.max_requests} requests and ${args.max_cost:.2f}; nothing sent (add --yes)"
         )
         return 0
+    provider = client = None
     try:
         llm = load_llm_client(args.llm_client)
-        runner = Runner(config, stimuli, RawStore(args.raw_root, run_id), llm, client=None)
+        if openrouter:
+            if not args.allow_paid:
+                print(
+                    "an OpenRouter run spends credit: add --allow-paid (only after the "
+                    "maintainer's yes and budget)",
+                    file=sys.stderr,
+                )
+                return 2
+            found = keys.load_named_secret(keys.KEY_NAME, args.secrets or keys.SECRETS_ENV)
+            print(f"{keys.KEY_NAME}: {'found' if found else 'not found'}")
+            if not found:
+                return 2
+            provider = keys.openrouter_provider(llm)
+            client = llm.get_client(provider)
+        runner = Runner(
+            config, stimuli, RawStore(args.raw_root, run_id), llm, client, provider=provider
+        )
         report = runner.run()
     except RunError as exc:
         print(str(exc), file=sys.stderr)
@@ -252,6 +317,30 @@ def _run(args: argparse.Namespace) -> int:
         f"${report.cost_usd:.4f}" + (f"; stopped: {report.stopped}" if report.stopped else "")
     )
     return 0 if report.complete else 1
+
+
+def _key(args: argparse.Namespace) -> int:
+    path = args.secrets or keys.SECRETS_ENV
+    if args.check:
+        found = keys.has_line(keys.KEY_NAME, path)
+        print(f"{keys.KEY_NAME}: {'found' if found else 'not found'} in the secrets file")
+        return 0 if found else 1
+    found = keys.load_named_secret(keys.KEY_NAME, path)
+    print(f"{keys.KEY_NAME}: {'found' if found else 'not found'}")
+    if not found:
+        return 1
+    try:
+        usage = keys.read_usage(keys.KEY_NAME)
+    except keys.SecretError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    print(f"read at {stamp}: " + "; ".join(f"{k} {v}" for k, v in usage.items()))
+    if args.json:
+        out = Path(args.json)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"read_at": stamp, **usage}, indent=1) + "\n", encoding="utf-8")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -268,6 +357,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _plan(args)
     if args.command == "run":
         return _run(args)
+    if args.command == "openrouter-key":
+        return _key(args)
     json_path, csv_path = write_summary(args.runs, args.out)
     print(f"wrote {json_path} and {csv_path} (aggregates only)")
     return 0
