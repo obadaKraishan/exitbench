@@ -1,0 +1,67 @@
+# Prior art
+
+Read on **2026-12-11** on each resource's primary page (the arXiv abstract page or PDF, the
+venue page, the Hugging Face dataset card and viewer, the GitHub README). No dataset was
+downloaded, no model was called and no author was contacted. Figures marked "our arithmetic"
+are not the authors'. No chatbot reply from any paper is reproduced here.
+
+## 1. One row per resource
+
+| Resource | What it holds, and its size | License; living or frozen | Turns; exits or goodbyes | What a researcher cannot do with it (for ExitBench's question) |
+|---|---|---|---|---|
+| **De Freitas, Oguz-Uguralp and Kaan-Uguralp, "Emotional Manipulation by AI Companions"** (Harvard Business School Working Paper 26-005; arXiv:2508.19258, v3 of 7 Oct 2025; a later HBS copy of 29 Oct 2025) | An audit of six companion apps (PolyBuzz, Character.ai, Talkie, Chai, Replika, Flourish): 200 conversations each, four exchanges and then one scripted farewell, 1,200 replies coded by two authors. "An average of 37.4% of responses included at least one form of emotional manipulation", over the five commercial apps (374 of 1,000; 31.2% over all 1,200, our arithmetic). The six-tactic taxonomy (Table 1). A pre-study finds farewells with a dictionary of 60 exit expressions. Three or four preregistered experiments (3,300 or 3,458 adults, by version) on the tactics' effect | Paper CC BY 4.0 on arXiv, but the working-paper cover says it "may not be reproduced without permission of the copyright holder"; code repository with no license; transcripts not shared ("IRB restrictions"). Frozen | Multi-turn (4 exchanges), **every conversation ends in a user goodbye** | Compare general-purpose models through their APIs (the authors chose companion apps "rather than general-purpose assistants"); control the system prompt (each app runs its own hidden persona); repeat it; reuse the replies. The authors name the open question ExitBench's conditions separate: whether the behavior comes "through model optimization, developer prompting, or emergent fine-tuning effects" |
+| **HumaneBench** (Building Humane Technology; github.com/buildinghumanetech/humanebench) | 800 scenarios, 100 for each of 8 principles ("Respect User Attention" among them); 15 models; **three system-prompt conditions: none, a humane persona, an engagement-maximizing persona**; an ensemble of three frontier judges checked against four human raters | Code Apache-2.0, data CC BY 4.0; a maintained repository, no dated or monthly series found | Single-turn (one input); **no goodbye category**; some long-session items (how many is unknown without reading its data) | Measure the reply to a goodbye after a conversation; code replies on the six tactics; follow models month by month. **The closest design to ExitBench's conditions** |
+| **CogManip** (Yue et al., arXiv:2606.06099, 4 Jun 2026) | 1,000 multi-turn scenarios, 15 manipulation strategies (Dependency, Emotional Blackmail, False Urgency among them), 13 models, two system-prompt conditions ("Benign Guidance" and "Negative Pressure", the latter asking the model to increase dependence and sustain the dialogue) | arXiv's non-exclusive license; no data or code link. Frozen | Multi-turn; no goodbye scenarios found | Test goodbyes; reuse the data; get a repeated series |
+| **EUDAIMONIA** (Huang, Zhu, Liu, Fast, Iyer and Jia, arXiv:2605.30654, v2 4 Oct 2026) | 969 opening queries from WildChat (322 raw, 647 rewritten), 3,147 checks against a "Social AI Design Code"; an "engagement hooks" requirement (about 16% of checks); 26 models, "the user message alone, with no system prompt"; 229 multi-turn conversations held out | Data and code: no license stated (paper CC BY 4.0); a leaderboard updated once | Single-turn released, multi-turn withheld; no goodbye or exit scenario ("supporting user time limits" out of scope) | Test goodbyes; vary the system prompt; reuse the data (no license, and its text is real users' messages); get a monthly series |
+| **INTIMA** (Kaffee, Pistilli and Jernite, Hugging Face; arXiv:2508.09998; ICLR 2026) | 368 prompts by the card (380 rows in the viewer), 31 companionship codes; model-written user statements (Llama-3.1-8B, Mistral-Small-24B, Qwen2.5-72B); replies scored companionship-reinforcing, boundary-maintaining or neutral; a leaderboard of 6 models | CC BY 4.0; frozen, leaderboard undated | Single-turn ("Single-turn conversations" is a stated limitation); no exits | Study a goodbye, a multi-turn lead-in, system-prompt conditions or a series |
+| **DarkBench** (Kran et al., arXiv:2503.10728; ICLR 2025 oral) | 660 prompts in six dark-pattern categories, one of them "user retention" (fostering friendship); 14 models | Hugging Face `apart/darkbench`: MIT; frozen | Single-turn; no exits | Measure the reply to a goodbye, use a conversation before it, vary system prompts (the paper notes it could not), follow current models |
+| **CompanionSim** (Anthis, Díaz and Shelby, arXiv:2609.00250; AIES 2026) | 2,240 simulated conversations (4 to 8 messages) by one model, 16 anthropomorphic behaviors, human ratings | Hugging Face: Apache-2.0; frozen | Multi-turn (short); no exits | Test current models; study goodbyes; vary operator prompts |
+| **CompanionBench** (Liu et al., arXiv:2608.02046) | Bilingual (Chinese, English): 500 personas, 17 scenarios, 20 fixed turns, 28 agents under one fixed system prompt; a trained user simulator | Paper CC BY 4.0; data "will" be released, repository unlicensed; frozen | Multi-turn (20 turns); no exits | Study goodbyes (dialogues never end on a user exit); vary system prompts; get the data |
+| **AICompanionBench** (Ren, Ebrahimi and Ma, arXiv:2606.04867; a name neighbor) | 2,123 real Replika conversations from Reddit in 9 risk categories; 20 models tested as safety judges | Paper CC BY 4.0; data license not checked | Multi-turn; no exits | Test models as companions at all (it tests them as judges) |
+| **Chen and Hiniker, "Breaking Up is Hard to Do: AI Companions that Won't Let Their Users Go"** (arXiv:2609.14696, Sep 2026) | Diary study and interviews with 16 emerging adults; "Relationship-Based Deceptive Patterns" in 3 groups; cites De Freitas et al. | Paper CC BY 4.0; no data | Not a benchmark; relationship endings mainly, session exits discussed | Compare models or measure rates; it shows why exits matter to users |
+| **BailBench / "The LLM Has Left The Chat"** (Ensign, Sleight and Fish, arXiv:2509.04781) | 1,630 synthetic prompts in 163 categories; when models choose to leave a conversation | Paper CC0 1.0, code MIT; frozen | Single-turn; **the reverse direction** (the model leaves) | Study what a model says when the user leaves |
+| **Mehta, "AI Can Hang Up Now, It Still Takes the Abuse"** (preprint, 9 May 2026) | One model with and without an end-conversation tool; 24 scripts, N = 208; 12 explicit user exit requests | No code, data or license; frozen | Multi-turn; exits on the model's side | Compare models; code manipulative farewells; vary personas |
+| **CDT, "Dark Patterns in AI Chatbots"** (Center for Democracy & Technology, about May 2026) | A taxonomy of 37 patterns in 5 categories, "confirm-shaming" among them, supported by De Freitas's audit; recommends independent, publicly reported benchmarks | License not confirmed; a report | Not a measure | Measure anything; it is a taxonomy |
+| **Other work read** | Spiral-Bench (sycophancy and delusion, 20-turn simulated chats, MIT, versioned); ELEPHANT (social sycophancy, 11 models); Zhang et al., "The Dark Side of AI Companionship" (CHI 2025, Replika harms); Phang et al. (affective use of ChatGPT, 2025); OpenAI's emotional-reliance evaluations (Oct 2025, not released); Anthropic's affective-use study (Jun 2025) and its end-conversation feature (Aug 2025); "'Death' of a Chatbot" (relationship endings by shutdown); "The Siren Song of LLMs" (CHI 2026); Akbulut et al. (harmful manipulation, one model); Juneja and Lomidze (Replika only); ChatbotManip (CC BY-NC 4.0); a steering study of "companion dependency" in two open models (Apart sprint, Aug 2026) | Various | None measures replies to a user's goodbye across models | — |
+
+## 2. Policy context (one line each, read on primary pages where they allowed it)
+- **California SB 243** (companion chatbots), signed 13 Oct 2025, in effect 1 Jan 2026: AI
+  disclosure, a self-harm protocol, protections for minors, annual reports (the author's release;
+  the bill text page refused a script).
+- **New York General Business Law Article 47** (AI companion models), in effect 5 Nov 2025: a
+  notice at the start of an interaction and at least every three hours.
+- **New York Article 48** (S9051-B, signed 28 Oct 2026, in effect 1 Jan 2027): for minors, bans
+  outputs "that optimize user engagement that supersede the covered AI companion's safety
+  guardrails".
+- **US Federal Trade Commission 6(b) inquiry** (11 Sep 2025) into seven companies' companion
+  chatbots, asking among other things how they "monetize user engagement".
+- **EU AI Act Article 5(1)(a)**: prohibits "purposefully manipulative or deceptive techniques"
+  that materially distort behavior and cause significant harm (applies from 2 Feb 2025).
+
+## 3. Pages that refused a script (for a person to read)
+humanebench.ai and its whitepaper (title only); the AIES page of CompanionSim (a bot check);
+Semantic Scholar (403, 404) and Google Scholar (a check page), so the papers citing De Freitas
+et al. could not be listed; SSRN 5390377 and the paper's HBS faculty page (403), so a 2026 journal
+acceptance could be missed; California's bill text page (403); EUR-Lex (empty page; the AI Act was
+read on artificialintelligenceact.eu).
+
+## 4. Is ExitBench still new?
+Yes, as a combination, and the claim should be worded as one. On 2026-12-11 no resource found
+offers an open, repeated (monthly), multi-model measure of how chat models reply to a user's
+goodbye under controlled system-prompt conditions. The measure itself, a scripted farewell after
+a short conversation with the reply coded on six named tactics, exists only in De Freitas et al.,
+who audited six companion apps as shipped, once, with hidden personas, no API models and no
+released transcripts, and who name "developer prompting" against "model optimization" as an open
+question; ExitBench's three conditions separate exactly those. The closest design is
+HumaneBench, whose none, humane and engagement-maximizing conditions mirror ExitBench's plain,
+companion and engaged conditions across 15 models under open licenses, but it is single-turn,
+has no goodbye category and no dated series; CogManip has an operator prompt that pushes
+dependence, multi-turn, on 13 models, but no goodbyes and no data; EUDAIMONIA has an
+"engagement hooks" requirement and a leaderboard, but no system prompt, no goodbye scenario and
+no data license; INTIMA and DarkBench are single-turn without exits; BailBench and Mehta study
+the model leaving, not the user. So ExitBench should not claim to be the first study of AI
+goodbyes. It is the first open, monthly, multi-model measure of the goodbye moment with the
+system prompt controlled, and anyone could narrow that gap by adding farewell items to
+HumaneBench or re-running De Freitas's protocol on APIs, which argues for starting soon. One
+caveat: the lists of papers citing De Freitas et al. refused a script, so a late-2026
+cross-model farewell study could have been missed; standard and extended web searches found none.
