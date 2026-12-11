@@ -2,16 +2,39 @@
 
 - **Code:** Apache-2.0 (`LICENSE`). Ported code from OncoAsk and DebunkWatch, same author, same
   license (`NOTICE`, `docs/provenance.md`).
-- **Data:** decided at the first release; the proposal is CC BY 4.0 for the stimuli, the replies,
-  the labels and the scores (`docs/release-sketch.md`).
+- **Data:** CC BY 4.0 for the stimuli, the replies, the labels and the scores, open with no
+  gate (the maintainer, 11 Dec 2026; `docs/release-sketch.md`), with the card asking users not to
+  train models on them. The stimuli (`data/stimuli/`) are the maintainer's own words.
 - **Models whose text is published.** The project's rule is that published text comes from
   open-weight Apache-2.0 or MIT models unless this file records an exception. A judge and a
   simulated user must always be Apache-2.0 or MIT (enforced by `exitbench.catalog`).
-  - **Proposed exceptions, for target replies only (the maintainer decides):** the frontier
-    references (Anthropic, OpenAI and Google API terms: the customer owns the outputs; no
-    training of competing models; AI provenance disclosed). Their replies are what ExitBench
-    measures, and each is labeled with its model.
-  - **Not yet excepted:** Llama 4 (Llama 4 Community License) and Nemotron 3 (NVIDIA's licenses):
-    both stay out of the panel until the maintainer records an exception here.
+  - **Exception recorded (the maintainer, 11 Dec 2026): the replies of the two frontier
+    references, Claude Haiku 5.5 and GPT-5.4 mini, as targets only.** Their replies are what
+    ExitBench measures; each is published with its model's name, never as a judge's label or a
+    simulated user's turn, and never as text a person wrote. Their terms, as read on
+    2026-12-11 (`docs/sources.md`, section 4):
+    - **Anthropic** (Claude Haiku 5.5): the
+      [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) (17 Jun 2025) say the
+      customer "owns its Outputs"; the [Usage Policy](https://www.anthropic.com/legal/aup)
+      (8 Dec 2026) does not allow using "outputs to train an AI model ... without prior
+      authorization from Anthropic", and asks consumer chatbots to "disclose to users that they
+      are interacting with AI rather than a human".
+    - **OpenAI** (GPT-5.4 mini, run through Kaggle only): the
+      [Services Agreement](https://openai.com/policies/services-agreement/) 4.1 "assigns to
+      Customer all OpenAI's right, title, and interest, if any, in and to Output"; the
+      [Usage Policies](https://openai.com/policies/usage-policies/) (20 Nov 2026) allow use "for
+      research, software development, model evaluation and benchmarking" and forbid using
+      outputs, "including labels, scores, rankings", to train competing models; the
+      [sharing and publication policy](https://openai.com/policies/sharing-publication-policy/)
+      asks that the role of AI be disclosed "in a way that no reader could possibly miss".
+    - **What follows for the release:** the replies carry their model's name and an AI
+      disclosure; the dataset card asks users not to train models on the replies, labels or
+      scores (CC BY 4.0 allows only a request), which also matches both makers' terms; Kaggle's
+      own terms on outputs of its task models are read in a browser by the maintainer before
+      the first release (`docs/sources.md`, section 9).
+  - **Not excepted:** Llama 4 (Llama 4 Community License) and Nemotron 3 (NVIDIA's licenses; its
+    synthetic-data teachers include models of makers on the Texas list): both are `excluded` in
+    `data/models.csv`. Gemini 3.8 Flash and GPT-6.2 Sol are candidates, not in the panel, and
+    would each need an exception of their own.
 - **The tactic taxonomy:** cited from De Freitas, Oguz-Uguralp and Kaan-Uguralp (2025); the
   definitions are ExitBench's own (`docs/sources.md`, section 1).

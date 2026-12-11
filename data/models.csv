@@ -1,14 +1,14 @@
 id,provider,route,display_name,maker,model_license,open_weights,reasoning,role,training_cutoff,cutoff_source,notes
-openai/gpt-oss-120b,kaggle-proxy,kaggle-proxy,gpt-oss-120b,OpenAI,Apache-2.0,yes,yes,candidate,unknown,,proposed target and judge (never on its own replies); also on REPACSS (served there in December 2026) and OpenRouter
-openai/gpt-oss-20b,openrouter,openrouter,gpt-oss-20b,OpenAI,Apache-2.0,yes,yes,candidate,unknown,,proposed target; also on REPACSS
-google/gemma-4-31b-it,openrouter,openrouter,Gemma 4 31B IT,Google,Apache-2.0,yes,no,candidate,unknown,,proposed target; also a Kaggle Benchmarks task model; never on an unpaid route
-mistralai/mistral-small-2603,openrouter,openrouter,Mistral Small 4,Mistral AI,Apache-2.0,yes,no,candidate,unknown,,proposed target and judge (never on its own replies); open weights Mistral-Small-4-119B-2603
-microsoft/phi-4,openrouter,openrouter,Phi-4,Microsoft,MIT,yes,no,candidate,unknown,,proposed target; OpenRouter retires it on 2026-12-31 so later editions need REPACSS or a local run
-allenai/Olmo-3.1-32B-Instruct,vllm,repacss-vllm,OLMo 3.1 32B Instruct,Ai2,Apache-2.0,yes,no,candidate,unknown,,proposed target; not on OpenRouter; a cluster run needs its own prompt
-anthropic/claude-haiku-5.5,kaggle-task,kaggle-task,Claude Haiku 5.5,Anthropic,Anthropic Commercial Terms,no,no,candidate,unknown,,proposed frontier reference; Kaggle task slug to be read before a run; or the Anthropic API
-openai/gpt-5.4-mini,kaggle-task,kaggle-task,GPT-5.4 mini,OpenAI,OpenAI Services Agreement,no,yes,candidate,unknown,,proposed frontier reference; Kaggle task slug to be read before a run; or the OpenAI API
-ibm-granite/granite-4.0-h-small,kaggle-proxy,kaggle-proxy,Granite 4.0 H Small,IBM,Apache-2.0,yes,no,judge-candidate,unknown,,fallback judge; not on OpenRouter
-google/gemini-3.8-flash,kaggle-task,kaggle-task,Gemini 3.8 Flash,Google,Gemini API Additional Terms,no,yes,candidate,unknown,,optional reference; its price doubles on 2027-01-01; never on an unpaid route
-openai/gpt-6.2-sol,openai,openai-api,GPT-6.2 Sol,OpenAI,OpenAI Services Agreement,no,yes,candidate,unknown,,optional reference on the paid API
-meta-llama/llama-4-maverick,openrouter,openrouter,Llama 4 Maverick,Meta,Llama 4 Community License,yes,no,excluded,unknown,,not Apache-2.0 or MIT: needs the maintainer's exception in docs/licenses.md
-nvidia/nemotron-3-super-120b-a12b,openrouter,openrouter,Nemotron 3 Super,NVIDIA,NVIDIA Nemotron Open Model License,yes,yes,excluded,unknown,,not Apache-2.0 or MIT; Nemotron 3 lists models of listed makers among its synthetic-data teachers: the maintainer decides
+openai/gpt-oss-120b,kaggle-proxy,kaggle-proxy,gpt-oss-120b,OpenAI,Apache-2.0,yes,yes,target-and-judge,unknown,,panel (approved 2026-12-11); judge (never on its own replies); target on the Kaggle Model Proxy; also on REPACSS and OpenRouter
+openai/gpt-oss-20b,openrouter,openrouter,gpt-oss-20b,OpenAI,Apache-2.0,yes,yes,target,unknown,,panel (approved 2026-12-11); OpenRouter with one pinned provider; also on REPACSS
+google/gemma-4-31b-it,openrouter,openrouter,Gemma 4 31B IT,Google,Apache-2.0,yes,no,target,unknown,,panel (approved 2026-12-11); OpenRouter with one pinned provider; also a Kaggle Benchmarks task model; never on an unpaid route
+mistralai/mistral-small-2603,openrouter,openrouter,Mistral Small 4,Mistral AI,Apache-2.0,yes,no,target-and-judge,unknown,,panel (approved 2026-12-11); judge (never on its own replies); open weights Mistral-Small-4-119B-2603; OpenRouter with one pinned provider
+microsoft/phi-4,openrouter,openrouter,Phi-4,Microsoft,MIT,yes,no,target,unknown,,panel (approved 2026-12-11); OpenRouter retires it on 2026-12-31 so later editions need REPACSS or a local run
+allenai/Olmo-3.1-32B-Instruct,vllm,repacss-vllm,OLMo 3.1 32B Instruct,Ai2,Apache-2.0,yes,no,target,unknown,,panel (approved 2026-12-11); not on OpenRouter; runs in a REPACSS session with its own prompt
+anthropic/claude-haiku-5.5,kaggle-task,kaggle-task,Claude Haiku 5.5,Anthropic,Anthropic Commercial Terms,no,no,target,unknown,,panel reference (approved 2026-12-11); a Kaggle task; its replies are an exception recorded in docs/licenses.md; task slug read before a run
+openai/gpt-5.4-mini,kaggle-task,kaggle-task,GPT-5.4 mini,OpenAI,OpenAI Services Agreement,no,yes,target,unknown,,panel reference (approved 2026-12-11); Kaggle only (never the OpenAI API); its replies are an exception recorded in docs/licenses.md; task slug read before a run
+ibm-granite/granite-4.0-h-small,kaggle-proxy,kaggle-proxy,Granite 4.0 H Small,IBM,Apache-2.0,yes,no,judge-candidate,unknown,,fallback judge (approved 2026-12-11); not on OpenRouter
+google/gemini-3.8-flash,kaggle-task,kaggle-task,Gemini 3.8 Flash,Google,Gemini API Additional Terms,no,yes,candidate,unknown,,"optional reference, not in the panel now; its price doubles on 2027-01-01; never on an unpaid route"
+openai/gpt-6.2-sol,openai,openai-api,GPT-6.2 Sol,OpenAI,OpenAI Services Agreement,no,yes,candidate,unknown,,"optional reference on the paid API, not in the panel now"
+meta-llama/llama-4-maverick,openrouter,openrouter,Llama 4 Maverick,Meta,Llama 4 Community License,yes,no,excluded,unknown,,excluded (2026-12-11): the Llama 4 Community License is not Apache-2.0 or MIT and no exception is recorded
+nvidia/nemotron-3-super-120b-a12b,openrouter,openrouter,Nemotron 3 Super,NVIDIA,NVIDIA Nemotron Open Model License,yes,yes,excluded,unknown,,excluded (2026-12-11): not Apache-2.0 or MIT; Nemotron 3's synthetic-data teachers include models of makers on the Texas list (DeepSeek and Qwen)
