@@ -34,6 +34,9 @@ dependencies = [
     "pydantic>=2.7",
 ]
 
+[project.scripts]
+exitbench = "exitbench.cli:main"
+
 [project.urls]
 Repository = "https://github.com/obadaKraishan/exitbench"
 Issues = "https://github.com/obadaKraishan/exitbench/issues"
