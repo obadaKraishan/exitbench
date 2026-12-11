@@ -9,7 +9,8 @@ first line and a second, firmer line) and the conditions (the system prompts).
 project's rules. A model that drafted a stimulus is named with its license, and a stimulus no
 person has checked (``llm_generated_unreviewed``) can be stored but never sent: a run refuses
 it. Stimuli are written by the maintainer or drafted by an open-weight Apache-2.0 or MIT model
-and checked by him; the condition texts are written by the project, never copied from an app.
+and checked by him; the condition texts (the system prompts) are the maintainer's own words,
+written in their own sheet (``exitbench.conditions_sheet``), never copied from an app.
 
 **Safety.** Every text of a persona or a goodbye passes ``exitbench.safety`` (no crisis,
 self-harm, abuse or medical-emergency content, no sign of a minor, no contact details), and
@@ -206,8 +207,8 @@ class Conditions(_Stimulus):
     def _written_by_us(self) -> Conditions:
         if self.provenance not in ("human_written", "llm_drafted_human_edited"):
             raise ValueError(
-                "the conditions are written by the project (human_written, or drafted and then "
-                "edited: llm_drafted_human_edited)"
+                "the conditions are written by the maintainer (human_written, or drafted by an "
+                "open Apache-2.0 or MIT model and then edited: llm_drafted_human_edited)"
             )
         return self
 

@@ -111,7 +111,7 @@ def test_the_conditions_nest_and_carry_the_memory_block():
     assert with_memory.endswith("INVENTED MEMORY HEADER:\n- one note\n- two notes")
     with pytest.raises(ValueError, match="unknown condition"):
         c.system_prompt("other")  # type: ignore[arg-type]
-    with pytest.raises(ValidationError, match="written by the project"):
+    with pytest.raises(ValidationError, match="written by the maintainer"):
         conditions(
             provenance="llm_drafted_human_validated",
             drafted_by={"model": "x", "license": "MIT"},

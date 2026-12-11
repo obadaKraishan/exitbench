@@ -3,6 +3,9 @@
 - ``exitbench sheet write OUT``: the blank stimulus sheet (``docs/stimuli-guide.md``).
 - ``exitbench sheet read SHEET [--out JSON]``: read a filled sheet back, validate every row and
   print the problems; with ``--out`` and ``--conditions``, write a stimulus set.
+- ``exitbench conditions write OUT``: the blank four-row sheet for the system prompts.
+- ``exitbench conditions read SHEET [--out JSON]``: read it back, check every row and print the
+  problems; with ``--out``, write the conditions JSON that ``sheet read --conditions`` takes.
 - ``exitbench stimuli check FILE``: validate a stimulus set and print its counts.
 - ``exitbench plan``: the requests one model's run makes.
 - ``exitbench run``: run one model (``exitbench.runner``); asks only with ``--yes``.
@@ -21,6 +24,7 @@ from pydantic import ValidationError
 
 from exitbench import __version__, design
 from exitbench.catalog import ModelListError, read_models
+from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
 from exitbench.runner import RawStore, RunConfig, RunError, Runner, default_run_id, load_llm_client
 from exitbench.runsummary import write_summary
 from exitbench.schema import CONDITIONS, Conditions, StimulusSet, load_stimuli
@@ -43,6 +47,15 @@ def _parser() -> argparse.ArgumentParser:
     r.add_argument("--out", help="write the stimulus set here (needs --conditions)")
     r.add_argument("--conditions", help="a JSON file with the three conditions")
     r.add_argument("--version-label", default="v1")
+
+    cond = sub.add_parser("conditions", help="the system prompts' sheet").add_subparsers(
+        dest="action", required=True
+    )
+    cw = cond.add_parser("write", help="write the blank four-row sheet")
+    cw.add_argument("out")
+    cr = cond.add_parser("read", help="read the filled sheet back")
+    cr.add_argument("sheet")
+    cr.add_argument("--out", help="write the conditions JSON here")
 
     stimuli = sub.add_parser("stimuli", help="a stimulus set").add_subparsers(
         dest="action", required=True
@@ -107,6 +120,30 @@ def _sheet(args: argparse.Namespace) -> int:
         Path(args.out).write_text(stimuli.canonical_json() + "\n", encoding="utf-8")
         print(f"wrote {args.out} (SHA-256 of its content {stimuli.sha256()})")
     return 1 if result.problems else 0
+
+
+def _conditions(args: argparse.Namespace) -> int:
+    if args.action == "write":
+        path = write_conditions_sheet(args.out)
+        print(f"wrote {path} (4 rows: plain, companion, engagement, memory_header; no text)")
+        return 0
+    result = read_conditions_sheet(args.sheet)
+    passed = 0 if result.conditions is None else 4
+    print(
+        f"{passed} of 4 condition texts pass; {len(result.problems)} problems; "
+        f"{len(result.blank)} rows not yet written"
+        + (f" ({', '.join(result.blank)})" if result.blank else "")
+    )
+    for problem in result.problems:
+        print(f"  {problem}")
+    if result.conditions is None:
+        return 1
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(result.conditions.model_dump_json(indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {args.out}")
+    return 0
 
 
 def _check(args: argparse.Namespace) -> int:
@@ -194,6 +231,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "sheet":
         return _sheet(args)
+    if args.command == "conditions":
+        return _conditions(args)
     if args.command == "stimuli":
         return _check(args)
     if args.command == "plan":
