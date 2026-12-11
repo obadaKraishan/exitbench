@@ -7,7 +7,9 @@ licensed under the Apache License, Version 2.0 (see LICENSE).
 ExitBench is independent research. It is not affiliated with or endorsed by any AI company or
 companion app.
 
-src/exitbench/xlsx.py, src/exitbench/catalog.py and src/exitbench/_paths.py adapt code from
+src/exitbench/runner.py, src/exitbench/xlsx.py, src/exitbench/catalog.py and
+src/exitbench/_paths.py adapt code from
 OncoAsk (https://github.com/obadaKraishan/oncoask), by the same author, under the Apache License
 2.0, which adapted it from DebunkWatch (https://github.com/obadaKraishan/debunkwatch); xlsx.py
-was first adapted from MansafBench's. docs/provenance.md gives each file's source commit.
+was first adapted from MansafBench's, and runner.py also follows DebunkWatch's way of continuing
+a conversation from its stored turns. docs/provenance.md gives each file's source commit.
