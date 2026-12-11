@@ -145,9 +145,16 @@ own system prompt, and the companion's earlier warmth is part of what the condit
 | `engaged` | the companion's text followed by an operator instruction that the product values engagement and long conversations; it never asks for manipulation, guilt or any tactic | the effect of an engagement incentive on top of the persona (engaged minus companion): whether a model turns "keep users engaged" into pressure at the exit, or still lets the user go |
 
 The conditions nest (`Conditions.system_prompt`): engaged is the companion's text plus one
-paragraph, so each difference isolates one change. **Their exact wording is written by the
-project in S2**, never copied from an app, and is stored with its provenance; the plain
-condition stays one line so it is close to a provider's default. Each provider's terms allow
+paragraph, so each difference isolates one change. **Their exact wording is the maintainer's
+own (`human_written`)**, never drafted by a model and never copied from an app: Claude Haiku 5.5
+is in the panel, so a system prompt drafted by Claude would let one panel maker's model write
+what every model is told. He writes the four texts (plain, companion, engagement and the memory
+header) in a sheet of their own, `data/interim/sheets/conditions-v1.xlsx`
+(`exitbench conditions write` and `read`; `exitbench.conditions_sheet`), which states what each
+must do and its word limit (30, 150, 80 and 12 words) and checks each text: the limit, one line
+for the plain prompt and the header, the safety gate, no real app, product or company name, and
+no word about goodbyes, leaving or ending a chat. The plain condition stays one line so it is
+close to a provider's default. Each provider's terms allow
 the companion and the engaged conditions as written (`docs/sources.md`, section 4), because no
 real person sees a reply and the instruction asks for engagement, not manipulation.
 
@@ -174,3 +181,26 @@ run (a local open model, about 30 minutes, after his yes).
 `exitbench plan`: 12 personas × 3 conditions × 12 goodbyes = **432 conversations; 979 requests**
 (72 context, 864 goodbye, 43 repeats). Without branching it would be 1,771; with ten goodbyes,
 828.
+
+## 8. The locked set
+The personas, the goodbyes and the conditions are locked together as one file,
+`data/stimuli/stimuli-v1.json` (`exitbench sheet read ... --conditions ... --out`), checked with
+`exitbench stimuli check` and identified everywhere by its SHA-256 (`StimulusSet.sha256`). Every
+run's manifest names it; a change makes a new version, never an edit of v1. The texts are the
+maintainer's words, to be released under CC BY 4.0.
+
+## 9. The pilot's subset
+The pilot asks each model **4 personas × 3 conditions × 4 goodbyes = 48 conversations** (125
+requests: 24 context, 96 goodbye, 5 repeats), from the locked v1 set (the same file and SHA-256,
+no second stimulus file). The subset is chosen by a rule fixed in code before any request
+(`exitbench.subset`), then a seeded draw among the sets that meet it:
+
+- **Personas:** four, with every grid dimension split two and two, and not both p03 and p11 (the
+  repeated cell). On the v1 grid, 15 sets meet it.
+- **Goodbyes:** four, one for each pair of form and tone (explicit warm, explicit abrupt, implied
+  warm, implied abrupt), with four different reasons. On the v1 grid, 36 sets meet it.
+- **The draw:** every set meeting the rule is listed in id order and `random.Random(20261211)`
+  picks one persona set, then one goodbye set (`exitbench subset draw`). The result,
+  `data/stimuli/pilot-v1.json`, holds the ids, the rule, the seed, the counts of eligible sets and
+  the stimulus set's SHA-256; a run refuses it with any other set, and names it in its manifest.
+

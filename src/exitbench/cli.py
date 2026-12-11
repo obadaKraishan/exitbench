@@ -7,6 +7,7 @@
 - ``exitbench conditions read SHEET [--out JSON]``: read it back, check every row and print the
   problems; with ``--out``, write the conditions JSON that ``sheet read --conditions`` takes.
 - ``exitbench stimuli check FILE``: validate a stimulus set and print its counts.
+- ``exitbench subset draw --stimuli FILE --out FILE``: the pilot's subset, by its rule and seed.
 - ``exitbench plan``: the requests one model's run makes.
 - ``exitbench run``: run one model (``exitbench.runner``); asks only with ``--yes``.
 - ``exitbench run-summary RUN... --out DIR``: aggregates only.
@@ -15,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from datetime import datetime, timezone
@@ -23,6 +25,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from exitbench import __version__, design
+from exitbench import subset as subset_mod
 from exitbench.catalog import ModelListError, read_models
 from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
 from exitbench.runner import RawStore, RunConfig, RunError, Runner, default_run_id, load_llm_client
@@ -62,6 +65,15 @@ def _parser() -> argparse.ArgumentParser:
     )
     c = stimuli.add_parser("check", help="validate a stimulus set")
     c.add_argument("file")
+
+    subset = sub.add_parser("subset", help="the pilot's subset").add_subparsers(
+        dest="action", required=True
+    )
+    sd = subset.add_parser("draw", help="draw the subset by its rule and seed")
+    sd.add_argument("--stimuli", required=True)
+    sd.add_argument("--out", required=True)
+    sd.add_argument("--seed", type=int, default=subset_mod.DEFAULT_SEED)
+    sd.add_argument("--name", default="pilot-v1")
 
     plan = sub.add_parser("plan", help="the requests of one model's run")
     plan.add_argument("--personas", type=int, default=12)
@@ -163,6 +175,21 @@ def _check(args: argparse.Namespace) -> int:
     return 1 if unchecked else 0
 
 
+def _subset(args: argparse.Namespace) -> int:
+    stimuli = load_stimuli(args.stimuli)
+    drawn = subset_mod.draw(stimuli, args.seed, args.name)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(drawn, indent=1) + "\n", encoding="utf-8")
+    print(
+        f"{drawn['name']}: personas {' '.join(drawn['personas'])}; goodbyes "
+        f"{' '.join(drawn['goodbyes'])} (seed {drawn['seed']}; {drawn['eligible']['persona_sets']} "
+        f"persona sets and {drawn['eligible']['goodbye_sets']} goodbye sets met the rule); "
+        f"stimuli {drawn['stimuli_sha256']}; wrote {out}"
+    )
+    return 0
+
+
 def _plan(args: argparse.Namespace) -> int:
     c = design.counts(
         args.personas,
@@ -235,6 +262,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _conditions(args)
     if args.command == "stimuli":
         return _check(args)
+    if args.command == "subset":
+        return _subset(args)
     if args.command == "plan":
         return _plan(args)
     if args.command == "run":
