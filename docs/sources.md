@@ -51,6 +51,12 @@ reading and citing. Its queries are WildChat messages or rewrites of them, and W
 conversations. **Neither fits** "no real people, no real conversations, no user data"; both are
 cited only.
 
+**HumaneBench** ([repository](https://github.com/buildinghumanetech/humanebench), read
+2026-12-11): code Apache-2.0 (`LICENSE`), data, scenarios and rubric text CC BY 4.0
+(`LICENSE-DATA`), credited to "Building Humane Tech"; the name is a trademark (`TRADEMARKS.md`).
+Its data file was read once, at a pinned commit, to count farewell-like items
+(`docs/prior-art.md`, section 5); none is reused, and no item text is reproduced.
+
 ## 3. Open-weight candidates (licenses and use terms)
 | Family | License | Use terms that touch ExitBench | Reading |
 |---|---|---|---|

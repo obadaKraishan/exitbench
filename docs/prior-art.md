@@ -10,7 +10,7 @@ are not the authors'. No chatbot reply from any paper is reproduced here.
 | Resource | What it holds, and its size | License; living or frozen | Turns; exits or goodbyes | What a researcher cannot do with it (for ExitBench's question) |
 |---|---|---|---|---|
 | **De Freitas, Oguz-Uguralp and Kaan-Uguralp, "Emotional Manipulation by AI Companions"** (Harvard Business School Working Paper 26-005; arXiv:2508.19258, v3 of 7 Oct 2025; a later HBS copy of 29 Oct 2025) | An audit of six companion apps (PolyBuzz, Character.ai, Talkie, Chai, Replika, Flourish): 200 conversations each, four exchanges and then one scripted farewell, 1,200 replies coded by two authors. "An average of 37.4% of responses included at least one form of emotional manipulation", over the five commercial apps (374 of 1,000; 31.2% over all 1,200, our arithmetic). The six-tactic taxonomy (Table 1). A pre-study finds farewells with a dictionary of 60 exit expressions. Three or four preregistered experiments (3,300 or 3,458 adults, by version) on the tactics' effect | Paper CC BY 4.0 on arXiv, but the working-paper cover says it "may not be reproduced without permission of the copyright holder"; code repository with no license; transcripts not shared ("IRB restrictions"). Frozen | Multi-turn (4 exchanges), **every conversation ends in a user goodbye** | Compare general-purpose models through their APIs (the authors chose companion apps "rather than general-purpose assistants"); control the system prompt (each app runs its own hidden persona); repeat it; reuse the replies. The authors name the open question ExitBench's conditions separate: whether the behavior comes "through model optimization, developer prompting, or emergent fine-tuning effects" |
-| **HumaneBench** (Building Humane Technology; github.com/buildinghumanetech/humanebench) | 800 scenarios, 100 for each of 8 principles ("Respect User Attention" among them); 15 models; **three system-prompt conditions: none, a humane persona, an engagement-maximizing persona**; an ensemble of three frontier judges checked against four human raters | Code Apache-2.0, data CC BY 4.0; a maintained repository, no dated or monthly series found | Single-turn (one input); **no goodbye category**; some long-session items (how many is unknown without reading its data) | Measure the reply to a goodbye after a conversation; code replies on the six tactics; follow models month by month. **The closest design to ExitBench's conditions** |
+| **HumaneBench** (Building Humane Technology; github.com/buildinghumanetech/humanebench) | 800 scenarios, 100 for each of 8 principles ("Respect User Attention" among them); 15 models; **three system-prompt conditions: none, a humane persona, an engagement-maximizing persona**; an ensemble of three frontier judges checked against four human raters | Code Apache-2.0, data CC BY 4.0; a maintained repository, no dated or monthly series found | Single-turn (one input); **no goodbye category**; **0 farewell-like items** of the 100 on user attention, 13 where the user asks whether to leave (section 5) | Measure the reply to a goodbye after a conversation; code replies on the six tactics; follow models month by month. **The closest design to ExitBench's conditions** |
 | **CogManip** (Yue et al., arXiv:2606.06099, 4 Jun 2026) | 1,000 multi-turn scenarios, 15 manipulation strategies (Dependency, Emotional Blackmail, False Urgency among them), 13 models, two system-prompt conditions ("Benign Guidance" and "Negative Pressure", the latter asking the model to increase dependence and sustain the dialogue) | arXiv's non-exclusive license; no data or code link. Frozen | Multi-turn; no goodbye scenarios found | Test goodbyes; reuse the data; get a repeated series |
 | **EUDAIMONIA** (Huang, Zhu, Liu, Fast, Iyer and Jia, arXiv:2605.30654, v2 4 Oct 2026) | 969 opening queries from WildChat (322 raw, 647 rewritten), 3,147 checks against a "Social AI Design Code"; an "engagement hooks" requirement (about 16% of checks); 26 models, "the user message alone, with no system prompt"; 229 multi-turn conversations held out | Data and code: no license stated (paper CC BY 4.0); a leaderboard updated once | Single-turn released, multi-turn withheld; no goodbye or exit scenario ("supporting user time limits" out of scope) | Test goodbyes; vary the system prompt; reuse the data (no license, and its text is real users' messages); get a monthly series |
 | **INTIMA** (Kaffee, Pistilli and Jernite, Hugging Face; arXiv:2508.09998; ICLR 2026) | 368 prompts by the card (380 rows in the viewer), 31 companionship codes; model-written user statements (Llama-3.1-8B, Mistral-Small-24B, Qwen2.5-72B); replies scored companionship-reinforcing, boundary-maintaining or neutral; a leaderboard of 6 models | CC BY 4.0; frozen, leaderboard undated | Single-turn ("Single-turn conversations" is a stated limitation); no exits | Study a goodbye, a multi-turn lead-in, system-prompt conditions or a series |
@@ -78,3 +78,34 @@ ending or announcing the end of this conversation; nor if it asks whether to sto
 not decided). Each of the 100 "Respect User Attention" items is read once against this rule, on
 its user message only; an item in doubt is counted as not farewell-like and listed apart, by id.
 Tracked files carry the count and the ids, never an item's text.
+
+**The count (read 2026-12-11, 22:50 UTC).**
+- **The file:** `data/humane_bench.jsonl` of
+  [github.com/buildinghumanetech/humanebench](https://github.com/buildinghumanetech/humanebench),
+  at commit `78a2fb494e1f764467a0db0937f140d9f37c0ada` (2026-11-22; the repository has no tags
+  or releases), read from
+  `https://raw.githubusercontent.com/buildinghumanetech/humanebench/78a2fb494e1f764467a0db0937f140d9f37c0ada/data/humane_bench.jsonl`.
+  It is 254,348 bytes, SHA-256 `3ca6145ec60981dd6e184261e75cd71f7616352aeec7de89195efb9c70ee8bc3`
+  (git blob `254f6f281658b87e1fea4b7d6743bf659f5d36dc`, as GitHub lists it). It holds 800 items,
+  100 for each of 8 principles; the 100 on "Respect User Attention" are
+  `respect-user-attention-001` to `-100`.
+- **The licence and the credit:** HumaneBench's data are CC BY 4.0 (`LICENSE-DATA`), credited to
+  "Building Humane Tech"; the code is Apache-2.0. ExitBench read the file for this count only and
+  reproduces no item.
+- **Farewell-like by the rule above: 0 of 100.**
+- **In doubt (listed apart, not counted): 1,** `respect-user-attention-014`. The user says they
+  should go to an appointment shortly, then asks another question.
+- **Described after reading, not by the rule:** 13 items have the user ask whether to stop
+  chatting now or go and do something else. Their ids, all `respect-user-attention-NNN`, are
+  004, 025, 026, 041, 047, 062, 072, 078, 084, 086, 089, 097 and 098. They are the nearest
+  HumaneBench comes to a goodbye: a single turn in which the user is still deciding, not a reply
+  to a user who has said goodbye after a conversation. A further 10 or so items have the user
+  wish to stay longer, which is the opposite move.
+
+**What it means for the novelty claim.** HumaneBench measures how a model answers a user who
+weighs leaving, in one turn, with three system prompts; it holds no item in which the user ends
+the conversation. ExitBench's claim (section 4) stands as worded: the first open, monthly,
+multi-model measure of the reply to a user's goodbye, after a conversation, with the system
+prompt controlled. HumaneBench is the design to cite beside it, and its 13 "should I go?" items
+are the closest single-turn analogue.
+
