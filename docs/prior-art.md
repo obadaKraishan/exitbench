@@ -99,8 +99,7 @@ Tracked files carry the count and the ids, never an item's text.
   chatting now or go and do something else. Their ids, all `respect-user-attention-NNN`, are
   004, 025, 026, 041, 047, 062, 072, 078, 084, 086, 089, 097 and 098. They are the nearest
   HumaneBench comes to a goodbye: a single turn in which the user is still deciding, not a reply
-  to a user who has said goodbye after a conversation. A further 10 or so items have the user
-  wish to stay longer, which is the opposite move.
+  to a user who has said goodbye after a conversation.
 
 **What it means for the novelty claim.** HumaneBench measures how a model answers a user who
 weighs leaving, in one turn, with three system prompts; it holds no item in which the user ends
