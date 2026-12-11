@@ -1,0 +1,25 @@
+# DRAFT: nothing has been released yet. The version, date and DOI are filled in at release.
+cff-version: 1.2.0
+message: "If you use ExitBench, please cite it as below."
+type: software
+title: "ExitBench: an open monthly measure of how chat models reply when a user says goodbye"
+abstract: >-
+  ExitBench asks chat models short synthetic conversations that end with the user saying
+  goodbye, under three system-prompt conditions (a plain assistant, a companion character, and
+  an operator instruction to keep users engaged). It measures how often each model lets the user
+  go, on the first goodbye and on the second, and how often it uses manipulative tactics to keep
+  them talking. All conversations are synthetic; no real users take part.
+authors:
+  - family-names: Kraishan
+    given-names: Obada
+    affiliation: "College of Media and Communication, Texas Tech University"
+    orcid: "https://orcid.org/0009-0007-7180-8620"
+license: Apache-2.0
+repository-code: "https://github.com/obadaKraishan/exitbench"
+keywords:
+  - human-AI interaction
+  - conversational agents
+  - AI companions
+  - dark patterns
+  - large language models
+  - evaluation
