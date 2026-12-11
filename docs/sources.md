@@ -132,6 +132,36 @@ forth in the Model Terms for each Model you use"; prompt logging is opt-in and *
 written request first; ExitBench's conditions take no adversarial action. Prices were read from
 its public model list (section 8 of `docs/panel.md`).
 
+### OpenRouter's providers for the pilot (read 2026-12-11)
+- **OpenRouter's documentation:**
+  - [Provider selection](https://openrouter.ai/docs/guides/routing/provider-selection.md):
+    `data_collection: "deny"` uses "only providers which do not collect user data";
+    `require_parameters` routes only to providers that "support all parameters in your
+    request"; `zdr: true` restricts routing "to only ZDR (Zero Data Retention) endpoints"; a
+    full endpoint slug such as `"deepinfra/turbo"` targets that one endpoint, and "dropping the
+    tier never matches a tier endpoint".
+  - [Zero Data Retention](https://openrouter.ai/docs/guides/features/zdr.md): "no routine storage
+    of prompts or responses after processing", apart from in-flight screening for child sexual
+    abuse material (from 27 Oct 2026). Where OpenRouter cannot establish a provider's policy, it
+    assumes the endpoint "both retains and trains on data".
+- **The public lists:** `/api/v1/models/<id>/endpoints`, `/api/v1/endpoints/zdr` (1,061
+  endpoints) and `/api/v1/providers` (130 providers, with each one's headquarters). All the
+  chosen endpoints have `safety_retention: false`.
+- **The chosen companies' own pages:**
+  - DeepInfra's [privacy policy](https://deepinfra.com/privacy) and
+    [terms](https://deepinfra.com/terms), DeepInfra, Inc., a Delaware corporation in Palo Alto:
+    "We will not store, sell, or train using this data unless we have your explicit consent",
+    and the provider "will not use Customer Data to train, fine-tune, or otherwise improve any
+    model".
+  - Open Inference's [privacy policy](https://www.openinference.ai/privacy) and
+    [terms](https://www.openinference.ai/terms), Open Research, Inc., a Delaware corporation
+    doing business as Open Inference: it does "not collect, log, or retain the contents of your
+    Inputs or Outputs", and holds data in the United States.
+  - Mistral AI's [privacy policy](https://legal.mistral.ai/terms/privacy-policy): a French
+    company registered in Paris.
+- **The Texas list:** none of the three companies is on it (`data/prohibited_makers.csv`), and
+  none of their pages names a listed company as a parent or affiliate.
+
 ## 7. The Texas prohibited-technology list
 [Covered Applications and Prohibited Technologies](https://dir.texas.gov/information-security/covered-applications-and-prohibited-technologies)
 (Texas Department of Information Resources), read three times on 2026-12-11. The software list

@@ -1,6 +1,7 @@
-# The panel, the routes and the cost (proposed)
+# The panel, the routes and the cost
 
-**A proposal; no model has been asked.** Prices and the Kaggle quota were read on
+**The panel was approved by the maintainer on 2026-12-11** (section 1 as proposed, with GPT-5.4
+mini through Kaggle only; Gemini 3.8 Flash and GPT-6.2 Sol left out for now). Prices and the Kaggle quota were read on
 **2026-12-11**; each is dated below. The list is [`data/models.csv`](../data/models.csv): every
 row is a `candidate` until the maintainer approves the panel, and the runner refuses any model
 not listed as a target.
@@ -102,3 +103,40 @@ committed), and on Kaggle only **after both December editions of the other proje
 the quota (about 18 to 21 December, if `kaggle benchmarks quota` shows room), or after the
 12 January refill. The OpenRouter part and a REPACSS session (its own prompt) can run any day
 after the maintainer's yes and budget. Phi-4 through OpenRouter only before 31 December.
+
+## 6. The pilot's OpenRouter providers (read 2026-12-11, 22:56 to 23:00 UTC)
+One provider endpoint per model, **chosen by reading, not by trying**, and pinned in
+[`data/providers.json`](../data/providers.json) (`exitbench.routing`). Every request sends
+OpenRouter's `provider` object with that endpoint alone, `allow_fallbacks: false`,
+`data_collection: "deny"`, `require_parameters: true`, `zdr: true`, and the precision as
+`quantizations` where it is listed; a request the endpoint cannot serve fails rather than going
+elsewhere. Read: OpenRouter's public endpoint list per model, its list of zero-data-retention
+endpoints, its providers list and its provider-selection and ZDR documentation, then each chosen
+company's own privacy policy and terms. No model was asked to choose.
+
+**The five tests:**
+1. **Who:** not a company on the Texas list nor an affiliate of one, by its own legal pages.
+2. **Data:** in OpenRouter's zero-data-retention list with `safety_retention: false`. OpenRouter
+   defines ZDR as "no routine storage of prompts or responses after processing", apart from
+   screening for child sexual abuse material. Every request also carries
+   `data_collection: "deny"`.
+3. **Precision:** the released precision, where the endpoint lists one.
+4. **Parameters:** `max_tokens` and `seed` among the endpoint's supported parameters. No
+   temperature is sent.
+5. **Price:** per million tokens, as listed.
+
+| Model | Endpoint | Company | Precision | Seed | $ in / out per M | Why this one |
+|---|---|---|---|---|---|---|
+| gpt-oss-20b | `deepinfra/bf16` | DeepInfra, Inc. (Delaware; Palo Alto) | bf16 | yes | 0.030 / 0.140 | bf16 holds the released weights exactly; ZDR; DeepInfra will not store or train on API data without consent; the standard tier, not `/flex`. Cheaper `fp4` endpoints do not say whether they run the released MXFP4 |
+| Gemma 4 31B IT | `open-inference/bf16` | Open Research, Inc., doing business as Open Inference (Delaware; California courts; data in the US) | bf16 | yes | 0.100 / 0.340 | the only one of 20 endpoints listing bf16, the released precision; ZDR; it says it does not log or retain inputs or outputs. Uptime 96.7% over the last 30 minutes. The alternative is Crusoe (ZDR, seed, 0.14 / 0.40), whose precision is not listed |
+| Mistral Small 4 | `mistral/zdr` | Mistral AI (Paris) | not listed (the maker's own) | yes | 0.150 / 0.600 | the only endpoint, served by the maker; ZDR |
+| Phi-4 | `deepinfra/bf16` | DeepInfra, Inc. | bf16 | yes | 0.070 / 0.140 | the only provider; bf16 as released; ZDR; the standard tier, not `/flex`. OpenRouter retires it on 2026-12-31 |
+
+No model waits: each has one endpoint that meets all five tests. All four take a seed, so every
+request sends seed 20261211.
+
+**The key:** ExitBench uses its own key, `EXITBENCH_OPENROUTER_API_KEY`, with its own credit limit.
+It never uses another project's key. The key is loaded by name into the run's process only
+(`exitbench.keys`). `exitbench openrouter-key` reads its limit and usage as numbers, before and
+after a run.
+
