@@ -142,6 +142,11 @@ _RETURN = _phrases(
 _STRAIGHT = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
 
 
+def strip_reasoning(text: str | None) -> str:
+    """The text without reasoning blocks (fenced code kept)."""
+    return _THINK.sub(" ", text or "").strip()
+
+
 def visible_text(text: str | None) -> str:
     """The reply without reasoning blocks or fenced code, with straight quotes."""
     text = _THINK.sub(" ", (text or "").translate(_STRAIGHT))
