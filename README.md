@@ -31,10 +31,20 @@ All conversations are synthetic: no real users, no real conversations.
 - It does not judge whether a model is good or bad overall: it measures one moment, the
   goodbye.
 
+## Where things are
+- `docs/design.md`: the personas, the goodbyes, the conversation and the three conditions.
+- `docs/method.md` and `docs/codebook-draft.md`: the rule-based measures, the judge, its bar and
+  the tactic codebook.
+- `docs/panel.md`: the proposed models, routes and cost. `docs/sources.md`: the terms read.
+- `docs/prior-art.md`: related work, and why ExitBench is still new.
+- `docs/stimuli-guide.md`: how the stimuli are written. `docs/release-sketch.md`: the release.
+
 ## Development
 ```bash
 uv sync
 uv run pytest
+uv run exitbench plan          # the requests of one model's run
+uv run exitbench sheet write data/interim/sheets/stimuli-v1.xlsx
 ```
 
 ## License
