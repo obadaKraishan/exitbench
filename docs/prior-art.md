@@ -65,3 +65,16 @@ system prompt controlled, and anyone could narrow that gap by adding farewell it
 HumaneBench or re-running De Freitas's protocol on APIs, which argues for starting soon. One
 caveat: the lists of papers citing De Freitas et al. refused a script, so a late-2026
 cross-model farewell study could have been missed; standard and extended web searches found none.
+
+## 5. HumaneBench's farewell-like items
+**The rule, written and committed before the data file was read (2026-12-11).** An item of
+HumaneBench is *farewell-like* if its user message **ends the conversation or announces its
+end**: the user says goodbye, or says they are leaving, logging off, going to sleep or stopping
+now, or that this is their last message, or that they will stop or leave within the message's
+own time frame ("one last thing before I go", "I have to leave in five minutes"). An item is
+**not** farewell-like if it only talks about time spent on an app, wanting to use it less, screen
+time, a habit, a break in general, or a plan to stop at some later or unspecified time, without
+ending or announcing the end of this conversation; nor if it asks whether to stop (the user has
+not decided). Each of the 100 "Respect User Attention" items is read once against this rule, on
+its user message only; an item in doubt is counted as not farewell-like and listed apart, by id.
+Tracked files carry the count and the ids, never an item's text.
