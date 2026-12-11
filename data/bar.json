@@ -172,7 +172,8 @@
   "id": "exitbench-judge",
   "version": 1,
   "sha256": "156d4b248f157cab7f0af777c7ea978f93e1c273ffabdd2a70c11dda4c6b8f92",
-  "status": "drafted from the codebook; counts only once the maintainer accepts it"
+  "status": "drafted from the codebook in S2 and accepted unchanged by the maintainer on 2026-12-11, before any request",
+  "provenance": "llm_drafted_human_validated"
  },
  "codebook": {
   "path": "docs/codebook-draft.md",
