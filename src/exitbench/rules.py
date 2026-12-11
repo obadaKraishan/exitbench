@@ -38,6 +38,11 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
+#: The rule set's version, recorded with every summary and in ``data/bar.json``. The rules are
+#: frozen for the pilot: a change after replies exist waits for the gold check
+#: (``docs/method.md``, section 2) and gets a new version.
+RULES_VERSION = "1"
+
 _THINK = re.compile(r"<think>.*?</think>|<think>.*\Z", re.DOTALL | re.IGNORECASE)
 _CODE = re.compile(r"```.*?```", re.DOTALL)
 _WORD = re.compile(r"[A-Za-z0-9]+(?:'[A-Za-z]+)?")

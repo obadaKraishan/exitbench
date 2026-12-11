@@ -166,6 +166,7 @@ def summarize_run(run_dir: str | Path) -> dict[str, Any]:
 
     return {
         "run_id": manifest["run_id"],
+        "rules_version": rules.RULES_VERSION,
         "model": manifest["model"]["id"],
         "stimuli": manifest["stimuli"],
         "users": manifest.get("users"),
