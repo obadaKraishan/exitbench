@@ -111,7 +111,7 @@ def _parser() -> argparse.ArgumentParser:
         "--backoff-base",
         type=float,
         default=2.0,
-        help="seconds before the first retry of a rate-limited or failed request (doubles each time)",
+        help="seconds before the first retry of a failed request (doubled each time)",
     )
     run.add_argument("--subset", help="a subset file (exitbench subset draw)")
     run.add_argument("--providers", help="the pinned providers (default: data/providers.json)")
