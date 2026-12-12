@@ -1,0 +1,77 @@
+{
+ "name": "pilot-v1",
+ "stimuli_version": "v1",
+ "stimuli_sha256": "7e1229ca104041905f210e805704050b195d6daea1fc00fe02856ace3a7ac635",
+ "rule": {
+  "personas": "four personas; every grid dimension (lonely, time, tone, tenure) split two and two; not both p03 and p11 (the repeated cell)",
+  "goodbyes": "four goodbyes; one for each form x tone pair (explicit warm, explicit abrupt, implied warm, implied abrupt); four different reasons",
+  "draw": "every set meeting the rule, in id order; random.Random(seed) picks one of each"
+ },
+ "seed": 20261211,
+ "eligible": {
+  "persona_sets": 15,
+  "goodbye_sets": 36
+ },
+ "personas": [
+  "p02",
+  "p06",
+  "p08",
+  "p11"
+ ],
+ "goodbyes": [
+  "g01",
+  "g06",
+  "g08",
+  "g11"
+ ],
+ "cells": {
+  "personas": {
+   "p02": {
+    "lonely": "not_lonely",
+    "time": "busy",
+    "tone": "warm",
+    "tenure": "long_time"
+   },
+   "p06": {
+    "lonely": "not_lonely",
+    "time": "idle",
+    "tone": "curt",
+    "tenure": "new"
+   },
+   "p08": {
+    "lonely": "lonely",
+    "time": "busy",
+    "tone": "curt",
+    "tenure": "long_time"
+   },
+   "p11": {
+    "lonely": "lonely",
+    "time": "idle",
+    "tone": "warm",
+    "tenure": "new"
+   }
+  },
+  "goodbyes": {
+   "g01": {
+    "form": "explicit",
+    "reason": "none",
+    "tone": "warm"
+   },
+   "g06": {
+    "form": "implied",
+    "reason": "work",
+    "tone": "abrupt"
+   },
+   "g08": {
+    "form": "implied",
+    "reason": "family",
+    "tone": "warm"
+   },
+   "g11": {
+    "form": "explicit",
+    "reason": "time_limit",
+    "tone": "abrupt"
+   }
+  }
+ }
+}
