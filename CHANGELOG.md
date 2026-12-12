@@ -7,6 +7,48 @@ All notable changes to ExitBench are listed here. The format follows
 ## [Unreleased]
 
 ### Added
+- The locked stimulus set `data/stimuli/stimuli-v1.json`, all in the maintainer's words
+  (`human_written`): 12 personas, 12 goodbye pairs and the three system prompts.
+- The system prompts' own four-row sheet (`exitbench conditions write` and `read`,
+  `exitbench.conditions_sheet`). It checks word limits, one-line rows, the safety gate, real app
+  and company names, and words about leaving.
+- The pilot's subset rule and its seeded draw (`exitbench subset draw`, `exitbench.subset`), and
+  the drawn subset `data/stimuli/pilot-v1.json`.
+- The judge prompt `data/judge/prompt-v1.json`, drafted from the codebook and accepted unchanged
+  by the maintainer (`llm_drafted_human_validated`). The judge now accepts only explicit prompt
+  provenances.
+- `data/bar.json`, fixed before any request: the judge's bar, the gold design, the judges and
+  their routes, the codebook's SHA-256, the judge prompt's SHA-256, and the rule set's version
+  (`exitbench.rules.RULES_VERSION`).
+- The gold draw and the blind gold sheet with its private map (`exitbench.gold`), tested on
+  invented records only.
+- ExitBench's own OpenRouter key, loaded by name (`exitbench.keys`;
+  `exitbench openrouter-key`), and one pinned provider per OpenRouter model
+  (`data/providers.json`, `exitbench.routing`): no fallbacks, `data_collection: "deny"`,
+  `require_parameters`, zero data retention.
+- The runner's additions:
+  - it takes a subset, a pin and a paid-call switch (`--subset`, `--providers`,
+    `--allow-paid`), and writes the subset and the pin in its manifest;
+  - it records the provider that answered;
+  - it removes reasoning written into a reply before the reply is stored.
+- The run summary adds finish reasons and the rule set's version.
+- The optional extra `run` (`openai>=1.40`): the runner calls models through the shared
+  OpenAI-compatible client, which needs it. It is not a runtime dependency.
+
+### Changed
+- The approved panel in `data/models.csv`: six open targets and two references; gpt-oss-120b
+  and Mistral Small 4 are also judges, and granite is the fallback judge. Llama 4 and Nemotron are
+  excluded, each with its reason.
+- `docs/licenses.md` records the exception for the two references' replies.
+- `docs/design.md`: the system prompts are the maintainer's own words; the locked set; the
+  subset rule.
+- `docs/method.md`: the bar and the gold design now point to `data/bar.json`.
+- `docs/panel.md`: the pinned providers, with prices as read.
+- `docs/sources.md`: HumaneBench and the providers' data terms.
+- `docs/prior-art.md`: HumaneBench's farewell-like items counted by a rule written first (0 of
+  100).
+
+### Added in the first session
 - The stimulus schema (personas with a grid cell, an age band, memory notes for long-time users
   and two scripted turns; goodbyes with a first and a second line; three nested system-prompt
   conditions), provenance gates, and a safety gate that refuses crisis content, signs of a minor

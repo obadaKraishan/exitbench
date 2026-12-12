@@ -297,7 +297,7 @@ def test_the_command_runs_an_openrouter_subset_on_its_own_key(tmp_path, capsys, 
     assert "125 requests" in out and "through invented-host (pinned, no fallbacks)" in out
     assert cli.main([*base, "--yes"]) == 2
     assert "--allow-paid" in capsys.readouterr().err
-    assert cli.main([*base, "--yes", "--allow-paid"]) == 0
+    assert cli.main([*base, "--yes", "--allow-paid", "--backoff-base", "0.5"]) == 0
     out = capsys.readouterr().out
     assert f"{keys.KEY_NAME}: found" in out and INVENTED_KEY not in out
     assert "125 stored" in out

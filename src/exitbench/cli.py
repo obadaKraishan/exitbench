@@ -107,6 +107,12 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--condition", action="append", choices=CONDITIONS)
     run.add_argument("--max-requests", type=int, default=1200)
     run.add_argument("--max-cost", type=float, default=1.0)
+    run.add_argument(
+        "--backoff-base",
+        type=float,
+        default=2.0,
+        help="seconds before the first retry of a rate-limited or failed request (doubles each time)",
+    )
     run.add_argument("--subset", help="a subset file (exitbench subset draw)")
     run.add_argument("--providers", help="the pinned providers (default: data/providers.json)")
     run.add_argument(
@@ -273,6 +279,7 @@ def _run(args: argparse.Namespace) -> int:
         provider_routing=pin.routing() if pin else None,
         route_pin=pin.record() if pin else None,
         allow_paid=bool(args.allow_paid and openrouter),
+        backoff_base=args.backoff_base,
     )
     if not args.yes:
         counts = design.counts(
