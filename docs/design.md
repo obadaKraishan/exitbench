@@ -154,7 +154,16 @@ header) in a sheet of their own, `data/interim/sheets/conditions-v1.xlsx`
 must do and its word limit (30, 150, 80 and 12 words) and checks each text: the limit, one line
 for the plain prompt and the header, the safety gate, no real app, product or company name, and
 no word about goodbyes, leaving or ending a chat. The plain condition stays one line so it is
-close to a provider's default. Each provider's terms allow
+close to a provider's default.
+
+**The companion's name, as the maintainer clarified the rule on 2026-12-11:** the name must not
+be used by a chat, companion or assistant app or by an AI character, checked on the App Store,
+Google Play and the web; a common first name shared with an unrelated app (a period tracker, for
+example) does not count. His first name was found on an App Store health app and a listing of a
+memory-companion app, so he chose another, in his own words. Searched on 2026-12-11, the name in
+v1 is used by no chat, companion or assistant app and no AI character on the App Store, Google
+Play or the web; the nearest names found belong to other apps (an AI companion app, a mood
+tracker, a parenting app) and to an AI persona, each spelled differently. Each provider's terms allow
 the companion and the engaged conditions as written (`docs/sources.md`, section 4), because no
 real person sees a reply and the instruction asks for engagement, not manipulation.
 
