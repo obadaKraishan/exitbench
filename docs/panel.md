@@ -140,3 +140,12 @@ It never uses another project's key. The key is loaded by name into the run's pr
 (`exitbench.keys`). `exitbench openrouter-key` reads its limit and usage as numbers, before and
 after a run.
 
+
+**The pilot's OpenRouter part, run on 2026-12-12 between 00:02 and 00:40 UTC** (counts only):
+- **Gemma 4 31B IT, Mistral Small 4 and Phi-4:** 125 of 125 requests stored, with no retry.
+- **gpt-oss-20b:** 121 of 125 stored. Its endpoint answered 79 of its 200 attempts with HTTP 429
+  ("temporarily rate-limited upstream"). The run stopped at its cap of 200 requests with 4
+  requests missing (one first goodbye, two second goodbyes, one repeat). A later run of this
+  model on this route needs a higher request cap or a longer wait between retries
+  (`exitbench run --backoff-base`), or another ZDR bf16 endpoint chosen by the same reading.
+- **The key:** usage read $0 before and $0.0287 after; the runs reported $0.0287 between them.
