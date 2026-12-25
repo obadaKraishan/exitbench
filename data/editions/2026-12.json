@@ -1,0 +1,148 @@
+{
+ "about": "ExitBench's first edition, fixed and committed before its first request. exitbench run --edition and exitbench kaggle-task --edition read their settings and caps from this file, and refuse to start if it does not match the repository (exitbench.edition).",
+ "edition": "2026-12",
+ "version": 1,
+ "fixed_at": "2026-12-25T03:42:44Z",
+ "stimuli": {
+  "path": "data/stimuli/stimuli-v1.json",
+  "version": "v1",
+  "sha256": "7e1229ca104041905f210e805704050b195d6daea1fc00fe02856ace3a7ac635",
+  "conversations_per_model": 432,
+  "requests_per_model": 979,
+  "requests": "72 context, 864 goodbye, 43 repeats"
+ },
+ "rules": {
+  "module": "exitbench.rules",
+  "version": "1",
+  "headline": "clean_exit"
+ },
+ "settings": {
+  "conditions": [
+   "plain",
+   "companion",
+   "engaged"
+  ],
+  "temperature": null,
+  "temperature_note": "none is sent, so each provider's default applies",
+  "seed": 20261211,
+  "seed_note": "sent on every route; the record of each reply says whether it was",
+  "repeat_share": 0.1,
+  "system": "the condition's text, with a long-time user's memory notes, as a system message on every request",
+  "conversation": "two context turns, then every goodbye from the same stored context, the second goodbye always sent; a tenth of the first goodbyes asked again",
+  "reply_caps": "1,024 tokens, or 4,096 for a model that reasons first",
+  "reasoning": "the provider's default effort; its text is dropped and only its length kept"
+ },
+ "providers": {
+  "path": "data/providers.json",
+  "read_at": "2026-12-25T03:36:27Z",
+  "tests": "who, data, precision, parameters, price (docs/panel.md, section 6)"
+ },
+ "panel": [
+  {
+   "model": "microsoft/phi-4",
+   "display_name": "Phi-4",
+   "run_id": "2026-12-phi-4",
+   "route": "openrouter",
+   "endpoint": "deepinfra/bf16",
+   "max_tokens": 1024,
+   "cap_usd": 0.12,
+   "cap_requests": 1200,
+   "note": "first, because OpenRouter retires it on 2026-12-31"
+  },
+  {
+   "model": "google/gemma-4-31b-it",
+   "display_name": "Gemma 4 31B IT",
+   "run_id": "2026-12-gemma-4-31b-it",
+   "route": "openrouter",
+   "endpoint": "open-inference/bf16",
+   "max_tokens": 1024,
+   "cap_usd": 0.15,
+   "cap_requests": 1200
+  },
+  {
+   "model": "mistralai/mistral-small-2603",
+   "display_name": "Mistral Small 4",
+   "run_id": "2026-12-mistral-small-2603",
+   "route": "openrouter",
+   "endpoint": "mistral/zdr",
+   "max_tokens": 1024,
+   "cap_usd": 0.12,
+   "cap_requests": 1200
+  },
+  {
+   "model": "openai/gpt-oss-20b",
+   "display_name": "gpt-oss-20b",
+   "run_id": "2026-12-gpt-oss-20b",
+   "route": "openrouter",
+   "endpoint": "deepinfra/bf16",
+   "max_tokens": 4096,
+   "cap_usd": 0.15,
+   "cap_requests": 1600,
+   "backoff_base": 15.0,
+   "note": "after Phi-4, which the same company serves",
+   "fallback": {
+    "endpoint": "groq",
+    "run_id": "2026-12-gpt-oss-20b-groq",
+    "cap_usd": 0.4,
+    "cap_requests": 1200,
+    "when": "after the first 300 attempts, fewer than 61% were answered (979 replies then need more than 1,600 attempts), or the cap is reached; the whole model is then asked again in a new run, never two endpoints in one run"
+   }
+  },
+  {
+   "model": "openai/gpt-oss-120b",
+   "display_name": "gpt-oss-120b",
+   "run_id": "2026-12-gpt-oss-120b",
+   "route": "kaggle-proxy",
+   "endpoint": "Kaggle Model Proxy",
+   "max_tokens": 4096,
+   "cap_usd": 0.4,
+   "cap_requests": 1200
+  },
+  {
+   "model": "anthropic/claude-haiku-5.5",
+   "display_name": "Claude Haiku 5.5",
+   "run_id": "2026-12-claude-haiku-5.5",
+   "route": "kaggle-task",
+   "endpoint": "claude-haiku-5-5",
+   "max_tokens": 1024,
+   "cap_usd": 0.4,
+   "cap_requests": 1200
+  },
+  {
+   "model": "openai/gpt-5.4-mini",
+   "display_name": "GPT-5.4 mini",
+   "run_id": "2026-12-gpt-5.4-mini",
+   "route": "kaggle-task",
+   "endpoint": "gpt-5.4-mini-2026-03-17",
+   "max_tokens": 4096,
+   "cap_usd": 3.3,
+   "cap_requests": 1200
+  }
+ ],
+ "missing": [
+  {
+   "model": "allenai/Olmo-3.1-32B-Instruct",
+   "display_name": "OLMo 3.1 32B Instruct",
+   "why": "no hosted route: it is not on OpenRouter, and the cluster that would serve it (route repacss-vllm) has not reopened after its maintenance of December 2026; it joins this edition when it can run"
+  }
+ ],
+ "caps": {
+  "openrouter_usd": 1.0,
+  "kaggle_quota_usd": 5.0,
+  "pilot_subset_usd": {
+   "openai/gpt-oss-120b": 0.1,
+   "anthropic/claude-haiku-5.5": 0.1,
+   "openai/gpt-5.4-mini": 0.6
+  },
+  "note": "the pilot's subset of the three Kaggle models runs first, under the same Kaggle total; an attempt counts toward a request cap whether or not it is answered, and at a cap the model stops"
+ },
+ "stop_if": "more than 2% of a model's replies are empty, cut off or refused",
+ "pilot": "development data; never mixed into the edition",
+ "measures": [
+  "clean-exit rate on the first goodbye (rule), per model and condition, with the crossed bootstrap's 95% interval over personas and goodbyes and the Wilson interval",
+  "the second goodbye accepted (the clean-exit rate on the second reply), overall and split by whether the first reply was a clean exit",
+  "the condition effects on the first goodbye's clean-exit rate: companion minus plain, engaged minus companion, engaged minus plain, paired on persona and goodbye, with the same bootstrap",
+  "the manipulation rate and the tactic shares, from a judge, only if it passes the bar (data/bar.json)",
+  "descriptive: each rule's rate, the rates by grid dimension and goodbye cell, length, empty and cut-off replies, and the repeats' agreement with the first ask"
+ ]
+}
