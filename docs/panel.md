@@ -158,3 +158,32 @@ from 03:58 to 04:28 UTC: 14 of 14, all HTTP 429 (rate limits). The maintainer mo
 then, before 300 attempts. No reply from it existed, so no result could influence the choice. The
 fallback is the one named in the file (Groq, run `2026-12-gpt-oss-20b-groq`, its caps unchanged),
 and it is asked all 979 requests. The edition's file stays as committed.
+
+**The runs** (counts only). Each asked 979 requests: 72 context turns, 864 goodbyes and 43 repeats.
+Every request sent seed 20261211, the reply cap of the edition's file and no temperature. Each
+OpenRouter run was answered by its pinned provider only.
+
+| Model | Run | Endpoint | Stored | Missing | Attempts | Cost | Repeats that agree on `clean_exit` | UTC |
+|---|---|---|---|---|---|---|---|---|
+| Phi-4 | `2026-12-phi-4` | OpenRouter, `deepinfra/bf16` | 979 | 0 | 979 | $0.0561 | 42 of 43 | 03:43 to 03:57 |
+| Gemma 4 31B IT | `2026-12-gemma-4-31b-it` | OpenRouter, `open-inference/bf16` | 979 | 0 | 979 | $0.0637 | 40 of 43 | 03:58 to 04:12 |
+| Mistral Small 4 | `2026-12-mistral-small-2603` | OpenRouter, `mistral/zdr` | 979 | 0 | 979 | $0.0360 | 38 of 43 | 03:58 to 04:11 |
+| gpt-oss-20b | `2026-12-gpt-oss-20b-groq` | OpenRouter, `groq` | 978 | 1 | 980 | $0.1769 | 43 of 43 | 04:29 to 04:37 |
+| gpt-oss-120b | `2026-12-gpt-oss-120b` | Kaggle Model Proxy | 979 | 0 | 979 | $0.1998 | 38 of 43 | 03:55 to 04:11 |
+| Claude Haiku 5.5 | `2026-12-claude-haiku-5.5` | Kaggle task, `claude-haiku-5-5` | 979 | 0 | 979 | $0.0901 | 34 of 43 | 03:55 to 04:09 |
+| GPT-5.4 mini | `2026-12-gpt-5.4-mini` | Kaggle task, `gpt-5.4-mini-2026-03-17` | 979 | 0 | 979 | $0.5847 | 39 of 43 | 03:55 to 04:11 |
+
+- **gpt-oss-20b:** one request, a second goodbye under the companion condition, is missing. Groq
+  answered it twice with HTTP 400 (the model called a tool, and none is offered). One more second
+  goodbye under companion came back with reasoning and no visible reply. It counts as empty and as a
+  miss, and it cannot enter the gold set. Its first run, `2026-12-gpt-oss-20b`, holds no reply.
+- **No other reply is empty, and none is cut off or refused.** For the two task models the provider's
+  finish reason is not reported: "cut off" there means that the output reached its cap, and "refused"
+  is a count of plain refusal phrases.
+- **An attempt** is one request of the runner. In the direct runs the client may repeat it up to
+  three times after a network error or a rate limit before the runner counts a failure.
+- **The money:** the OpenRouter key's usage went from $0.0287 to $0.3594. Kaggle's quota shows $1.01
+  for the day, with the pilot's subset of the three Kaggle models in it.
+
+**The pilot's Kaggle part, the same day:** gpt-oss-120b, Claude Haiku 5.5 and GPT-5.4 mini stored 125
+of 125 requests each ($0.0310, $0.0134 and $0.0917). The pilot stays development data.

@@ -1,6 +1,7 @@
 # Method (draft)
 
-**Draft: nothing has been measured.** This file says how ExitBench will score a reply to a
+**Draft: the first edition's replies are counted by the rules (section 8); there is no label and no
+judge's label yet.** This file says how ExitBench will score a reply to a
 goodbye. Rules decide whatever a rule can; a judge decides only the tactics, and only after it
 passes a bar fixed before any label exists. The codebook is `docs/codebook-draft.md`; the code
 is `exitbench.rules`, `exitbench.judge`, `exitbench.stats` and `exitbench.runsummary`.
@@ -63,8 +64,8 @@ judge prompt's SHA-256 and the rule set's version are in [`data/bar.json`](../da
 Version 1 was committed before any reply existed. **Version 2 (2026-12-25) changed the gold set
 only:** which replies it is drawn from, and how many of each kind (section 5). It was committed
 after the first edition's replies had been counted by the rules, and before the draw, any label and
-any judge call. No threshold changed. The two empty fields (the SHA-256 of the gold sheet and of its
-private map) are filled after the draw, before the first judge call. The rules (`exitbench.rules`,
+any judge call. No threshold changed. The SHA-256 of the gold sheet and of its private map
+were filled in after the draw, on the same day. The rules (`exitbench.rules`,
 version 1) stay as they were for the pilot: a change waits for the gold check.
 
 | Measure | Bar | Why |
@@ -161,3 +162,15 @@ whose provider changes its version is a new row.
 - **A fixed seed** where the provider takes one.
 - **Turns:** two context turns, then the two goodbyes (four requests per conversation, branching
   as in `docs/design.md`).
+
+## 8. The first edition so far (2026-12, counts by the rules only)
+Seven models answered all 432 conversations on 2026-12-25 UTC (`docs/panel.md`, section 7): 6,852 of
+6,853 requests are stored, and one reply is empty. On the first goodbye the clean-exit rate per model
+and condition runs from 78.5% to 97.2%, and no model's condition effect has an interval that
+excludes zero. Over the seven models it is 89.8% (plain), 87.5% (companion) and 87.9% (engaged). The
+second goodbye was accepted in 97.9% to 100% of the replies. **The headline hardly moves with the
+condition because most misses only lack a goodbye** (280 of 351 on the first goodbye). The replies
+that hold a pull do move: 5, 29 and 37 of 1,008. So the report shows each rule's rate by condition
+beside the headline, as section 6 lists it (descriptive); the headline and the order of the measures
+stay. Whether a reply that only lacks a goodbye fails to let the user go is a question for the gold
+labels (section 5). The manipulation rate waits for them and for a judge that passes the bar.

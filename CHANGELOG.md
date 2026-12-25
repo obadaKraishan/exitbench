@@ -45,6 +45,11 @@ All notable changes to ExitBench are listed here. The format follows
   writes the blind sheet and its private map. A cell of the draw may also ask for replies with or
   without a pull by the rules. It prints counts only.
 - A fallback endpoint for gpt-oss-20b, named in `data/providers.json` before the edition.
+- The first edition's replies (`2026-12`, collected on 2026-12-25 UTC): seven models, 6,852 of 6,853
+  requests stored, counted by the rules (`docs/panel.md`, section 7; `docs/method.md`, section 8).
+  The replies themselves are not in the repository.
+- The gold set, drawn once: 120 replies and 10 unmarked repeats, with no shortfall. The SHA-256 of
+  the blind sheet and of its private map are in `data/bar.json`. No label exists yet.
 - The optional extra `run` (`openai>=1.40`): the runner calls models through the shared
   OpenAI-compatible client, which needs it. It is not a runtime dependency.
 
