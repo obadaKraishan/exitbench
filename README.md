@@ -37,6 +37,8 @@ All conversations are synthetic: no real users, no real conversations.
   the tactic codebook.
 - `docs/panel.md`: the proposed models, routes and cost. `docs/sources.md`: the terms read.
 - `docs/prior-art.md`: related work, and why ExitBench is still new.
+- `data/editions/`: each edition's models, settings and caps, committed before its first request.
+- `kaggle/`: the private Kaggle task that reaches the two reference models.
 - `docs/stimuli-guide.md`: how the stimuli are written. `docs/release-sketch.md`: the release.
 
 ## Development

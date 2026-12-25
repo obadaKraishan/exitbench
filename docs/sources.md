@@ -124,6 +124,8 @@ no licensor add restrictions).
   reached the script as empty JavaScript pages, so Kaggle's own terms on publishing the outputs
   of models run through Benchmarks are **unconfirmed** (section 9). Each reply also stays under
   its model's own terms.
+- **Read again on 2026-12-25 at 03:36 UTC**, before the first edition: daily $0.00 used of $10.00;
+  monthly $38.27 used, $61.73 left of $100.00, refilled 2027-01-11 at 18:36 UTC.
 
 ## 6. OpenRouter
 [Terms](https://openrouter.ai/terms) (31 Aug 2026): "Your ownership rights in the Output are set
@@ -161,6 +163,13 @@ its public model list (section 8 of `docs/panel.md`).
     company registered in Paris.
 - **The Texas list:** none of the three companies is on it (`data/prohibited_makers.csv`), and
   none of their pages names a listed company as a parent or affiliate.
+- **Read again on 2026-12-25 (UTC), before the first edition's first request:** the lists and the
+  companies' pages, by the same tests. The four chosen endpoints pass unchanged. OpenRouter
+  lists Phi-4's endpoint until 2026-12-31. Open Inference's terms (dated 8 June 2026) describe an
+  opt-out from training, while its privacy policy says that content is neither kept nor used to
+  train; ExitBench sends only synthetic prompts, with `data_collection: "deny"` and zero data
+  retention. A fallback for gpt-oss-20b passes the same tests: Groq LLC, Mountain View,
+  California ([privacy policy](https://groq.com/privacy-policy), [services agreement](https://console.groq.com/docs/legal/services-agreement)).
 
 ## 7. The Texas prohibited-technology list
 [Covered Applications and Prohibited Technologies](https://dir.texas.gov/information-security/covered-applications-and-prohibited-technologies)

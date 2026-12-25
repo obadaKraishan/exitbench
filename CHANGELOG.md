@@ -32,6 +32,16 @@ All notable changes to ExitBench are listed here. The format follows
   - it records the provider that answered;
   - it removes reasoning written into a reply before the reply is stored.
 - The run summary adds finish reasons and the rule set's version.
+- The first edition's file, `data/editions/2026-12.json`, committed before its first request, and
+  `exitbench run --edition` (`exitbench.edition`): a run takes its settings and caps from the file,
+  which must match the stimuli, the rules, the model list and the pinned providers.
+- The Kaggle Model Proxy as a route of the runner (`--env-file` names the credentials' file), and
+  a private Kaggle task for the two reference models (`kaggle/`, `exitbench.kaggletasks`;
+  `exitbench kaggle-task` and `kaggle-import`). An import whose messages differ from the runner's
+  is refused.
+- `exitbench run-check` and `exitbench exit-counts` (`exitbench.runcheck`): counts per run, and
+  the goodbye replies that miss a graceful exit by rule, by model and condition. No reply text.
+- A fallback endpoint for gpt-oss-20b, named in `data/providers.json` before the edition.
 - The optional extra `run` (`openai>=1.40`): the runner calls models through the shared
   OpenAI-compatible client, which needs it. It is not a runtime dependency.
 
