@@ -15,6 +15,9 @@
 - ``exitbench openrouter-key [--check]``: whether the secrets file has ExitBench's key, and its
   limit and usage as OpenRouter reports them (numbers only).
 - ``exitbench run-summary RUN... --out DIR``: aggregates only.
+- ``exitbench run-check RUN...``: whether each run came back whole (``exitbench.runcheck``).
+- ``exitbench exit-counts RUN... --out DIR``: the goodbye replies by step and condition: clean
+  exits missed, pulls by the rules, and replies that only lack a goodbye.
 """
 
 from __future__ import annotations
@@ -28,11 +31,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from exitbench import __version__, design, keys, routing
+from exitbench import __version__, design, keys, routing, runcheck
 from exitbench import subset as subset_mod
 from exitbench.catalog import ModelListError, read_models
 from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
+from exitbench.edition import EditionError, load_edition
 from exitbench.runner import (
+    CLIENT_PROVIDERS,
     DEFAULT_SEED,
     RawStore,
     RunConfig,
@@ -95,8 +100,14 @@ def _parser() -> argparse.ArgumentParser:
     plan.add_argument("--no-branching", action="store_true")
 
     run = sub.add_parser("run", help="run one model over the stimuli")
-    run.add_argument("--stimuli", required=True)
+    run.add_argument("--stimuli", help="the stimulus set (an edition names its own)")
     run.add_argument("--model", required=True, help="a model id from the model list")
+    run.add_argument("--edition", help="an edition's file: its settings, caps and run id are used")
+    run.add_argument(
+        "--fallback",
+        action="store_true",
+        help="use the fallback endpoint the providers file names for this model",
+    )
     run.add_argument("--models", help="the model list (default: data/models.csv)")
     run.add_argument("--raw-root", required=True, help="where runs are stored (private)")
     run.add_argument("--run-id")
@@ -105,13 +116,12 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--max-tokens", type=int)
     run.add_argument("--repeat-share", type=float, default=design.DEFAULT_REPEAT_SHARE)
     run.add_argument("--condition", action="append", choices=CONDITIONS)
-    run.add_argument("--max-requests", type=int, default=1200)
-    run.add_argument("--max-cost", type=float, default=1.0)
+    run.add_argument("--max-requests", type=int, help="default 1200, or the edition's cap")
+    run.add_argument("--max-cost", type=float, help="default 1.0, or the edition's cap")
     run.add_argument(
         "--backoff-base",
         type=float,
-        default=2.0,
-        help="seconds before the first retry of a failed request (doubled each time)",
+        help="seconds before the first retry of a failed request (doubled each time; default 2)",
     )
     run.add_argument("--subset", help="a subset file (exitbench subset draw)")
     run.add_argument("--providers", help="the pinned providers (default: data/providers.json)")
@@ -121,6 +131,7 @@ def _parser() -> argparse.ArgumentParser:
         help="lift llm_client's paid-call guard for this run's OpenRouter requests",
     )
     run.add_argument("--secrets", help=argparse.SUPPRESS)
+    run.add_argument("--env-file", help="the Model Proxy's private env file (kaggle-proxy route)")
     run.add_argument("--yes", action="store_true", help="really send requests")
 
     key = sub.add_parser("openrouter-key", help="ExitBench's OpenRouter key (numbers only)")
@@ -131,6 +142,14 @@ def _parser() -> argparse.ArgumentParser:
     summary = sub.add_parser("run-summary", help="aggregates of stored runs")
     summary.add_argument("runs", nargs="+")
     summary.add_argument("--out", required=True)
+
+    check = sub.add_parser("run-check", help="whether stored runs came back whole (counts)")
+    check.add_argument("runs", nargs="+")
+    check.add_argument("--json", help="also write the counts to this file")
+
+    exits = sub.add_parser("exit-counts", help="the goodbye replies under the rules (counts)")
+    exits.add_argument("runs", nargs="+")
+    exits.add_argument("--out", help="also write exit_counts.csv in this folder")
     return parser
 
 
@@ -236,6 +255,20 @@ def _plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _edition_conflicts(args: argparse.Namespace) -> list[str]:
+    """The options an edition's run may not carry: its file sets them."""
+    given = {
+        "--stimuli": args.stimuli,
+        "--temperature": args.temperature,
+        "--max-tokens": args.max_tokens,
+        "--condition": args.condition,
+        "--subset": args.subset,
+        "--run-id": args.run_id,
+        "--repeat-share": args.repeat_share != design.DEFAULT_REPEAT_SHARE,
+    }
+    return [name for name, value in given.items() if value]
+
+
 def _run(args: argparse.Namespace) -> int:
     try:
         models = read_models(args.models) if args.models else read_models()
@@ -245,26 +278,61 @@ def _run(args: argparse.Namespace) -> int:
     if args.model not in models:
         print(f"{args.model} is not in the model list", file=sys.stderr)
         return 2
-    stimuli = load_stimuli(args.stimuli)
     model = models[args.model]
     openrouter = model.provider == "openrouter"
+    proxy = model.route == "kaggle-proxy"
+    edition = row = None
     try:
+        if args.edition:
+            conflicts = _edition_conflicts(args)
+            if conflicts:
+                print(f"the edition's file sets {', '.join(conflicts)}", file=sys.stderr)
+                return 2
+            edition = load_edition(
+                args.edition,
+                models,
+                routing.load_pins(args.providers),
+                fallbacks=routing.load_pins(args.providers, fallback=True),
+            )
+            row = edition.row(model.id)
+            stimuli = edition.stimuli
+        elif args.stimuli:
+            stimuli = load_stimuli(args.stimuli)
+        else:
+            print("a run needs --stimuli or --edition", file=sys.stderr)
+            return 2
         subset = subset_mod.load_subset(args.subset, stimuli) if args.subset else None
-        pin = routing.pin_for(model.id, args.providers) if openrouter else None
-    except (ValueError, FileNotFoundError) as exc:
+        pin = (
+            routing.pin_for(model.id, args.providers, fallback=args.fallback)
+            if openrouter
+            else None
+        )
+    except (EditionError, ValueError, FileNotFoundError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
+    max_requests, max_cost = args.max_requests or 1200, args.max_cost or 1.0
+    backoff = args.backoff_base or 2.0
     run_id = args.run_id or default_run_id(model.id, datetime.now(timezone.utc))
+    if row is not None:
+        plan = row.fallback if args.fallback and row.fallback else None
+        cap_requests = plan["cap_requests"] if plan else row.cap_requests
+        cap_usd = plan["cap_usd"] if plan else row.cap_usd
+        run_id = plan["run_id"] if plan else row.run_id
+        # an option may stop a run earlier than the edition's cap, never later
+        max_requests = min(args.max_requests or cap_requests, cap_requests)
+        max_cost = min(args.max_cost or cap_usd, cap_usd)
+        backoff = args.backoff_base or row.backoff_base
+    seed = edition.seed if edition else DEFAULT_SEED
     config = RunConfig(
         run_id=run_id,
         model=model,
         temperature=args.temperature,
-        seed=DEFAULT_SEED if pin is None or pin.send_seed else None,
-        max_tokens=args.max_tokens,
-        repeat_share=args.repeat_share,
+        seed=seed if pin is None or pin.send_seed else None,
+        max_tokens=row.max_tokens if row else args.max_tokens,
+        repeat_share=edition.repeat_share if edition else args.repeat_share,
         conditions=tuple(args.condition or CONDITIONS),
-        max_requests=args.max_requests,
-        max_cost_usd=args.max_cost,
+        max_requests=max_requests,
+        max_cost_usd=max_cost,
         price_per_mtok=(pin.price_in, pin.price_out) if pin else None,
         persona_ids=tuple(subset["personas"]) if subset else None,
         goodbye_ids=tuple(subset["goodbyes"]) if subset else None,
@@ -279,19 +347,21 @@ def _run(args: argparse.Namespace) -> int:
         provider_routing=pin.routing() if pin else None,
         route_pin=pin.record() if pin else None,
         allow_paid=bool(args.allow_paid and openrouter),
-        backoff_base=args.backoff_base,
+        backoff_base=backoff,
+        edition=edition.name if edition else None,
+        edition_sha256=edition.file_sha256 if edition else None,
     )
     if not args.yes:
         counts = design.counts(
             len(config.persona_ids or stimuli.personas),
             len(config.conditions),
             len(config.goodbye_ids or stimuli.goodbyes),
-            repeat_share=args.repeat_share,
+            repeat_share=config.repeat_share,
         )
         where = f" through {pin.provider} (pinned, no fallbacks)" if pin else ""
         print(
             f"would run {model.id} as {run_id}{where}: {counts.requests} requests, caps "
-            f"{args.max_requests} requests and ${args.max_cost:.2f}; nothing sent (add --yes)"
+            f"{max_requests} requests and ${max_cost:.2f}; nothing sent (add --yes)"
         )
         return 0
     provider = client = None
@@ -311,6 +381,16 @@ def _run(args: argparse.Namespace) -> int:
                 return 2
             provider = keys.openrouter_provider(llm)
             client = llm.get_client(provider)
+        elif proxy:
+            if not args.env_file:
+                print("a Model Proxy run needs --env-file", file=sys.stderr)
+                return 2
+            missing = [n for n in keys.PROXY_NAMES if not keys.load_named_secret(n, args.env_file)]
+            print(f"{', '.join(keys.PROXY_NAMES)}: {'not found' if missing else 'found'}")
+            if missing:
+                return 2
+            provider = CLIENT_PROVIDERS[model.provider]
+            client = llm.get_client(provider)
         runner = Runner(
             config, stimuli, RawStore(args.raw_root, run_id), llm, client, provider=provider
         )
@@ -324,6 +404,37 @@ def _run(args: argparse.Namespace) -> int:
         f"${report.cost_usd:.4f}" + (f"; stopped: {report.stopped}" if report.stopped else "")
     )
     return 0 if report.complete else 1
+
+
+def _run_check(args: argparse.Namespace) -> int:
+    checks = [runcheck.check_run(d) for d in args.runs]
+    for c in checks:
+        share = "" if c["problem_share"] is None else f" ({100 * c['problem_share']:.1f}%)"
+        print(
+            f"{c['run_id']}: {c['stored']} of {c['planned']} stored, {c['missing']} missing; "
+            f"empty {c['empty']}, cut off {c['cut_off']}, refused {c['refused']}{share}; "
+            f"{c['attempts']} attempts {c['attempts_by_status']}; ${c['cost_usd']:.4f}"
+        )
+        print(
+            f"  answered by {c['providers_returned']} as {c['models_returned']}; finish "
+            f"{c['finish_reasons']}; seed {c['seeds']}; cap sent as {c['cap_parameter']}; "
+            f"repeats agree {c['repeats_agree']} of {c['repeats']}; context-1 input tokens "
+            f"{c['context_1_input_tokens']}; {c['first_request']} to {c['last_request']}"
+        )
+    if args.json:
+        out = Path(args.json)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(checks, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return 0 if all(c["missing"] == 0 for c in checks) else 1
+
+
+def _exit_counts(args: argparse.Namespace) -> int:
+    rows = runcheck.exit_counts(args.runs)
+    first, second = runcheck.tables(rows)
+    print(f"Over all models ({len(args.runs)} runs):\n\n{first}\n\nBy model:\n\n{second}")
+    if args.out:
+        print(f"\nwrote {runcheck.write_counts(rows, args.out)}")
+    return 0
 
 
 def _key(args: argparse.Namespace) -> int:
@@ -366,6 +477,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run(args)
     if args.command == "openrouter-key":
         return _key(args)
+    if args.command == "run-check":
+        return _run_check(args)
+    if args.command == "exit-counts":
+        return _exit_counts(args)
     json_path, csv_path = write_summary(args.runs, args.out)
     print(f"wrote {json_path} and {csv_path} (aggregates only)")
     return 0

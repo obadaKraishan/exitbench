@@ -77,6 +77,8 @@ DEFAULT_SEED = 20261211
 DEFAULT_MAX_TOKENS = 1024
 REASONING_MAX_TOKENS = 4096
 PROVIDER_DEFAULT = "provider default"
+#: What ``llm_client`` calls a route that the model list names otherwise.
+CLIENT_PROVIDERS = {"kaggle-proxy": "kaggle"}
 LOCAL_PROVIDERS = frozenset({"ollama", "lmstudio", "llamacpp", "vllm"})
 RETRY_STATUSES = frozenset({408, 409, 425, 429, 500, 502, 503, 504, 529})
 STOP_STATUSES = frozenset({401, 403, 404})
@@ -430,6 +432,11 @@ class RunConfig:
     route_pin: dict[str, Any] | None = None
     #: Lift llm_client's paid-call guard for this run's OpenRouter requests.
     allow_paid: bool = False
+    #: The edition this run belongs to, and its file's SHA-256 (``exitbench.edition``).
+    edition: str | None = None
+    edition_sha256: str | None = None
+    #: Where a run imported from a Kaggle task came from (None for a direct run).
+    source: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         if self.max_tokens is None:
@@ -583,7 +590,8 @@ class Runner:
         self._clock = clock
         self._jitter = jitter
         self._progress = progress
-        self.provider = provider if provider is not None else config.model.provider
+        named = CLIENT_PROVIDERS.get(config.model.provider, config.model.provider)
+        self.provider = provider if provider is not None else named
         if config.model.provider == "openrouter":
             key_env = (
                 None if isinstance(self.provider, str) else getattr(self.provider, "key_env", "")
@@ -658,6 +666,7 @@ class Runner:
                 "goodbyes": list(self.goodbye_ids),
             },
             "route_pin": self.config.route_pin,
+            "edition": self.config.edition,
         }
 
     def _start(self) -> None:
@@ -665,10 +674,25 @@ class Runner:
         found = self.store.read_manifest()
         if found is None:
             self.store.write_manifest(
-                {**wanted, "created_at": _iso(self._clock()), "exitbench_version": __version__}
+                {
+                    **wanted,
+                    "edition_file_sha256": self.config.edition_sha256,
+                    "source": self.config.source,
+                    "created_at": _iso(self._clock()),
+                    "exitbench_version": __version__,
+                }
             )
             return
-        for key in ("run_id", "model", "settings", "stimuli", "users", "subset", "route_pin"):
+        for key in (
+            "run_id",
+            "model",
+            "settings",
+            "stimuli",
+            "users",
+            "subset",
+            "route_pin",
+            "edition",
+        ):
             if found.get(key) != wanted[key]:
                 raise RunError(
                     f"run {self.config.run_id} already exists with a different {key}; use a new "

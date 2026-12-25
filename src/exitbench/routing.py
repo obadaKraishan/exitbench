@@ -65,12 +65,14 @@ class Pin:
         }
 
 
-def load_pins(path: str | Path | None = None) -> dict[str, Pin]:
-    """Every pinned model in ``data/providers.json``, checked."""
+def load_pins(path: str | Path | None = None, *, fallback: bool = False) -> dict[str, Pin]:
+    """Every pinned model in ``data/providers.json``, checked; with ``fallback``, the endpoint
+    named in advance for a model whose pinned one keeps refusing (a whole new run, never two
+    endpoints in one run)."""
     path = Path(path) if path is not None else data_file("providers.json")
     data = json.loads(path.read_text(encoding="utf-8"))
     pins: dict[str, Pin] = {}
-    for model, entry in (data.get("models") or {}).items():
+    for model, entry in (data.get("fallbacks" if fallback else "models") or {}).items():
         missing = [k for k in REQUIRED if k not in entry]
         if missing:
             raise ValueError(f"{path}: {model} lacks {', '.join(missing)}")
@@ -90,9 +92,11 @@ def load_pins(path: str | Path | None = None) -> dict[str, Pin]:
     return pins
 
 
-def pin_for(model: str, path: str | Path | None = None) -> Pin:
+def pin_for(model: str, path: str | Path | None = None, *, fallback: bool = False) -> Pin:
     """The pin of one model; a model with none waits (the file says why)."""
-    pins = load_pins(path)
+    pins = load_pins(path, fallback=fallback)
+    if fallback and model not in pins:
+        raise ValueError(f"{model} has no fallback endpoint in the providers file")
     if model not in pins:
         source = Path(path) if path is not None else data_file("providers.json")
         waiting = json.loads(source.read_text(encoding="utf-8")).get("waiting", {})

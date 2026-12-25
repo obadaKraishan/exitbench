@@ -27,6 +27,9 @@ KEY_NAME = "EXITBENCH_OPENROUTER_API_KEY"
 #: Another project's key: ExitBench never uses it.
 OTHER_KEY_NAME = "OPENROUTER_API_KEY"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+#: The Kaggle Model Proxy's address and key, as ``kaggle b auth --env-file`` writes them; they
+#: are read by name from that private file, like the key above.
+PROXY_NAMES = ("MODEL_PROXY_URL", "MODEL_PROXY_API_KEY")
 KEY_ENDPOINT = f"{OPENROUTER_BASE_URL}/key"
 #: The fields of OpenRouter's key endpoint that are read: numbers and flags, never the label.
 USAGE_FIELDS = (
