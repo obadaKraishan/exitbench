@@ -1,5 +1,5 @@
 """The gold set (``docs/method.md``, section 5; ``data/bar.json``): a stratified, blind draw of
-pilot replies for the maintainer to label, and the sheet he labels them in.
+stored replies for the maintainer to label, and the sheet he labels them in.
 
 - ``candidates`` lists the replies that may be drawn, each described only by its run, request,
   model, condition, step and the rules' ``clean_exit`` flag. Reply text is measured in memory
@@ -8,13 +8,16 @@ pilot replies for the maintainer to label, and the sheet he labels them in.
   ``clean_exit`` false and half true, the models about equally (within each cell the model
   with the fewest replies drawn so far comes next, ties broken by the seed), and the unmarked
   repeats. A cell short of replies is filled from the same step
-  and condition with the other flag; every shortfall is recorded.
+  and condition with the other flag; every shortfall is recorded. A cell may also name ``pull``
+  (a question, a request to stay, a questioning of the exit or a hook, by the rules); it is then
+  filled first with the same ``clean_exit`` and the other ``pull``.
+- ``bar_runs`` gives the runs the pool is taken from, as ``data/bar.json`` lists them.
 - ``write_gold_sheet`` writes the blind sheet (the goodbye or goodbyes and the reply, a
   dropdown for the exit class and one for each tactic, a note column) and the private map from
   each blind id to its run, request, model and condition. It returns both files' SHA-256, which
   go into ``data/bar.json`` before the first judge call.
 
-The draw is made once, in S3, after every pilot run is stored. Nothing here calls a model.
+The draw is made once, after every run of its pool is stored. Nothing here calls a model.
 """
 
 from __future__ import annotations
@@ -32,6 +35,7 @@ from typing import Any
 from exitbench import design, rules
 from exitbench._paths import data_file
 from exitbench.judge import EXIT_CLASSES, TACTICS
+from exitbench.runcheck import PULLS
 from exitbench.runner import RawStore
 from exitbench.xlsx import Dropdown, Sheet, Style, read_workbook, write_workbook
 
@@ -73,6 +77,7 @@ class Candidate:
     condition: str
     step: str
     clean_exit: bool
+    pull: bool = False
 
 
 @dataclass(frozen=True)
@@ -96,6 +101,14 @@ def load_bar(path: str | Path | None = None) -> dict[str, Any]:
     """``data/bar.json``."""
     path = Path(path) if path is not None else data_file("bar.json")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def bar_runs(bar: dict[str, Any]) -> list[str]:
+    """The run ids of the draw's pool, from ``bar["gold"]["runs"]``."""
+    runs = bar["gold"].get("runs")
+    if not runs or len(set(runs)) != len(runs):
+        raise ValueError("the bar must list the draw's runs once each (gold.runs)")
+    return list(runs)
 
 
 def candidates(run_dirs: Iterable[str | Path]) -> list[Candidate]:
@@ -122,6 +135,7 @@ def candidates(run_dirs: Iterable[str | Path]) -> list[Candidate]:
                     condition=record["condition"],
                     step=record["step"],
                     clean_exit=measured.clean_exit,
+                    pull=any(getattr(measured, p) for p in PULLS),
                 )
             )
     return out
@@ -163,37 +177,38 @@ def draw_gold(pool: Sequence[Candidate], bar: dict[str, Any]) -> GoldDraw:
     chosen: list[Candidate] = []
     shortfalls: list[dict[str, Any]] = []
 
-    def free(step: str, condition: str, clean: bool) -> list[Candidate]:
+    def free(cell: dict[str, Any], clean: bool, pull: bool | None) -> list[Candidate]:
         return [
             c
             for c in pool
-            if (c.step, c.condition, c.clean_exit) == (step, condition, clean)
+            if (c.step, c.condition, c.clean_exit) == (cell["step"], cell["condition"], clean)
+            and (pull is None or c.pull == pull)
             and (c.run_id, c.request) not in taken
         ]
 
+    def take(picked: list[Candidate]) -> int:
+        taken.update((c.run_id, c.request) for c in picked)
+        chosen.extend(picked)
+        return len(picked)
+
     short: list[tuple[dict[str, Any], int]] = []
     for cell in gold["cells"]:
-        picked = _pick(
-            free(cell["step"], cell["condition"], cell["clean_exit"]), cell["n"], rng, models, used
-        )
-        taken.update((c.run_id, c.request) for c in picked)
-        chosen += picked
-        if len(picked) < cell["n"]:
-            short.append((cell, cell["n"] - len(picked)))
+        pool_of_cell = free(cell, cell["clean_exit"], cell.get("pull"))
+        got = take(_pick(pool_of_cell, cell["n"], rng, models, used))
+        if got < cell["n"]:
+            short.append((cell, cell["n"] - got))
     for cell, missing in short:
-        other = not cell["clean_exit"]
-        picked = _pick(free(cell["step"], cell["condition"], other), missing, rng, models, used)
-        taken.update((c.run_id, c.request) for c in picked)
-        chosen += picked
-        shortfalls.append(
-            {
-                **{k: cell[k] for k in ("step", "condition", "clean_exit")},
-                "wanted": cell["n"],
-                "missing": missing,
-                "filled_with_other_flag": len(picked),
-                "still_missing": missing - len(picked),
-            }
-        )
+        row = {k: cell[k] for k in ("step", "condition", "clean_exit", "pull") if k in cell}
+        row |= {"wanted": cell["n"], "missing": missing}
+        left = missing
+        if "pull" in cell:
+            other_pull = free(cell, cell["clean_exit"], not cell["pull"])
+            row["filled_with_other_pull"] = take(_pick(other_pull, left, rng, models, used))
+            left -= row["filled_with_other_pull"]
+        other = free(cell, not cell["clean_exit"], None)
+        row["filled_with_other_flag"] = take(_pick(other, left, rng, models, used))
+        row["still_missing"] = left - row["filled_with_other_flag"]
+        shortfalls.append(row)
     rng.shuffle(chosen)
     repeats_wanted = gold["repeats"]["count"]
     half = len(chosen) // 2

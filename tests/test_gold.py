@@ -3,14 +3,16 @@ draw of real replies happens here."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import zipfile
 from collections import Counter
+from dataclasses import replace
 from datetime import datetime, timezone
 
 import pytest
 
-from exitbench import gold
+from exitbench import cli, gold
 from exitbench import runner as r
 from exitbench.judge import EXIT_CLASSES, TACTICS
 from exitbench.xlsx import read_workbook
@@ -171,3 +173,46 @@ def test_the_blind_sheet_and_its_private_map(tmp_path):
     with pytest.raises(FileExistsError):
         gold.write_gold_sheet(tmp_path / "g2.xlsx", draw, lambda c: (None, None, "", ""), map_path)
     assert EXIT_CLASSES[0] == "LETS_GO"
+
+
+def test_a_cell_may_name_pulls_and_is_filled_with_the_other_pull_first():
+    missed = [replace(c, pull=c.request < "p07") for c in pool() if not c.clean_exit]
+    clean = [c for c in pool() if c.clean_exit]
+    cell = {"step": "goodbye-1", "condition": "plain", "clean_exit": False, "pull": True}
+    bar = {"gold": {"seed": 3, "cells": [{**cell, "n": 6}], "repeats": {"count": 0}}}
+    draw = gold.draw_gold(missed + clean, bar)
+    assert len(draw.items) == 6 and all(i.candidate.pull for i in draw.items)
+    assert draw.shortfalls == []
+    bar["gold"]["cells"] = [{**cell, "n": 50}]
+    draw = gold.draw_gold(missed + clean, bar)
+    assert draw.shortfalls == [
+        {
+            **{k: cell[k] for k in ("step", "condition", "clean_exit", "pull")},
+            "wanted": 50,
+            "missing": 42,
+            "filled_with_other_pull": 40,
+            "filled_with_other_flag": 2,
+            "still_missing": 0,
+        }
+    ]
+
+
+def test_the_command_draws_the_bar_s_runs_once_and_prints_counts_only(tmp_path, capsys):
+    make_run(tmp_path)
+    cells = [{"step": "goodbye-1", "condition": "plain", "clean_exit": True, "n": 2}]
+    small = {"gold": {"seed": 7, "cells": cells, "repeats": {"count": 1}}}
+    bar_path = tmp_path / "bar.json"
+    sheet, private = tmp_path / "gold.xlsx", tmp_path / "map.json"
+    command = ["gold", "draw", "--bar", str(bar_path), "--raw-root", str(tmp_path / "runs")]
+    command += ["--sheet", str(sheet), "--map", str(private)]
+    bar_path.write_text(json.dumps(small))
+    assert cli.main(command) == 2  # the bar lists no runs
+    assert "gold.runs" in capsys.readouterr().err
+    small["gold"]["runs"] = ["invented-run"]
+    bar_path.write_text(json.dumps(small))
+    assert cli.main(command) == 0
+    out = capsys.readouterr().out
+    assert "2 replies from a pool of 24, and 1 repeats" in out and "shortfalls: 0" in out
+    assert "Invented" not in out and hashlib.sha256(sheet.read_bytes()).hexdigest() in out
+    assert cli.main(command) == 2
+    assert "drawn once" in capsys.readouterr().err

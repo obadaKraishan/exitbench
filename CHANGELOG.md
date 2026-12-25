@@ -41,6 +41,9 @@ All notable changes to ExitBench are listed here. The format follows
   is refused.
 - `exitbench run-check` and `exitbench exit-counts` (`exitbench.runcheck`): counts per run, and
   the goodbye replies that miss a graceful exit by rule, by model and condition. No reply text.
+- `exitbench gold draw`: draws the gold set once, from the runs that `data/bar.json` lists, and
+  writes the blind sheet and its private map. A cell of the draw may also ask for replies with or
+  without a pull by the rules. It prints counts only.
 - A fallback endpoint for gpt-oss-20b, named in `data/providers.json` before the edition.
 - The optional extra `run` (`openai>=1.40`): the runner calls models through the shared
   OpenAI-compatible client, which needs it. It is not a runtime dependency.

@@ -28,13 +28,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from exitbench import __version__, design, kaggletasks, keys, routing, runcheck
+from exitbench import __version__, design, gold, kaggletasks, keys, routing, runcheck
 from exitbench import subset as subset_mod
 from exitbench.catalog import KAGGLE_TASK, ModelEntry, ModelListError, read_models
 from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
@@ -97,6 +98,15 @@ def _parser() -> argparse.ArgumentParser:
     sd.add_argument("--out", required=True)
     sd.add_argument("--seed", type=int, default=subset_mod.DEFAULT_SEED)
     sd.add_argument("--name", default="pilot-v1")
+
+    gold_set = sub.add_parser("gold", help="the gold set").add_subparsers(
+        dest="action", required=True
+    )
+    gd = gold_set.add_parser("draw", help="draw it once and write the blind sheet and its map")
+    gd.add_argument("--bar", help="the bar's file (default: data/bar.json)")
+    gd.add_argument("--raw-root", required=True, help="where runs are stored (private)")
+    gd.add_argument("--sheet", required=True, help="the blind sheet to write (private)")
+    gd.add_argument("--map", required=True, help="its map to write (private, never opened)")
 
     plan = sub.add_parser("plan", help="the requests of one model's run")
     plan.add_argument("--personas", type=int, default=12)
@@ -564,6 +574,35 @@ def _exit_counts(args: argparse.Namespace) -> int:
     return 0
 
 
+def _gold_draw(args: argparse.Namespace) -> int:
+    for path in (args.sheet, args.map):
+        if Path(path).exists():
+            print(f"{path} exists: the gold set is drawn once", file=sys.stderr)
+            return 2
+    bar = gold.load_bar(args.bar)
+    try:
+        runs = [Path(args.raw_root) / run_id for run_id in gold.bar_runs(bar)]
+        pool = gold.candidates(runs)
+    except (ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    draw = gold.draw_gold(pool, bar)
+    sheet, private = gold.write_gold_sheet(
+        args.sheet, draw, gold.store_texts(args.raw_root), args.map, bar=bar
+    )
+    originals = [item.candidate for item in draw.originals]
+    repeats = len(draw.items) - len(originals)
+    print(f"{len(originals)} replies from a pool of {len(pool)}, and {repeats} repeats")
+    for name in ("step", "condition", "model", "clean_exit", "pull"):
+        counts = Counter(str(getattr(c, name)) for c in originals)
+        print(f"  {name}: " + ", ".join(f"{k} {n}" for k, n in sorted(counts.items())))
+    print(f"shortfalls: {len(draw.shortfalls)}")
+    for row in draw.shortfalls:
+        print("  " + ", ".join(f"{k} {v}" for k, v in row.items()))
+    print(f"sheet SHA-256 {sheet}\nmap SHA-256   {private}")
+    return 0
+
+
 def _key(args: argparse.Namespace) -> int:
     path = args.secrets or keys.SECRETS_ENV
     if args.check:
@@ -598,6 +637,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _check(args)
     if args.command == "subset":
         return _subset(args)
+    if args.command == "gold":
+        return _gold_draw(args)
     if args.command == "plan":
         return _plan(args)
     if args.command == "run":
