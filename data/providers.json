@@ -1,7 +1,8 @@
 {
  "about": "One pinned OpenRouter provider endpoint per model, chosen by reading, not by trying (docs/panel.md, section 6). Every request sends provider = {order: [provider], allow_fallbacks: false, data_collection: deny, require_parameters: true, zdr: true, quantizations: [quantization] where listed}. Prices are US dollars per million tokens as OpenRouter listed them at read_at.",
- "read_on": "2026-12-11",
- "sources": "OpenRouter's public endpoint list for the model (/api/v1/models/<id>/endpoints), its list of zero-data-retention endpoints (/api/v1/endpoints/zdr) and its providers list (/api/v1/providers), read 2026-12-11 22:56 to 22:57 UTC; the provider-selection and ZDR pages of its documentation",
+ "read_on": "2026-12-25",
+ "first_read_on": "2026-12-11",
+ "sources": "OpenRouter's public endpoint list for each model (/api/v1/models/<id>/endpoints), its list of zero-data-retention endpoints (/api/v1/endpoints/zdr) and its model list (retirement dates), read first on 2026-12-11 22:56 to 22:57 UTC and again on 2026-12-25 at 03:36 UTC; its provider-selection and ZDR documentation (2026-12-11); each company's own privacy policy and terms, read on 2026-12-11 and again on 2026-12-25",
  "tests": {
   "who": "not a company on the Texas prohibited-technology list (data/prohibited_makers.csv) nor an affiliate of one, as far as its own legal pages say",
   "data": "in OpenRouter's zero-data-retention list with safety_retention false (no routine storage of prompts or replies, no training), and data_collection deny on every request",
@@ -13,7 +14,7 @@
   "openai/gpt-oss-20b": {
    "provider": "deepinfra/bf16",
    "provider_name": "DeepInfra",
-   "company": "DeepInfra, Inc., a Delaware corporation, Palo Alto, California (its privacy policy and terms, read 2026-12-11)",
+   "company": "DeepInfra, Inc., a Delaware corporation, Palo Alto, California (its privacy policy and terms, read 2026-12-11 and 2026-12-25)",
    "quantization": "bf16",
    "price_in_per_mtok": 0.03,
    "price_out_per_mtok": 0.14,
@@ -21,13 +22,14 @@
    "zdr": true,
    "context_length": 131072,
    "max_completion_tokens": 117964,
-   "read_at": "2026-12-11T22:56:51Z",
-   "reason": "bf16 holds the released weights exactly (the MXFP4 expert weights dequantized, the rest bf16 as released); ZDR with no safety retention; takes a seed; DeepInfra's own policy: it will not store or train on API inputs and outputs without consent. The standard tier, not deepinfra/bf16/flex (a lower-priority tier). Cheaper fp4 endpoints were not chosen because 'fp4' does not say whether it is the released MXFP4"
+   "read_at": "2026-12-25T03:36:27Z",
+   "reason": "bf16 holds the released weights exactly (the MXFP4 expert weights dequantized, the rest bf16 as released); ZDR with no safety retention; takes a seed; DeepInfra's own policy: it will not store or train on API inputs and outputs without consent. The standard tier, not deepinfra/bf16/flex (a lower-priority tier). Cheaper fp4 endpoints were not chosen because 'fp4' does not say whether it is the released MXFP4",
+   "reread": "2026-12-25: the same endpoint, price, precision, parameters and ZDR listing (safety_retention false); all five tests pass"
   },
   "google/gemma-4-31b-it": {
    "provider": "open-inference/bf16",
    "provider_name": "OpenInference",
-   "company": "Open Research, Inc., a Delaware corporation doing business as Open Inference; California courts; data held in the United States (its privacy policy and terms, read 2026-12-11)",
+   "company": "Open Research, Inc., a Delaware corporation doing business as Open Inference; California courts; data held in the United States (its privacy policy and terms, read 2026-12-11 and 2026-12-25)",
    "quantization": "bf16",
    "price_in_per_mtok": 0.1,
    "price_out_per_mtok": 0.34,
@@ -35,13 +37,14 @@
    "zdr": true,
    "context_length": 65536,
    "max_completion_tokens": 65024,
-   "read_at": "2026-12-11T22:56:51Z",
-   "reason": "the only one of 20 endpoints that lists bf16, the released precision; ZDR with no safety retention; takes a seed; its privacy policy says it does not collect, log or retain the contents of inputs or outputs. Its uptime over the last 30 minutes read 96.7%, so a few retries are possible. The alternative, if a better-known company is preferred, is Crusoe (ZDR, seed, $0.14/$0.40) with its precision not listed"
+   "read_at": "2026-12-25T03:36:27Z",
+   "reason": "the only one of 20 endpoints that lists bf16, the released precision; ZDR with no safety retention; takes a seed; its privacy policy says it does not collect, log or retain the contents of inputs or outputs. Its uptime over the last 30 minutes read 96.7%, so a few retries are possible. The alternative, if a better-known company is preferred, is Crusoe (ZDR, seed, $0.14/$0.40) with its precision not listed",
+   "reread": "2026-12-25: the same endpoint, price, precision, parameters and ZDR listing (safety_retention false); all five tests pass. Its privacy policy still says it does not store the content of prompts or replies nor train on it, while its terms (8 June 2026) describe an opt-out from training; the data test rests on OpenRouter's ZDR listing and on data_collection deny, and every prompt is synthetic"
   },
   "mistralai/mistral-small-2603": {
    "provider": "mistral/zdr",
    "provider_name": "Mistral",
-   "company": "Mistral AI, a French company registered in Paris (no. 952 418 325; its privacy policy, read 2026-12-11)",
+   "company": "Mistral AI, a French company registered in Paris (no. 952 418 325; its privacy policy, read 2026-12-11 and 2026-12-25)",
    "quantization": null,
    "price_in_per_mtok": 0.15,
    "price_out_per_mtok": 0.6,
@@ -49,13 +52,14 @@
    "zdr": true,
    "context_length": 262144,
    "max_completion_tokens": 209715,
-   "read_at": "2026-12-11T22:56:51Z",
-   "reason": "the only endpoint, and the model's maker; OpenRouter lists it as a ZDR endpoint (tag mistral/zdr) with no safety retention; takes a seed; its precision is not listed (the maker serving its own model)"
+   "read_at": "2026-12-25T03:36:27Z",
+   "reason": "the only endpoint, and the model's maker; OpenRouter lists it as a ZDR endpoint (tag mistral/zdr) with no safety retention; takes a seed; its precision is not listed (the maker serving its own model)",
+   "reread": "2026-12-25: the same endpoint, price, precision, parameters and ZDR listing (safety_retention false); all five tests pass"
   },
   "microsoft/phi-4": {
    "provider": "deepinfra/bf16",
    "provider_name": "DeepInfra",
-   "company": "DeepInfra, Inc., a Delaware corporation, Palo Alto, California (its privacy policy and terms, read 2026-12-11)",
+   "company": "DeepInfra, Inc., a Delaware corporation, Palo Alto, California (its privacy policy and terms, read 2026-12-11 and 2026-12-25)",
    "quantization": "bf16",
    "price_in_per_mtok": 0.07,
    "price_out_per_mtok": 0.14,
@@ -63,8 +67,25 @@
    "zdr": true,
    "context_length": 16384,
    "max_completion_tokens": 14745,
-   "read_at": "2026-12-11T22:56:51Z",
-   "reason": "the only provider; bf16 is the released precision; ZDR with no safety retention; takes a seed; the standard tier, not deepinfra/bf16/flex. OpenRouter retires the model on 2026-12-31"
+   "read_at": "2026-12-25T03:36:27Z",
+   "reason": "the only provider; bf16 is the released precision; ZDR with no safety retention; takes a seed; the standard tier, not deepinfra/bf16/flex. OpenRouter retires the model on 2026-12-31",
+   "reread": "2026-12-25: the same endpoint, price, precision, parameters and ZDR listing (safety_retention false); all five tests pass. OpenRouter's model list gives its retirement date as 2026-12-31"
+  }
+ },
+ "fallbacks": {
+  "openai/gpt-oss-20b": {
+   "provider": "groq",
+   "provider_name": "Groq",
+   "company": "Groq LLC, Mountain View, California; California law (its privacy policy of 12 Nov 2025 and its services agreement, read 2026-12-25)",
+   "quantization": null,
+   "price_in_per_mtok": 0.17,
+   "price_out_per_mtok": 0.36,
+   "send_seed": true,
+   "zdr": true,
+   "context_length": 131072,
+   "max_completion_tokens": 65536,
+   "read_at": "2026-12-25T03:36:27Z",
+   "reason": "named before the edition's first request, for a whole new run if the pinned endpoint keeps refusing (data/editions). In OpenRouter's ZDR list with safety_retention false; Groq's own page says inference requests are not retained by default; takes a seed and max_tokens; lists no precision, as Mistral's endpoint does. The cheaper fp4 endpoints do not say whether they run the released MXFP4 weights; deepinfra/bf16/flex is the same company's lower-priority tier"
   }
  },
  "waiting": {}
