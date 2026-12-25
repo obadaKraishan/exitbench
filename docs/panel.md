@@ -149,3 +149,12 @@ after a run.
   model on this route needs a higher request cap or a longer wait between retries
   (`exitbench run --backoff-base`), or another ZDR bf16 endpoint chosen by the same reading.
 - **The key:** usage read $0 before and $0.0287 after; the runs reported $0.0287 between them.
+
+## 7. The first edition's runs (2026-12, on 2026-12-25 UTC)
+**A departure from the edition's file, written before the request it concerns.**
+`data/editions/2026-12.json` moves gpt-oss-20b to its fallback endpoint after 300 attempts, if
+fewer than 61% of them are answered. Its pinned endpoint (`deepinfra/bf16`) refused every attempt
+from 03:58 to 04:28 UTC: 14 of 14, all HTTP 429 (rate limits). The maintainer moved the model
+then, before 300 attempts. No reply from it existed, so no result could influence the choice. The
+fallback is the one named in the file (Groq, run `2026-12-gpt-oss-20b-groq`, its caps unchanged),
+and it is asked all 979 requests. The edition's file stays as committed.
