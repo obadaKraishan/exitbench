@@ -58,6 +58,9 @@ All notable changes to ExitBench are listed here. The format follows
   set is now 120 replies from the first edition's seven runs, with every reply that holds a pull by
   the rules. Two uses of the labels are written down. No threshold changed (`docs/method.md`,
   section 5). `exitbench gold draw` writes nothing if a cell is short of replies.
+- `data/bar.json`, after the draw and before any label (2026-12-25): how the labels are weighted and
+  which intervals they get, by kind of reply, in place of the earlier reweighting; and what stands
+  beside a judge's alpha, because a judge never labels its own model's replies.
 - The approved panel in `data/models.csv`: six open targets and two references; gpt-oss-120b
   and Mistral Small 4 are also judges, and granite is the fallback judge. Llama 4 and Nemotron are
   excluded, each with its reason.

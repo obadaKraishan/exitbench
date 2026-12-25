@@ -134,6 +134,19 @@ def test_the_bar_file_holds_the_fixed_thresholds_and_a_consistent_gold_design():
     assert len(bar["codebook"]["sha256"]) == 64 and len(bar["judge_prompt"]["sha256"]) == 64
 
 
+def test_the_uses_of_the_labels_fit_the_cells_and_the_effective_number_of_labels():
+    g = gold.load_bar()["gold"]
+    use = g["uses"]["weights_and_intervals"]
+    first = use["only_no_goodbye_first_goodbye"]
+    cells = [c for c in g["cells"] if kind(c) == "only_no_goodbye" and c["step"] == "goodbye-1"]
+    by_model = first["labels_and_replies_by_model"].values()
+    assert sum(n for n, _ in by_model) == first["labels"] == sum(c["n"] for c in cells) == 24
+    assert sum(replies for _, replies in by_model) == first["replies"] == 280
+    effective = 1 / sum((replies / 280) ** 2 / n for n, replies in by_model)
+    assert round(effective, 1) == first["effective_labels"] == 20.0
+    assert "reweighting" not in g
+
+
 def test_the_bar_s_draw_takes_every_pull_and_has_no_shortfall_on_the_edition_s_counts():
     bar, whole = gold.load_bar(), edition_pool()
     draw = gold.draw_gold(whole, bar)
