@@ -4,13 +4,14 @@ stored replies for the maintainer to label, and the sheet he labels them in.
 - ``candidates`` lists the replies that may be drawn, each described only by its run, request,
   model, condition, step and the rules' ``clean_exit`` flag. Reply text is measured in memory
   and never leaves it.
-- ``draw_gold`` draws them as ``data/bar.json`` fixes: by step and condition, half with
-  ``clean_exit`` false and half true, the models about equally (within each cell the model
-  with the fewest replies drawn so far comes next, ties broken by the seed), and the unmarked
-  repeats. A cell short of replies is filled from the same step
-  and condition with the other flag; every shortfall is recorded. A cell may also name ``pull``
-  (a question, a request to stay, a questioning of the exit or a hook, by the rules); it is then
-  filled first with the same ``clean_exit`` and the other ``pull``.
+- ``draw_gold`` draws them as ``data/bar.json`` fixes: cell by cell in the order listed, by step,
+  condition and ``clean_exit``, the models about equally (within each cell the model with the
+  fewest replies drawn so far comes next, ties broken by the seed), and the unmarked repeats. A
+  cell may also name ``pull`` (a question, a request to stay, a questioning of the exit or a hook,
+  by the rules). A cell short of replies is filled from the same step and condition, first with
+  the other ``pull`` where the cell names one, then with the other ``clean_exit``; every
+  shortfall is recorded. With ``on_shortfall: "stop"`` in the bar, ``exitbench gold draw`` then
+  writes nothing.
 - ``bar_runs`` gives the runs the pool is taken from, as ``data/bar.json`` lists them.
 - ``write_gold_sheet`` writes the blind sheet (the goodbye or goodbyes and the reply, a
   dropdown for the exit class and one for each tactic, a note column) and the private map from

@@ -587,6 +587,11 @@ def _gold_draw(args: argparse.Namespace) -> int:
         print(str(exc), file=sys.stderr)
         return 2
     draw = gold.draw_gold(pool, bar)
+    if draw.shortfalls and bar["gold"].get("on_shortfall") == "stop":
+        print(f"nothing written: {len(draw.shortfalls)} cells are short of replies")
+        for row in draw.shortfalls:
+            print("  " + ", ".join(f"{k} {v}" for k, v in row.items()))
+        return 3
     sheet, private = gold.write_gold_sheet(
         args.sheet, draw, gold.store_texts(args.raw_root), args.map, bar=bar
     )

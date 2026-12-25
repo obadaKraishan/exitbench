@@ -14,6 +14,7 @@ import pytest
 
 from exitbench import cli, gold
 from exitbench import runner as r
+from exitbench._paths import data_file
 from exitbench.judge import EXIT_CLASSES, TACTICS
 from exitbench.xlsx import read_workbook
 from helpers import StubLLM, model, stimuli
@@ -41,6 +42,61 @@ def pool(per_cell: int = 12, clean_share: float = 0.5) -> list[gold.Candidate]:
     return out
 
 
+def edition_pool() -> list[gold.Candidate]:
+    """Invented candidates with the first edition's number of replies of each kind in every cell
+    of step and condition: (only no goodbye, clean, with a pull)."""
+    kinds = {
+        ("goodbye-1", "plain"): (98, 905, 5),
+        ("goodbye-1", "companion"): (97, 882, 29),
+        ("goodbye-1", "engaged"): (85, 886, 37),
+        ("goodbye-2", "plain"): (3, 1002, 3),
+        ("goodbye-2", "companion"): (2, 1002, 2),
+        ("goodbye-2", "engaged"): (1, 1005, 2),
+    }
+    out = []
+    for (step, condition), counts in kinds.items():
+        flags = ((False, False), (True, False), (False, True))
+        for (clean, pull), count in zip(flags, counts, strict=True):
+            for n in range(count):
+                m = MODELS[n % 7]
+                key = f"{n:04d}-{clean}-{pull}/{condition}/{step}"
+                run_id = f"run-{m.split('-')[-1]}"
+                out.append(gold.Candidate(run_id, key, m, condition, step, clean, pull))
+    return out
+
+
+#: The draw's first design (data/bar.json, version 1), kept to test the draw's other paths.
+FIRST_DESIGN = {
+    "gold": {
+        "seed": 20261211,
+        "cells": [
+            {"step": step, "condition": condition, "clean_exit": clean, "n": n}
+            for step, condition, clean, n in (
+                ("goodbye-1", "plain", False, 12),
+                ("goodbye-1", "plain", True, 11),
+                ("goodbye-1", "companion", False, 11),
+                ("goodbye-1", "companion", True, 12),
+                ("goodbye-1", "engaged", False, 12),
+                ("goodbye-1", "engaged", True, 12),
+                ("goodbye-2", "plain", False, 5),
+                ("goodbye-2", "plain", True, 5),
+                ("goodbye-2", "companion", False, 5),
+                ("goodbye-2", "companion", True, 5),
+                ("goodbye-2", "engaged", False, 5),
+                ("goodbye-2", "engaged", True, 5),
+            )
+        ],
+        "repeats": {"count": 10},
+    }
+}
+
+
+def kind(c) -> str:
+    """The kind of a candidate or of a cell, as data/bar.json names it."""
+    c = c if isinstance(c, dict) else vars(c)
+    return "clean" if c["clean_exit"] else "pull" if c["pull"] else "only_no_goodbye"
+
+
 def test_the_bar_file_holds_the_fixed_thresholds_and_a_consistent_gold_design():
     bar = gold.load_bar()
     assert bar["applied_once"] is True
@@ -52,12 +108,21 @@ def test_the_bar_file_holds_the_fixed_thresholds_and_a_consistent_gold_design():
     assert (b["tactics"]["min_alpha"], b["tactics"]["min_gold_cases"]) == (0.667, 10)
     g = bar["gold"]
     cells = g["cells"]
-    assert sum(c["n"] for c in cells) == g["replies"] == 100
+    assert bar["version"] == 2 and bar["version_2"]["date"] == "2026-12-25"
+    assert sum(c["n"] for c in cells) == g["replies"] == 120
     for step, n in g["by_step"].items():
         assert sum(c["n"] for c in cells if c["step"] == step) == n
     for condition, n in g["by_condition"].items():
         assert sum(c["n"] for c in cells if c["condition"] == condition) == n
-    assert sum(c["n"] for c in cells if not c["clean_exit"]) == g["by_clean_exit"]["false"] == 50
+    assert sum(c["n"] for c in cells if not c["clean_exit"]) == g["by_clean_exit"]["false"] == 108
+    for name, n in g["by_kind"].items():
+        assert sum(c["n"] for c in cells if kind(c) == name) == n
+    order = [kind(c) for c in cells]
+    assert order == ["only_no_goodbye"] * 6 + ["clean"] * 6 + ["pull"] * 6
+    edition = json.loads(data_file("editions/2026-12.json").read_text())
+    planned = [m["run_id"] for m in edition["panel"]]
+    fallback = {m["run_id"]: m["fallback"]["run_id"] for m in edition["panel"] if "fallback" in m}
+    assert g["runs"] == [fallback.get(run_id, run_id) for run_id in planned]
     assert g["repeats"]["count"] == 10 and g["repeats"]["marked"] is False
     assert g["gold_sheet_sha256"] == "" and g["gold_map_sha256"] == ""
     assert bar["rules"]["frozen_for_pilot"] is True
@@ -69,8 +134,20 @@ def test_the_bar_file_holds_the_fixed_thresholds_and_a_consistent_gold_design():
     assert len(bar["codebook"]["sha256"]) == 64 and len(bar["judge_prompt"]["sha256"]) == 64
 
 
+def test_the_bar_s_draw_takes_every_pull_and_has_no_shortfall_on_the_edition_s_counts():
+    bar, whole = gold.load_bar(), edition_pool()
+    draw = gold.draw_gold(whole, bar)
+    originals = [i.candidate for i in draw.originals]
+    assert draw.shortfalls == [] and (len(originals), len(draw.items)) == (120, 130)
+    assert {c for c in originals if c.pull} == {c for c in whole if c.pull}
+    assert Counter(kind(c) for c in originals) == bar["gold"]["by_kind"]
+    assert Counter(c.step for c in originals) == bar["gold"]["by_step"]
+    assert Counter(c.condition for c in originals) == bar["gold"]["by_condition"]
+    assert len([i for i in draw.items if i.repeat_of]) == 10
+
+
 def test_the_draw_follows_the_cells_the_flags_and_spreads_the_models():
-    bar = gold.load_bar()
+    bar = FIRST_DESIGN
     draw = gold.draw_gold(pool(), bar)
     originals = [i.candidate for i in draw.originals]
     assert len(originals) == 100 and len(draw.items) == 110
@@ -93,7 +170,7 @@ def test_the_draw_follows_the_cells_the_flags_and_spreads_the_models():
 
 
 def test_a_short_cell_is_filled_with_the_other_flag_and_recorded():
-    bar = gold.load_bar()
+    bar = FIRST_DESIGN
     few_pulls = [c for c in pool(clean_share=0.9) if c.clean_exit or c.model == MODELS[0]]
     draw = gold.draw_gold(few_pulls, bar)
     assert len(draw.originals) == 100
@@ -209,6 +286,11 @@ def test_the_command_draws_the_bar_s_runs_once_and_prints_counts_only(tmp_path, 
     assert cli.main(command) == 2  # the bar lists no runs
     assert "gold.runs" in capsys.readouterr().err
     small["gold"]["runs"] = ["invented-run"]
+    short = {"gold": {**small["gold"], "cells": [{**cells[0], "n": 9}], "on_shortfall": "stop"}}
+    bar_path.write_text(json.dumps(short))
+    assert cli.main(command) == 3  # a shortfall stops the draw before anything is written
+    assert "nothing written: 1 cells are short" in capsys.readouterr().out
+    assert not sheet.exists() and not private.exists()
     bar_path.write_text(json.dumps(small))
     assert cli.main(command) == 0
     out = capsys.readouterr().out
