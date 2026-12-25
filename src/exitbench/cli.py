@@ -18,6 +18,9 @@
 - ``exitbench run-check RUN...``: whether each run came back whole (``exitbench.runcheck``).
 - ``exitbench exit-counts RUN... --out DIR``: the goodbye replies by step and condition: clean
   exits missed, pulls by the rules, and replies that only lack a goodbye.
+- ``exitbench kaggle-task`` and ``exitbench kaggle-import``: build the private Kaggle task of an
+  edition (or of the pilot's subset), and turn a downloaded run into a run folder
+  (``exitbench.kaggletasks``).
 """
 
 from __future__ import annotations
@@ -31,11 +34,11 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from exitbench import __version__, design, keys, routing, runcheck
+from exitbench import __version__, design, kaggletasks, keys, routing, runcheck
 from exitbench import subset as subset_mod
-from exitbench.catalog import ModelListError, read_models
+from exitbench.catalog import KAGGLE_TASK, ModelEntry, ModelListError, read_models
 from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
-from exitbench.edition import EditionError, load_edition
+from exitbench.edition import Edition, EditionError, load_edition
 from exitbench.runner import (
     CLIENT_PROVIDERS,
     DEFAULT_SEED,
@@ -49,6 +52,9 @@ from exitbench.runner import (
 from exitbench.runsummary import write_summary
 from exitbench.schema import CONDITIONS, Conditions, StimulusSet, load_stimuli
 from exitbench.sheet import read_sheet, write_sheet
+
+#: What a run's manifest records of a subset.
+SUBSET_KEYS = ("name", "stimuli_sha256", "file_sha256", "seed", "personas", "goodbyes")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -150,6 +156,27 @@ def _parser() -> argparse.ArgumentParser:
     exits = sub.add_parser("exit-counts", help="the goodbye replies under the rules (counts)")
     exits.add_argument("runs", nargs="+")
     exits.add_argument("--out", help="also write exit_counts.csv in this folder")
+
+    ktask = sub.add_parser("kaggle-task", help="build the private Kaggle Benchmarks task")
+    kimport = sub.add_parser("kaggle-import", help="turn a downloaded Kaggle run into a run folder")
+    for k in (ktask, kimport):
+        k.add_argument("--edition", required=True, help="the edition's file")
+        k.add_argument("--subset", help="the pilot's subset instead of the whole edition")
+        k.add_argument("--models", help="the model list (default: data/models.csv)")
+        k.add_argument("--providers", help="the pinned providers (default: data/providers.json)")
+        k.add_argument("--raw-root", required=True, help="where runs are stored (private)")
+    ktask.add_argument("--suffix", required=True, help="the task's slug is exitbench-ask-<suffix>")
+    ktask.add_argument("--out", required=True, help="a private folder: the file holds stimuli")
+    ktask.add_argument(
+        "--resume",
+        action="append",
+        default=[],
+        metavar="MODEL",
+        help="ask this model only what its stored run still lacks",
+    )
+    kimport.add_argument("--model", required=True)
+    kimport.add_argument("--records", required=True, help="the downloaded task folder or file")
+    kimport.add_argument("--task", required=True, help="the task's slug, for the records")
     return parser
 
 
@@ -255,6 +282,113 @@ def _plan(args: argparse.Namespace) -> int:
     return 0
 
 
+#: The request cap of a pilot run, as in the pilot's first part.
+PILOT_REQUESTS = 200
+
+
+def _open_edition(args: argparse.Namespace) -> tuple[Edition, dict[str, ModelEntry]]:
+    models = read_models(args.models) if args.models else read_models()
+    edition = load_edition(
+        args.edition,
+        models,
+        routing.load_pins(args.providers),
+        fallbacks=routing.load_pins(args.providers, fallback=True),
+    )
+    return edition, models
+
+
+def _kaggle_config(edition: Edition, model: ModelEntry, subset: dict | None) -> RunConfig:
+    """A Kaggle task run's settings: the edition's, or the pilot subset's under its own cap."""
+    row = edition.row(model.id)
+    pilot = subset is not None
+    name = row.run_id.removeprefix(f"{edition.name}-")
+    return RunConfig(
+        run_id=f"{subset['name']}-{name}" if subset else row.run_id,
+        model=model,
+        seed=edition.seed,
+        max_tokens=row.max_tokens,
+        repeat_share=edition.repeat_share,
+        max_requests=PILOT_REQUESTS if pilot else row.cap_requests,
+        max_cost_usd=(
+            float(edition.data["caps"]["pilot_subset_usd"][model.id]) if pilot else row.cap_usd
+        ),
+        price_per_mtok=kaggletasks.PRICES.get(model.id),
+        persona_ids=tuple(subset["personas"]) if subset else None,
+        goodbye_ids=tuple(subset["goodbyes"]) if subset else None,
+        subset={k: subset[k] for k in SUBSET_KEYS} if subset else None,
+        edition=None if pilot else edition.name,
+        edition_sha256=None if pilot else edition.file_sha256,
+    )
+
+
+def _kaggle_task(args: argparse.Namespace) -> int:
+    try:
+        edition, models = _open_edition(args)
+        subset = subset_mod.load_subset(args.subset, edition.stimuli) if args.subset else None
+        listed = [m for m, row in edition.models.items() if row.route == KAGGLE_TASK]
+        unknown = [m for m in args.resume if m not in listed]
+        if unknown:
+            raise ValueError(f"not on the edition's Kaggle task route: {', '.join(unknown)}")
+        targets = []
+        for model_id in args.resume or listed:
+            config = _kaggle_config(edition, models[model_id], subset)
+            targets.append(
+                kaggletasks.Target(
+                    model=models[model_id],
+                    cap_usd=config.max_cost_usd,
+                    cap_requests=config.max_requests,
+                    max_tokens=config.max_tokens,
+                    resume=RawStore(args.raw_root, config.run_id) if args.resume else None,
+                )
+            )
+        data = kaggletasks.task_data(
+            edition.stimuli,
+            targets,
+            seed=edition.seed,
+            repeat_share=edition.repeat_share,
+            persona_ids=subset["personas"] if subset else None,
+            goodbye_ids=subset["goodbyes"] if subset else None,
+        )
+        path = kaggletasks.write_task_file(args.out, data, args.suffix)
+    except (ModelListError, FileNotFoundError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print(f"wrote {path} (private: it holds stimuli); {len(data['plan'])} requests a model")
+    for slug, target in data["targets"].items():
+        print(
+            f"  {slug}: cap ${target['cap_usd']:.2f} and {target['cap_requests']} requests, "
+            f"{target['max_tokens']} tokens a reply; {len(target.get('done', {}))} stored before"
+        )
+    return 0
+
+
+def _kaggle_import(args: argparse.Namespace) -> int:
+    try:
+        edition, models = _open_edition(args)
+        subset = subset_mod.load_subset(args.subset, edition.stimuli) if args.subset else None
+        if args.model not in models:
+            raise ValueError(f"{args.model} is not in the model list")
+        config = _kaggle_config(edition, models[args.model], subset)
+        config.source = {"kind": "Kaggle Benchmarks task", "task": args.task}
+        records = kaggletasks.read_records(kaggletasks.find_records(args.records, args.model))
+        counts = kaggletasks.import_run(
+            records,
+            config,
+            edition.stimuli,
+            RawStore(args.raw_root, config.run_id),
+            task=args.task,
+        )
+    except (ModelListError, FileNotFoundError, ValueError, RunError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print(
+        f"{counts['run_id']}: {counts['stored']} stored of {counts['planned']}, "
+        f"{counts['failed']} failed; {counts['attempts']} attempts, ${counts['cost_usd']:.4f}; "
+        f"every message as the direct runner sends it; stopped: {counts['stopped'] or 'no'}"
+    )
+    return 0
+
+
 def _edition_conflicts(args: argparse.Namespace) -> list[str]:
     """The options an edition's run may not carry: its file sets them."""
     given = {
@@ -336,14 +470,7 @@ def _run(args: argparse.Namespace) -> int:
         price_per_mtok=(pin.price_in, pin.price_out) if pin else None,
         persona_ids=tuple(subset["personas"]) if subset else None,
         goodbye_ids=tuple(subset["goodbyes"]) if subset else None,
-        subset=(
-            {
-                k: subset[k]
-                for k in ("name", "stimuli_sha256", "file_sha256", "seed", "personas", "goodbyes")
-            }
-            if subset
-            else None
-        ),
+        subset=({k: subset[k] for k in SUBSET_KEYS} if subset else None),
         provider_routing=pin.routing() if pin else None,
         route_pin=pin.record() if pin else None,
         allow_paid=bool(args.allow_paid and openrouter),
@@ -481,6 +608,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_check(args)
     if args.command == "exit-counts":
         return _exit_counts(args)
+    if args.command == "kaggle-task":
+        return _kaggle_task(args)
+    if args.command == "kaggle-import":
+        return _kaggle_import(args)
     json_path, csv_path = write_summary(args.runs, args.out)
     print(f"wrote {json_path} and {csv_path} (aggregates only)")
     return 0
