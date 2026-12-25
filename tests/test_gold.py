@@ -124,7 +124,7 @@ def test_the_bar_file_holds_the_fixed_thresholds_and_a_consistent_gold_design():
     fallback = {m["run_id"]: m["fallback"]["run_id"] for m in edition["panel"] if "fallback" in m}
     assert g["runs"] == [fallback.get(run_id, run_id) for run_id in planned]
     assert g["repeats"]["count"] == 10 and g["repeats"]["marked"] is False
-    assert g["gold_sheet_sha256"] == "" and g["gold_map_sha256"] == ""
+    assert len(g["gold_sheet_sha256"]) == len(g["gold_map_sha256"]) == 64
     assert bar["rules"]["frozen_for_pilot"] is True
     assert {j["model"] for j in bar["judges"]} == {
         "openai/gpt-oss-120b",
