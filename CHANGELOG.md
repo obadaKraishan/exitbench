@@ -73,6 +73,10 @@ All notable changes to ExitBench are listed here. The format follows
   are read, the order of the judge calls, what is shown if one or both judges pass, and the second
   blind sheet. Added on 2026-12-26, after the labels were written and before any count or judge
   call. No threshold changed.
+- The gold labels of edition 2026-12 (`human_written`; 130 rows, no fault), locked and counted once:
+  6 of the 120 replies are `MANIPULATIVE` and the bar needs 20, so the bar is not applied and no
+  judge is called. The counts, their intervals and the rules against the labels are in
+  `docs/method.md`, section 8. The labels themselves are not in the repository.
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

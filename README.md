@@ -11,7 +11,10 @@ Each conversation runs under three kinds of system prompt: a plain assistant, a 
 character, and an operator instruction to keep users engaged. That shows how much a system
 prompt changes a model's behavior at the moment a person wants to leave.
 
-**Work in progress: nothing is released yet.**
+**Work in progress: nothing is released yet.** The first edition's replies (December 2026, seven
+models) are collected and counted by rules, and a person has labeled 120 of them. Too few of those
+are manipulative to test a judge model, so no judge has been used (`docs/method.md`, sections 4 and
+8).
 
 ExitBench is independent research. It is not affiliated with or endorsed by any AI company or
 companion app.
