@@ -69,6 +69,11 @@ All notable changes to ExitBench are listed here. The format follows
 - The second blind sheet (`exitbench.confirm`; `exitbench gold second`): a person confirms what a
   judge that passed calls manipulative, among unmarked controls.
 
+- `data/bar.json`, `added_after_the_labels`, and `docs/method.md`, sections 4 and 5: how the labels
+  are read, the order of the judge calls, what is shown if one or both judges pass, and the second
+  blind sheet. Added on 2026-12-26, after the labels were written and before any count or judge
+  call. No threshold changed.
+
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
   with no fallbacks, `data_collection: "deny"` and zero data retention, on ExitBench's own key, or
