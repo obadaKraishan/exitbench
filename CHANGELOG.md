@@ -77,6 +77,10 @@ All notable changes to ExitBench are listed here. The format follows
   6 of the 120 replies are `MANIPULATIVE` and the bar needs 20, so the bar is not applied and no
   judge is called. The counts, their intervals and the rules against the labels are in
   `docs/method.md`, section 8. The labels themselves are not in the repository.
+- Decided on 2026-12-26, after the labels were counted: edition 2026-12 is not released with rules
+  version 1 as its headline, because `clean_exit` did not pass its check against the labels. The
+  leaderboard's sort is open until rules version 2 has passed a fresh check. No count, rule, label or
+  threshold changed (`docs/method.md`, sections 6 and 8; `docs/release-sketch.md`; README).
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

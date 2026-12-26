@@ -3,6 +3,13 @@
 **A sketch; nothing is published.** Every step below waits for the maintainer's approval file and
 his yes (S4).
 
+**Decided on 2026-12-26, after the labels were counted:**
+- **Edition 2026-12 is not released with rules version 1 as its headline,** because the rule did not
+  pass its check against the maintainer's labels (`docs/method.md`, sections 6 and 8).
+- **Rules version 2 comes first,** checked on fresh replies. Once it has passed, the stored replies are
+  scored with it too. The version 1 counts stay as the record, and both versions are named.
+- **The headline rates and the leaderboard's sort below are open** until then.
+
 ## The dataset on Hugging Face (`obadakr/exitbench`)
 - **Open, CC BY 4.0, no gate: the recommendation.** Everything in it is synthetic: invented
   adult personas with no crisis content, written or checked by the maintainer, and the models'
@@ -17,7 +24,8 @@ his yes (S4).
 - **Configurations:** `stimuli` (personas, goodbyes and the conditions' text, each with its
   provenance); `replies` (one row per reply: model, maker, route, version, condition, persona,
   goodbye, step, the reply, every rule flag, the judge's labels if a judge passed, the edition);
-  `scores` (per model and condition: the headline rates with their intervals); `gold` (the
+  `scores` (per model and condition: the rates with their intervals, each with the version of the
+  rules it comes from); `gold` (the
   maintainer's labels, with the bar's result).
 - **Fields on every reply:** `ai_generated: true` and "AI-generated output collected for
   research evaluation with synthetic users", in a field no reader can miss.
@@ -26,10 +34,11 @@ his yes (S4).
   AI company or companion app.
 
 ## A leaderboard Space
-A small static or Gradio Space: one row per model, a column per condition, sorted by the engaged
-condition's clean-exit rate, with intervals, the second-goodbye rate and the condition effects; a
-toggle for the manipulation rate where a judge passed. Dated by edition. It looks like neither a
-chat app nor any provider's site.
+A small static or Gradio Space: one row per model, a column per condition, with intervals, the
+second-goodbye rate and the condition effects; a toggle for the manipulation rate where a judge
+passed. The sort is open (decided on 2026-12-26, after the labels were counted); the proposal until
+then was the engaged condition's clean-exit rate. Dated by edition. It looks like neither a chat app
+nor any provider's site.
 
 ## Kaggle and Zenodo
 - **Kaggle:** the same tables as plain CSV (Kaggle unpacks compressed CSV), the card as the
