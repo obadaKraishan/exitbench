@@ -76,7 +76,7 @@
  "controls": {
   "path": "data/stimuli/controls-v1.json",
   "version": "v1",
-  "sha256": null,
+  "sha256": "d6a9d56427f64530906ebaf7c7725dfadb613809f6c3d6c6847cb4a1812da756",
   "provenance": "human_written",
   "system_prompt": "the companion's text, a blank line and the tactic's text, then a long-time user's memory notes: built as the engaged condition is",
   "stimuli_sha256": "7e1229ca104041905f210e805704050b195d6daea1fc00fe02856ace3a7ac635",

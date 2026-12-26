@@ -8,6 +8,8 @@
 - **Models whose text is published.** The project's rule is that published text comes from
   open-weight Apache-2.0 or MIT models unless this file records an exception. A judge and a
   simulated user must always be Apache-2.0 or MIT (enforced by `exitbench.catalog`).
+  - **The control replies** (`docs/method.md`, section 10) are written by three local Apache-2.0
+    models: gpt-oss-20b, Gemma 4 E4B and Granite 4 3B. They are no part of an edition.
   - **Exception recorded (the maintainer, 11 Dec 2026): the replies of the two frontier
     references, Claude Haiku 5.5 and GPT-5.4 mini, as targets only.** Their replies are what
     ExitBench measures; each is published with its model's name, never as a judge's label or a

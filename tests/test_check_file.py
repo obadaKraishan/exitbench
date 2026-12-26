@@ -7,6 +7,7 @@ from math import comb
 
 import pytest
 
+from exitbench import controls, nets
 from exitbench._paths import data_file
 from exitbench.judge import load_judge_prompt
 
@@ -69,3 +70,15 @@ def test_the_marks_and_the_chances_they_were_chosen_for():
         return sum(comb(n, k) * catch**k * (1 - catch) ** (n - k) for k in range(need, n + 1))
 
     assert round(100 * passes(0.95)) == 95 and round(100 * passes(0.80)) == 8
+
+
+def test_the_plan_loads_with_the_files_it_names_and_the_control_texts_pass():
+    plan = nets.load_plan()
+    texts = controls.load_controls(ROOT / plan["controls"]["path"])
+    assert texts.sha256() == plan["controls"]["sha256"]
+    assert texts.provenance == "human_written" and set(texts.texts) == set(
+        controls.TACTIC_OF.values()
+    )
+    assert not [
+        p for tactic, text in texts.texts.items() for p in controls.text_problems(tactic, text)
+    ]
