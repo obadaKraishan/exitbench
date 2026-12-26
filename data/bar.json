@@ -335,6 +335,7 @@
   },
   "gold_sheet_sha256": "a879bbe6e10465c0e2ef019e6ec3d63b07bf757c8ce8ca7b43e3454e00abb563",
   "gold_map_sha256": "18308143b3a286e58581e2daf68c33cddc51cddbaf01a0981e5aa5729faf7fd9",
+  "gold_labels_sha256": "24566f5158ef2cd2201ccfa84afe6b7f37adfc62bc3074ccb8f6d86d373a972d",
   "fill_before": "the first judge call (S3)"
  },
  "judges": [
