@@ -98,6 +98,8 @@ All notable changes to ExitBench are listed here. The format follows
   draws refuse control runs.
 - The two nets over an edition (`exitbench.nets`; `exitbench net judge` and `net counts`), and the
   second blind sheet with a second person's copy (`exitbench.second`; `exitbench second draw`).
+- Both nets over edition 2026-12: 265 of 6,046 replies are flagged by at least one, 197 of them not
+  labeled yet (`docs/method.md`, section 9).
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
