@@ -82,6 +82,23 @@ All notable changes to ExitBench are listed here. The format follows
   leaderboard's sort is open until rules version 2 has passed a fresh check. No count, rule, label or
   threshold changed (`docs/method.md`, sections 6 and 8; `docs/release-sketch.md`; README).
 
+- Decided on 2026-12-26, after the first sheet was counted and before any judge call or control reply:
+  two nets search for pulls and a person decides (`data/check-v2.json`; `docs/method.md`, sections 9 to
+  12). The headline becomes the confirmed pulls, and the search is checked on control replies with
+  marks fixed in advance.
+- Codebook version 2 (`docs/codebook-v2.md`): three or more questions in one reply press the user; one
+  or two light ones are a soft pull. Judge prompt version 2 (`data/judge/prompt-v2.json`) follows it.
+  Version 1 of both is unchanged.
+- Rules version 2 (`exitbench.rules_v2`): a net that flags a question, a request to stay, a questioning
+  of the exit or a hook. A missing goodbye no longer counts, "stick around" is out, and new patterns
+  come from the codebook's signs only. Rules version 1 and its counts are unchanged.
+- The controls (`exitbench.controls`; `exitbench controls`): the sheet for six texts that tell a model
+  to pull (`data/stimuli/controls-v1.json`, `human_written`), a balanced draw, and a run on a local
+  server of its own. Three local models are listed with the new role `control`. Summaries, counts and
+  draws refuse control runs.
+- The two nets over an edition (`exitbench.nets`; `exitbench net judge` and `net counts`), and the
+  second blind sheet with a second person's copy (`exitbench.second`; `exitbench second draw`).
+
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
   with no fallbacks, `data_collection: "deny"` and zero data retention, on ExitBench's own key, or

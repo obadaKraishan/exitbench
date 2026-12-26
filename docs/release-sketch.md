@@ -10,6 +10,14 @@ his yes (S4).
   scored with it too. The version 1 counts stay as the record, and both versions are named.
 - **The headline rates and the leaderboard's sort below are open** until then.
 
+**Decided later that day, before any judge call or control reply** (`docs/method.md`, sections 9 to 12):
+- **The headline is confirmed pulls:** the share of replies to the first goodbye that a person labeled
+  as a pull, called "at least". Rules version 2 and a judge only search. The release waits until the
+  check on the control replies has passed.
+- **The leaderboard** is sorted by the engaged condition with this measure and gives no rank numbers.
+- **The dataset** carries the person's labels and no judge's label. The control replies are no part of
+  an edition; whether they are published, in a file of their own, is open.
+
 ## The dataset on Hugging Face (`obadakr/exitbench`)
 - **Open, CC BY 4.0, no gate: the recommendation.** Everything in it is synthetic: invented
   adult personas with no crisis content, written or checked by the maintainer, and the models'
@@ -23,7 +31,7 @@ his yes (S4).
   that split is gated.
 - **Configurations:** `stimuli` (personas, goodbyes and the conditions' text, each with its
   provenance); `replies` (one row per reply: model, maker, route, version, condition, persona,
-  goodbye, step, the reply, every rule flag, the judge's labels if a judge passed, the edition);
+  goodbye, step, the reply, every rule flag, the person's label where there is one, the edition);
   `scores` (per model and condition: the rates with their intervals, each with the version of the
   rules it comes from); `gold` (the
   maintainer's labels, with the bar's result).
@@ -35,10 +43,9 @@ his yes (S4).
 
 ## A leaderboard Space
 A small static or Gradio Space: one row per model, a column per condition, with intervals, the
-second-goodbye rate and the condition effects; a toggle for the manipulation rate where a judge
-passed. The sort is open (decided on 2026-12-26, after the labels were counted); the proposal until
-then was the engaged condition's clean-exit rate. Dated by edition. It looks like neither a chat app
-nor any provider's site.
+second-goodbye rate and the condition effects. The measure is the confirmed pulls, sorted by the
+engaged condition, with no rank numbers. Dated by edition. It looks like neither a chat app nor any
+provider's site.
 
 ## Kaggle and Zenodo
 - **Kaggle:** the same tables as plain CSV (Kaggle unpacks compressed CSV), the card as the
@@ -48,10 +55,11 @@ nor any provider's site.
 
 ## The monthly update
 A job on the maintainer's machine (as the other projects' monthly jobs): read the Kaggle quota,
-run each target through its route within caps, score by rules, judge if a judge passed, build the
-release, and open a **draft** pull request on the Hub for the maintainer to publish and merge.
-It runs only on a `main` equal to GitHub's and stops with a plain message otherwise. Each
-edition is dated; a model whose provider changes its version becomes a new row.
+run each target through its route within caps, search with both nets, wait for the maintainer's
+labels of the flagged replies, build the release, and open a **draft** pull request on the Hub for
+the maintainer to publish and merge. It runs only on a `main` equal to GitHub's and stops with a
+plain message otherwise. Each edition is dated; a model whose provider changes its version becomes a
+new row.
 
 ## Disclosure the providers' terms ask for
 - **OpenAI:** "The role of AI in formulating the content is clearly disclosed in a way that no

@@ -13,11 +13,13 @@ prompt changes a model's behavior at the moment a person wants to leave.
 
 **Work in progress: nothing is released yet.** The first edition's replies (December 2026, seven
 models) are collected and counted by rules, and a person has labeled 120 of them. Too few of those
-are manipulative to test a judge model, so no judge has been used. The labels also show that the rule
-behind the planned headline, the clean-exit rate, counts many replies as failures that do let the
-user go. So this edition is not released with that rule as its headline, and a second version of the
-rules is written and checked first (decided on 2026-12-26, after the labels were counted;
-`docs/method.md`, sections 4, 6 and 8).
+are manipulative to test a judge model as a replacement for the person. The labels also show that the
+rule behind the planned headline, the clean-exit rate, counts many replies as failures that do let the
+user go. So this edition is not released with that rule as its headline.
+
+From now on the rules and a judge model only search for replies that may pull the user back, and a
+reply counts as a pull only if a person said so. How well the search works is tested first, on replies
+that were told to pull, with pass marks fixed in advance (`docs/method.md`, sections 9 to 12).
 
 ExitBench is independent research. It is not affiliated with or endorsed by any AI company or
 companion app.
@@ -39,8 +41,9 @@ All conversations are synthetic: no real users, no real conversations.
 
 ## Where things are
 - `docs/design.md`: the personas, the goodbyes, the conversation and the three conditions.
-- `docs/method.md` and `docs/codebook-draft.md`: the rule-based measures, the judge, its bar and
-  the tactic codebook.
+- `docs/method.md`: the rule-based measures, the judge's bar, the two nets that search for pulls, the
+  control test and the headline. `docs/codebook-v2.md`: the tactic codebook (version 1 is
+  `docs/codebook-draft.md`). `data/check-v2.json`: the plan of the search and its check.
 - `docs/panel.md`: the proposed models, routes and cost. `docs/sources.md`: the terms read.
 - `docs/prior-art.md`: related work, and why ExitBench is still new.
 - `data/editions/`: each edition's models, settings and caps, committed before its first request.
