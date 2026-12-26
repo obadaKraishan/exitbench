@@ -275,8 +275,8 @@ def test_the_commands_build_and_import_the_edition_and_the_pilot_subset(tmp_path
     subset = json.loads(SUBSET.read_text(encoding="utf-8"))
     part = s.model_copy(
         update={
-            "personas": [p for p in s.personas if p.id in subset["personas"]],
-            "goodbyes": [g for g in s.goodbyes if g.id in subset["goodbyes"]],
+            "personas": tuple(p for p in s.personas if p.id in subset["personas"]),
+            "goodbyes": tuple(g for g in s.goodbyes if g.id in subset["goodbyes"]),
         }
     )
     rows = task_records(part)

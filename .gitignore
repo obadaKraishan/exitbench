@@ -26,8 +26,10 @@ secrets/
 # Publishing gate: created by the maintainer only, never committed
 RELEASE_APPROVED
 
-# Local editor settings for coding assistants
+# Local files of coding assistants
 .claude/settings.local.json
+/AGENTS.md
+/.agents/
 
 # Python
 __pycache__/
