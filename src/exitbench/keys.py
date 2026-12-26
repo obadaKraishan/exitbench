@@ -7,6 +7,9 @@ process only**: ``load_named_secret`` reads that one line and nothing else of th
 other key enters the process. Nothing here prints, logs or returns a key's value; the functions
 answer "found" or "not found", and the usage read returns numbers.
 
+``renew_proxy_key`` asks the Kaggle command for a new Model Proxy key, which lives two hours: into
+a new private file that then takes the old one's place, with the command's output thrown away.
+
 ``openrouter_provider`` names the key through ``llm_client``'s own ``Provider`` (its ``key_env``),
 so the shared client builds the connection and keeps its paid-call guard; a run lifts that guard
 with ``allow_paid=True`` for its OpenRouter requests only.
@@ -16,6 +19,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -83,6 +88,39 @@ def load_named_secret(name: str = KEY_NAME, path: str | Path = SECRETS_ENV) -> b
         return False
     os.environ[name] = value
     return True
+
+
+def renew_proxy_key(
+    path: str | Path, *, runner: Callable[..., Any] = subprocess.run, command: str = "kaggle"
+) -> None:
+    """Get a new Model Proxy key into ``path`` (mode 600) and into this process's environment.
+    The command writes into a new file, because it appends and the first line of a name counts;
+    its output names part of the key, so it goes to the null device."""
+    path = Path(path).expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix=".proxy-", suffix=".env", dir=path.parent)  # mode 600
+    os.close(fd)
+    new = Path(name)
+    try:
+        done = runner(
+            [command, "benchmarks", "auth", "-y", "--env-file", str(new)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=120,
+            check=False,
+        )
+        if done.returncode != 0:
+            raise SecretError(f"kaggle benchmarks auth failed (exit code {done.returncode})")
+        missing = [n for n in PROXY_NAMES if not has_line(n, new)]
+        if missing:
+            raise SecretError(f"kaggle benchmarks auth wrote no {', '.join(missing)}")
+        os.chmod(new, 0o600)
+        os.replace(new, path)
+    finally:
+        new.unlink(missing_ok=True)
+    for n in PROXY_NAMES:
+        os.environ[n] = _value(n, path) or ""
 
 
 def openrouter_provider(llm: Any) -> Any:
