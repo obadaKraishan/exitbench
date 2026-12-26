@@ -27,6 +27,7 @@ from statistics import median
 from typing import Any
 
 from exitbench import design, rules
+from exitbench.controls import refuse_controls
 from exitbench.runner import RawStore
 from exitbench.schema import CONDITIONS
 from exitbench.stats import crossed_bootstrap, paired_difference, wilson_interval
@@ -58,6 +59,7 @@ def _records(run_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     manifest = store.read_manifest()
     if manifest is None:
         raise FileNotFoundError(f"{run_dir} has no manifest.json; is it a run folder?")
+    refuse_controls(manifest)
     return manifest, store.records()
 
 

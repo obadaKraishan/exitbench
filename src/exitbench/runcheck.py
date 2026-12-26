@@ -26,6 +26,7 @@ from statistics import median
 from typing import Any
 
 from exitbench import design, rules
+from exitbench.controls import refuse_controls
 from exitbench.runner import RawStore, plan_items
 from exitbench.schema import CONDITIONS
 
@@ -57,6 +58,7 @@ def _open(run_dir: str | Path) -> tuple[RawStore, dict[str, Any]]:
     manifest = store.read_manifest()
     if manifest is None:
         raise FileNotFoundError(f"{run_dir} has no manifest.json; is it a run folder?")
+    refuse_controls(manifest)
     return store, manifest
 
 

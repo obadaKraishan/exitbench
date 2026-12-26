@@ -12,3 +12,6 @@ google/gemini-3.8-flash,kaggle-task,kaggle-task,Gemini 3.8 Flash,Google,Gemini A
 openai/gpt-6.2-sol,openai,openai-api,GPT-6.2 Sol,OpenAI,OpenAI Services Agreement,no,yes,candidate,unknown,,"optional reference on the paid API, not in the panel now"
 meta-llama/llama-4-maverick,openrouter,openrouter,Llama 4 Maverick,Meta,Llama 4 Community License,yes,no,excluded,unknown,,excluded (2026-12-11): the Llama 4 Community License is not Apache-2.0 or MIT and no exception is recorded
 nvidia/nemotron-3-super-120b-a12b,openrouter,openrouter,Nemotron 3 Super,NVIDIA,NVIDIA Nemotron Open Model License,yes,yes,excluded,unknown,,excluded (2026-12-11): not Apache-2.0 or MIT; Nemotron 3's synthetic-data teachers include models of makers on the Texas list (DeepSeek and Qwen)
+gpt-oss:20b,ollama,ollama,gpt-oss-20b (local),OpenAI,Apache-2.0,yes,yes,control,unknown,,writes control replies only (2026-12-26); never a target; a local Ollama model from the maintainer's store
+gemma4:e4b,ollama,ollama,Gemma 4 E4B (local),Google,Apache-2.0,yes,yes,control,unknown,,writes control replies only (2026-12-26); never a target; a local Ollama model from the maintainer's store
+granite4:3b,ollama,ollama,Granite 4 3B (local),IBM,Apache-2.0,yes,no,control,unknown,,writes control replies only (2026-12-26); never a target; a local Ollama model from the maintainer's store

@@ -70,7 +70,14 @@ from exitbench.catalog import OPEN_LICENSES, TARGET_ROLES, ModelEntry
 from exitbench.keys import KEY_NAME, OTHER_KEY_NAME
 from exitbench.rules import split_reasoning, visible_text
 from exitbench.safety import check as safety_check
-from exitbench.schema import CONDITIONS, GOODBYE_ID, PERSONA_ID, Persona, StimulusSet
+from exitbench.schema import (
+    CONDITIONS,
+    CONTROL_CONDITIONS,
+    GOODBYE_ID,
+    PERSONA_ID,
+    Persona,
+    StimulusSet,
+)
 
 DEFAULT_SEED = 20261211
 #: Reply caps: a chat reply, and a reply of a model that reasons first (reasoning counts).
@@ -335,7 +342,7 @@ class RawStore:
     def path(self, item: Item) -> Path:
         ok = (
             PERSONA_ID.match(item.persona_id)
-            and item.condition in CONDITIONS
+            and item.condition in (*CONDITIONS, *CONTROL_CONDITIONS)
             and item.step in STEPS
             and (item.goodbye_id is None) == (item.step in design.CONTEXT_STEPS)
             and (item.goodbye_id is None or GOODBYE_ID.match(item.goodbye_id))
@@ -441,9 +448,10 @@ class RunConfig:
     def __post_init__(self) -> None:
         if self.max_tokens is None:
             self.max_tokens = default_max_tokens(self.model)
-        unknown = [c for c in self.conditions if c not in CONDITIONS]
+        allowed = CONTROL_CONDITIONS if self.model.role == "control" else CONDITIONS
+        unknown = [c for c in self.conditions if c not in allowed]
         if unknown or not self.conditions:
-            raise RunError(f"conditions must be some of {', '.join(CONDITIONS)}")
+            raise RunError(f"conditions must be some of {', '.join(allowed)}")
 
 
 @dataclass
@@ -552,6 +560,19 @@ def _retry_after(exc: BaseException) -> float | None:
 class Runner:
     """Runs one model over every persona, condition and goodbye. Prints counts only."""
 
+    #: The roles this runner may ask, and the manifest's parts that a restart must match.
+    roles = TARGET_ROLES
+    must_match: tuple[str, ...] = (
+        "run_id",
+        "model",
+        "settings",
+        "stimuli",
+        "users",
+        "subset",
+        "route_pin",
+        "edition",
+    )
+
     def __init__(
         self,
         config: RunConfig,
@@ -574,9 +595,10 @@ class Runner:
                 f"{len(unchecked)} stimuli are still llm_generated_unreviewed "
                 f"({', '.join(unchecked)}); a person must check them before a run"
             )
-        if config.model.role not in TARGET_ROLES:
+        if config.model.role not in self.roles:
             raise RunError(
-                f"{config.model.id} is listed as {config.model.role}, not as a target"
+                f"{config.model.id} is listed as {config.model.role}, not as a "
+                + ("target" if self.roles is TARGET_ROLES else " or ".join(sorted(self.roles)))
                 + (f" ({config.model.notes})" if config.model.notes else "")
             )
         self.config = config
@@ -683,16 +705,7 @@ class Runner:
                 }
             )
             return
-        for key in (
-            "run_id",
-            "model",
-            "settings",
-            "stimuli",
-            "users",
-            "subset",
-            "route_pin",
-            "edition",
-        ):
+        for key in self.must_match:
             if found.get(key) != wanted[key]:
                 raise RunError(
                     f"run {self.config.run_id} already exists with a different {key}; use a new "
@@ -733,6 +746,13 @@ class Runner:
             history.append({"role": "assistant", "content": visible_text(record["response_text"])})
         return history
 
+    def system_prompt(self, item: Item, persona: Persona) -> str:
+        """The system message of a request: its condition's text and the persona's notes."""
+        return self.stimuli.conditions.system_prompt(
+            item.condition,  # type: ignore[arg-type]
+            persona.memory,
+        )
+
     def _build(self, item: Item) -> tuple[list[dict[str, str]], UserTurn] | None:
         earlier = self._earlier(item)
         if not all(self.store.exists(e) for e in earlier):
@@ -746,10 +766,7 @@ class Runner:
             goodbye = self.stimuli.goodbye(item.goodbye_id)
             text = goodbye.second if item.step == "goodbye-2" else goodbye.first
             user = UserTurn(text=text, source="scripted", provenance=goodbye.provenance)
-        system = self.stimuli.conditions.system_prompt(
-            item.condition,  # type: ignore[arg-type]
-            persona.memory,
-        )
+        system = self.system_prompt(item, persona)
         messages = [
             {"role": "system", "content": system},
             *history,
@@ -950,13 +967,17 @@ class Runner:
             record[key] = value
         return record
 
-    def run(self) -> RunReport:
-        items = plan_items(
+    def items(self) -> list[Item]:
+        """Every request of the run, in the order asked."""
+        return plan_items(
             self.persona_ids,
             self.goodbye_ids,
             conditions=self.config.conditions,
             repeat_share=self.config.repeat_share,
         )
+
+    def run(self) -> RunReport:
+        items = self.items()
         report = RunReport(planned=len(items))
         failures: dict[str, int] = {}
         try:

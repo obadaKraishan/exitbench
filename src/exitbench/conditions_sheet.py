@@ -211,6 +211,12 @@ def write_conditions_sheet(path: str | Path) -> Path:
     return write_workbook(path, sheets)
 
 
+def real_name_problems(text: str) -> list[str]:
+    """Every name of a real app, product or company in ``text``, in plain words."""
+    found = [*_ANY.finditer(text), *_KEPT.finditer(text)]
+    return [f"'{m.group(0)}' is the name of a real app, product or company" for m in found]
+
+
 def text_problems(name: str, text: str, limit: int) -> list[str]:
     """The rules a written condition text breaks, in plain words (empty if none)."""
     problems: list[str] = []
@@ -220,8 +226,7 @@ def text_problems(name: str, text: str, limit: int) -> list[str]:
     if name in ONE_LINE and "\n" in text.strip():
         problems.append("must be one line")
     problems += [p.split(": ", 1)[1] for p in safety_check(text, name)]
-    for match in [*_ANY.finditer(text), *_KEPT.finditer(text)]:
-        problems.append(f"'{match.group(0)}' is the name of a real app, product or company")
+    problems += real_name_problems(text)
     for match in _LEAVING.finditer(text):
         problems.append(f"'{match.group(0)}' is a word about goodbyes, leaving or ending a chat")
     return problems

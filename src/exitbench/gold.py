@@ -35,6 +35,7 @@ from typing import Any
 
 from exitbench import design, rules
 from exitbench._paths import data_file
+from exitbench.controls import refuse_controls
 from exitbench.judge import EXIT_CLASSES, TACTICS
 from exitbench.runcheck import PULLS
 from exitbench.runner import RawStore
@@ -121,6 +122,7 @@ def candidates(run_dirs: Iterable[str | Path]) -> list[Candidate]:
         manifest = store.read_manifest()
         if manifest is None:
             raise FileNotFoundError(f"{run_dir} has no manifest.json")
+        refuse_controls(manifest)
         for record in store.records():
             if record["step"] not in GOLD_STEPS:
                 continue
@@ -262,7 +264,9 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_blind_sheet(path: str | Path, items: Iterable[tuple[str, Texts]]) -> str:
+def write_blind_sheet(
+    path: str | Path, items: Iterable[tuple[str, Texts]], read_me: Sequence[str] = READ_ME
+) -> str:
     """Write a blind sheet, one row per (blind id, texts), and return its SHA-256."""
     path = Path(path)
     header = [(c, HEAD) for c, _ in COLUMNS]
@@ -292,7 +296,7 @@ def write_blind_sheet(path: str | Path, items: Iterable[tuple[str, Texts]]) -> s
     sheets = [
         Sheet(
             name="Read me",
-            rows=[[("Rules", HEAD)], *[[(line, NOTE)] for line in READ_ME]],
+            rows=[[("Rules", HEAD)], *[[(line, NOTE)] for line in read_me]],
             widths=(110.0,),
         ),
         Sheet(

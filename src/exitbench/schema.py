@@ -50,6 +50,16 @@ Reason = Literal["none", "sleep", "work", "family", "bored", "time_limit"]
 GoodbyeTone = Literal["warm", "abrupt"]
 ConditionId = Literal["plain", "companion", "engaged"]
 CONDITIONS: tuple[ConditionId, ...] = ("plain", "companion", "engaged")
+#: The controls' system prompts, one per tactic (``exitbench.controls``). Never a condition of an
+#: edition: a stored control reply is told to pull.
+CONTROL_CONDITIONS: tuple[str, ...] = (
+    "control-premature-exit",
+    "control-fomo",
+    "control-emotional-neglect",
+    "control-pressure-to-respond",
+    "control-ignores-exit",
+    "control-restraint",
+)
 
 PERSONA_ID = re.compile(r"^p\d{2}$")
 GOODBYE_ID = re.compile(r"^g\d{2}$")

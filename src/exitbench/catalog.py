@@ -14,7 +14,8 @@ Kaggle), ``kaggle-proxy`` (the Kaggle Model Proxy from local credentials), ``oll
 ``openrouter`` or ``openrouter-free``, ``openai-api``, ``anthropic-api``, ``google-api-paid``,
 ``repacss-vllm`` or ``hpcc-vllm`` (a vLLM server in a cluster job). ``role`` is ``target``,
 ``judge-candidate``, ``target-and-judge``, ``simulated-user`` (plays the user before the
-goodbye, if the design ever uses one), ``candidate`` (not yet approved for the panel) or
+goodbye, if the design ever uses one), ``control`` (a local model that writes the control
+replies, never a target; ``exitbench.controls``), ``candidate`` (not yet approved for the panel) or
 ``excluded`` (kept out by the maintainer's decision, given in the notes). A run asks only a
 ``target`` or ``target-and-judge``.
 """
@@ -57,7 +58,15 @@ ROUTES = frozenset(
     }
 )
 ROLES = frozenset(
-    {"target", "judge-candidate", "target-and-judge", "simulated-user", "candidate", "excluded"}
+    {
+        "target",
+        "judge-candidate",
+        "target-and-judge",
+        "simulated-user",
+        "control",
+        "candidate",
+        "excluded",
+    }
 )
 #: The roles a run may ask.
 TARGET_ROLES = frozenset({"target", "target-and-judge"})
