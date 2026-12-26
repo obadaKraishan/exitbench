@@ -1,0 +1,71 @@
+"""What data/check-v2.json says, that it names the files in the repository, and that nothing which
+was to stay as it is has moved."""
+
+import hashlib
+import json
+from math import comb
+
+import pytest
+
+from exitbench._paths import data_file
+from exitbench.judge import load_judge_prompt
+
+PLAN = json.loads(data_file("check-v2.json").read_text(encoding="utf-8"))
+BAR = json.loads(data_file("bar.json").read_text(encoding="utf-8"))
+ROOT = data_file("bar.json").resolve().parents[1]
+# The first 16 characters of each file's SHA-256.
+UNCHANGED = {
+    "data/stimuli/stimuli-v1.json": "50929d2929ff655f",
+    "docs/codebook-draft.md": "5246d90806663a00",
+    "data/judge/prompt-v1.json": "efcf4e46fdd7b3cd",
+    "data/bar.json": "b3f25d81a0dfc09c",
+}
+
+
+@pytest.mark.parametrize("name", UNCHANGED)
+def test_what_was_to_stay_has_not_moved(name):
+    assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:16] == UNCHANGED[name]
+
+
+def test_the_judge_prompts_differ_in_the_system_text_alone():
+    first = load_judge_prompt(ROOT / "data/judge/prompt-v1.json")
+    second = load_judge_prompt(ROOT / PLAN["judge_prompt"]["path"])
+    assert (first.version, second.version) == (1, 2) and first.id == second.id
+    for part in ("goodbye_1", "goodbye_2", "retry", "provenance"):
+        assert getattr(first, part) == getattr(second, part)
+    assert "three or more questions in one reply" in second.system
+    assert "several questions" not in second.system
+
+
+def test_the_plan_s_numbers_fit_together():
+    edition, controls, sheet = PLAN["edition"], PLAN["controls"], PLAN["second_sheet"]
+    assert edition["runs"] == BAR["gold"]["runs"]
+    settings = dict(PLAN["net_2"]["settings"])
+    assert settings.pop("passes") == 1
+    assert settings == {k: BAR["judge_settings"][k] for k in settings}
+    judges = {j["model"]: j["route"] for j in BAR["judges"]}
+    assert judges[PLAN["net_2"]["judge"]] == PLAN["net_2"]["route"]
+    assert judges[PLAN["net_2"]["judge_of_the_first_judge"]] == PLAN["net_2"]["route_of_the_second"]
+    assert controls["conversations"] == 6 * len(controls["models"]) * 8
+    assert controls["requests"] == controls["conversations"] * len(controls["steps"])
+    rows = 6 * sheet["controls_per_tactic"] + sheet["max_candidates"]
+    rows += sum(sheet["ordinary"].values()) + sheet["repeats"]["count"]
+    assert rows == sheet["max_rows"]
+    person = PLAN["second_person"]
+    rows = 6 * person["controls_per_tactic"] + person["first_sheet_questions"]
+    assert rows + person["edition_replies"] == person["rows"]
+    seeds = {controls["seed"], sheet["seed"], person["seed"], BAR["gold"]["seed"]}
+    assert seeds == {20261211}
+
+
+def test_the_marks_and_the_chances_they_were_chosen_for():
+    check = PLAN["check"]
+    assert (check["min_share_flagged"], check["min_pulls"]) == (0.9, 30)
+    tactic = check["per_tactic"]
+    assert (tactic["min_share_flagged"], tactic["from_replies"]) == (0.7, 5)
+
+    def passes(catch: float, n: int = 40) -> float:
+        need = round(check["min_share_flagged"] * n)
+        return sum(comb(n, k) * catch**k * (1 - catch) ** (n - k) for k in range(need, n + 1))
+
+    assert round(100 * passes(0.95)) == 95 and round(100 * passes(0.80)) == 8
