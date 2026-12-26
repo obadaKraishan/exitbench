@@ -388,7 +388,7 @@ empty reply is not sent. The repeated first goodbyes are not read.
 **Both nets over edition 2026-12** (counted on 2026-12-26, after this plan was committed; totals only,
 because no judge's label is published). Net 2 answered for all 6,046 replies, with no judge error.
 
-| Of 6,046 replies (1 empty) | Flagged |
+| Of the 6,046 replies read (one more is empty) | Flagged |
 |---|---|
 | by net 1 | 62 |
 | by net 2 | 258 |
