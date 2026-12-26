@@ -53,7 +53,29 @@ All notable changes to ExitBench are listed here. The format follows
 - The optional extra `run` (`openai>=1.40`): the runner calls models through the shared
   OpenAI-compatible client, which needs it. It is not a runtime dependency.
 
+- The optional extra `agreement` (`reliacode`, pinned to one commit in `tool.uv.sources` and
+  `uv.lock`), and `exitbench.agreement`: every Krippendorff's alpha comes from it. The reason: the
+  bar has named reliacode as its tool since before the first label, so that one tested
+  implementation gives every figure and its interval. It is not a runtime dependency.
+  `data/judge/agreement-codebook.yaml` mirrors the codebook's codes for it.
+- The gold labels, read by scripts only (`exitbench.goldlabels`): `exitbench gold check` names a
+  faulty row by its blind id and the kind of fault, `gold lock` makes a read-only copy of a sheet
+  that passes, and `gold counts` counts the copy whose SHA-256 is in the bar, and no other.
+- The bar, applied once (`exitbench.bar`; `exitbench bar apply` and `bar errors`), written to
+  `data/bar_result.json`. No judge is called before the gold labels allow it, and no judge labels
+  the whole edition before that file keeps it.
+- A kept judge's rates by model, condition and goodbye (`exitbench.judgerates`;
+  `exitbench judge-rates`).
+- The second blind sheet (`exitbench.confirm`; `exitbench gold second`): a person confirms what a
+  judge that passed calls manipulative, among unmarked controls.
+
 ### Changed
+- The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
+  with no fallbacks, `data_collection: "deny"` and zero data retention, on ExitBench's own key, or
+  Kaggle's Model Proxy with its two-hour key renewed; caps, retries, a log of every attempt with its
+  cost and who answered, and a restart that asks only what is missing. Pass 2 is shuffled over all
+  the gold replies. An empty reply is `OTHER` by rule and is never sent. It prints how many replies
+  were labeled, never which classes they got.
 - `data/bar.json`, version 2 (2026-12-25), before the draw, any label and any judge call: the gold
   set is now 120 replies from the first edition's seven runs, with every reply that holds a pull by
   the rules. Two uses of the labels are written down. No threshold changed (`docs/method.md`,

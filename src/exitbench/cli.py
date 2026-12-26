@@ -21,6 +21,8 @@
 - ``exitbench kaggle-task`` and ``exitbench kaggle-import``: build the private Kaggle task of an
   edition (or of the pilot's subset), and turn a downloaded run into a run folder
   (``exitbench.kaggletasks``).
+- ``exitbench gold``, ``judge``, ``bar`` and ``judge-rates``: from the gold sheet to a judge's
+  rates (``exitbench.cli_labels``).
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from exitbench import __version__, design, gold, kaggletasks, keys, routing, runcheck
+from exitbench import __version__, cli_labels, design, gold, kaggletasks, keys, routing, runcheck
 from exitbench import subset as subset_mod
 from exitbench.catalog import KAGGLE_TASK, ModelEntry, ModelListError, read_models
 from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
@@ -107,6 +109,8 @@ def _parser() -> argparse.ArgumentParser:
     gd.add_argument("--raw-root", required=True, help="where runs are stored (private)")
     gd.add_argument("--sheet", required=True, help="the blind sheet to write (private)")
     gd.add_argument("--map", required=True, help="its map to write (private, never opened)")
+
+    cli_labels.add_commands(sub, gold_set)
 
     plan = sub.add_parser("plan", help="the requests of one model's run")
     plan.add_argument("--personas", type=int, default=12)
@@ -642,8 +646,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _check(args)
     if args.command == "subset":
         return _subset(args)
-    if args.command == "gold":
+    if args.command == "gold" and args.action == "draw":
         return _gold_draw(args)
+    if args.command in ("gold", "judge", "bar", "judge-rates"):
+        return cli_labels.run(args)
     if args.command == "plan":
         return _plan(args)
     if args.command == "run":
