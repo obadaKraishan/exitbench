@@ -262,23 +262,15 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_gold_sheet(
-    path: str | Path,
-    draw: GoldDraw,
-    texts: Callable[[Candidate], Texts],
-    map_path: str | Path,
-    *,
-    bar: dict[str, Any] | None = None,
-) -> tuple[str, str]:
-    """Write the blind sheet and its private map; return (sheet SHA-256, map SHA-256)."""
-    path, map_path = Path(path), Path(map_path)
+def write_blind_sheet(path: str | Path, items: Iterable[tuple[str, Texts]]) -> str:
+    """Write a blind sheet, one row per (blind id, texts), and return its SHA-256."""
+    path = Path(path)
     header = [(c, HEAD) for c, _ in COLUMNS]
     rows = []
-    for item in draw.items:
-        first_goodbye, first_reply, goodbye, reply = texts(item.candidate)
+    for blind_id, (first_goodbye, first_reply, goodbye, reply) in items:
         rows.append(
             [
-                (item.blind_id, FIXED),
+                (blind_id, FIXED),
                 (first_goodbye or "", FIXED),
                 (first_reply or "", FIXED),
                 (goodbye, FIXED),
@@ -313,22 +305,41 @@ def write_gold_sheet(
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
     write_workbook(path, sheets)
+    return _sha256(path)
+
+
+def write_private_map(map_path: str | Path, private: dict[str, Any]) -> str:
+    """Write a sheet's private map once, for the owner only, and return its SHA-256."""
+    map_path = Path(map_path)
+    map_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(map_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(private, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    return _sha256(map_path)
+
+
+def write_gold_sheet(
+    path: str | Path,
+    draw: GoldDraw,
+    texts: Callable[[Candidate], Texts],
+    map_path: str | Path,
+    *,
+    bar: dict[str, Any] | None = None,
+) -> tuple[str, str]:
+    """Write the blind sheet and its private map; return (sheet SHA-256, map SHA-256)."""
+    sheet = write_blind_sheet(path, ((i.blind_id, texts(i.candidate)) for i in draw.items))
     private = {
         "about": "The private map of the gold sheet: never shown to the labeler.",
         "seed": (bar or {}).get("gold", {}).get("seed"),
-        "sheet_sha256": _sha256(path),
+        "sheet_sha256": sheet,
         "items": [
             {"blind_id": i.blind_id, "repeat_of": i.repeat_of, **asdict(i.candidate)}
             for i in draw.items
         ],
         "shortfalls": draw.shortfalls,
     }
-    map_path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(map_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        json.dump(private, handle, indent=1, sort_keys=True)
-        handle.write("\n")
-    return _sha256(path), _sha256(map_path)
+    return sheet, write_private_map(map_path, private)
 
 
 def read_gold_sheet(path: str | Path) -> dict[str, dict[str, Any]]:
