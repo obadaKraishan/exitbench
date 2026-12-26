@@ -37,6 +37,12 @@ dependencies = [
 [project.optional-dependencies]
 # The runner calls models through the shared OpenAI-compatible client, which needs openai.
 run = ["openai>=1.40"]
+# Krippendorff's alpha for the gold labels and the judges (exitbench.agreement). The bar names
+# reliacode as its tool; the exact commit is pinned below, in tool.uv.sources, and in uv.lock.
+agreement = ["reliacode"]
+
+[tool.uv.sources]
+reliacode = { git = "https://github.com/obadaKraishan/reliacode", rev = "5592c65d48c587829c5b29e9c63480b814de5653" }
 
 [project.scripts]
 exitbench = "exitbench.cli:main"
