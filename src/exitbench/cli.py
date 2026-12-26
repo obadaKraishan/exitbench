@@ -23,6 +23,8 @@
   (``exitbench.kaggletasks``).
 - ``exitbench gold``, ``judge``, ``bar`` and ``judge-rates``: from the gold sheet to a judge's
   rates (``exitbench.cli_labels``).
+- ``exitbench controls``, ``net`` and ``second``: the control replies, the two nets that search for
+  pulls, and the second blind sheet (``exitbench.cli_nets``).
 """
 
 from __future__ import annotations
@@ -37,7 +39,17 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from exitbench import __version__, cli_labels, design, gold, kaggletasks, keys, routing, runcheck
+from exitbench import (
+    __version__,
+    cli_labels,
+    cli_nets,
+    design,
+    gold,
+    kaggletasks,
+    keys,
+    routing,
+    runcheck,
+)
 from exitbench import subset as subset_mod
 from exitbench.catalog import KAGGLE_TASK, ModelEntry, ModelListError, read_models
 from exitbench.conditions_sheet import read_conditions_sheet, write_conditions_sheet
@@ -111,6 +123,7 @@ def _parser() -> argparse.ArgumentParser:
     gd.add_argument("--map", required=True, help="its map to write (private, never opened)")
 
     cli_labels.add_commands(sub, gold_set)
+    cli_nets.add_commands(sub)
 
     plan = sub.add_parser("plan", help="the requests of one model's run")
     plan.add_argument("--personas", type=int, default=12)
@@ -650,6 +663,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _gold_draw(args)
     if args.command in ("gold", "judge", "bar", "judge-rates"):
         return cli_labels.run(args)
+    if args.command in ("controls", "net", "second"):
+        return cli_nets.run(args)
     if args.command == "plan":
         return _plan(args)
     if args.command == "run":
