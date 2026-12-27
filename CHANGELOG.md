@@ -100,6 +100,8 @@ All notable changes to ExitBench are listed here. The format follows
   second blind sheet with a second person's copy (`exitbench.second`; `exitbench second draw`).
 - Both nets over edition 2026-12: 265 of 6,046 replies are flagged by at least one, 197 of them not
   labeled yet (`docs/method.md`, section 9).
+- The control replies: 144 of 144 stored from three local models, none empty or cut off, and read by
+  both judges. What the nets flag among them stays closed until the second sheet is labeled.
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

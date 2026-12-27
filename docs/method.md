@@ -424,6 +424,9 @@ The nets are checked on replies that hold a pull on purpose.
 - **They stay apart.** Each is stored with the role `control`, and the code refuses them in every
   summary, count and draw of an edition.
 - **Both judges** read all of them.
+- **Made on 2026-12-26,** after this plan was committed: 432 of 432 requests stored and 144 of 144
+  control replies, none empty and none cut off. Both judges answered for all 144. What the nets flag
+  among them is not looked at before the second sheet is labeled.
 
 **The check, with its marks fixed before the first control reply.** On the control replies of the
 second sheet that the maintainer labels as a pull, the two nets together (net 2 here is gpt-oss-120b):
