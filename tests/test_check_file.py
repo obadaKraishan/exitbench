@@ -88,3 +88,12 @@ def test_the_plan_loads_with_the_files_it_names_and_the_control_texts_pass():
 def test_both_sheets_and_their_maps_are_pinned():
     pins = [PLAN[s][f] for s in ("second_sheet", "second_person") for f in PINS]
     assert len(set(pins)) == 4 and all(len(p) == 64 and int(p, 16) for p in pins)
+
+
+def test_the_rule_for_the_candidates_that_are_not_on_the_sheet():
+    rule = PLAN["second_sheet"]["the_candidates_not_on_the_sheet"]
+    drawn, left, least = (
+        rule[k] for k in ("drawn", "not_on_the_sheet", "label_them_all_from_pulls")
+    )
+    assert (drawn, left, least) == (35, 157, 2)
+    assert round(least / drawn * left) == 9 and 9 > 51 / 10 > (least - 1) / drawn * left

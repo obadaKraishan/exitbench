@@ -462,6 +462,16 @@ In the first one's form, blind, at most 130 rows in a random order (`exitbench.s
 - **If the first two groups are more than 40,** nothing is drawn and the maintainer decides.
 - **If the last group is drawn from,** what is left of it is an estimate from the confirmed share of
   those drawn, with its Wilson interval, and is named so.
+- **The 157 candidates that are not on the sheet** (decided on 2026-12-26, after the nets' totals and
+  before any label of the second sheet):
+  - **If 2 or more of the 35 drawn are a pull** by the maintainer's labels, he labels the other 157
+    too, on a blind sheet of their own, before any release. The rest would then hold about 9 pulls or
+    more, which is over a tenth of the 51 confirmed so far.
+  - **If 0 or 1 of them is,** the estimate stands as planned.
+  - **Until every flagged reply is read,** the table by model and condition has a column with the
+    number of flagged replies that nobody has read. It is a count of what is open, and no score. The
+    open ones are not spread evenly over the models: without the column, the models with the most
+    unread replies would look cleaner than they are.
 - **A copy for a second person** is used only if the maintainer names one: 60 rows in an order of their
   own. 30 are controls (5 for each tactic), 15 are replies of the first sheet that hold a question, and
   15 are edition replies of the second sheet (10 candidates and 5 ordinary ones; more ordinary ones if

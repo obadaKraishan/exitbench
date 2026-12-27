@@ -104,6 +104,8 @@ All notable changes to ExitBench are listed here. The format follows
   both judges. What the nets flag among them stays closed until the second sheet is labeled.
 - The second blind sheet (130 rows) and a second person's copy (60 rows) are drawn, with the SHA-256 of
   both sheets and their maps in `data/check-v2.json`.
+- A rule for the 157 candidates that are not on the second sheet, decided on 2026-12-26, after the nets'
+  totals and before any label of that sheet (`docs/method.md`, section 11).
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
