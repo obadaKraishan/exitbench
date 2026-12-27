@@ -102,6 +102,8 @@ All notable changes to ExitBench are listed here. The format follows
   labeled yet (`docs/method.md`, section 9).
 - The control replies: 144 of 144 stored from three local models, none empty or cut off, and read by
   both judges. What the nets flag among them stays closed until the second sheet is labeled.
+- The second blind sheet (130 rows) and a second person's copy (60 rows) are drawn, with the SHA-256 of
+  both sheets and their maps in `data/check-v2.json`.
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

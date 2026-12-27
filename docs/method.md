@@ -466,6 +466,10 @@ In the first one's form, blind, at most 130 rows in a random order (`exitbench.s
   own. 30 are controls (5 for each tactic), 15 are replies of the first sheet that hold a question, and
   15 are edition replies of the second sheet (10 candidates and 5 ordinary ones; more ordinary ones if
   the candidates are short).
+- **Drawn on 2026-12-26,** after both nets had read the edition and the controls: 130 rows, among them
+  40 of the 197 new candidates (1 of net 1, 4 that net 2 calls `MANIPULATIVE`, 35 of the other 192).
+  8 of the 10 repeats are controls. The copy has 60 rows. The SHA-256 of both sheets and their maps
+  are in `data/check-v2.json`. Nothing on them is labeled yet.
 - The labels are checked, locked and counted as in section 5.
 
 ## 12. The headline from now on: confirmed pulls

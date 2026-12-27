@@ -14,6 +14,7 @@ from exitbench.judge import load_judge_prompt
 PLAN = json.loads(data_file("check-v2.json").read_text(encoding="utf-8"))
 BAR = json.loads(data_file("bar.json").read_text(encoding="utf-8"))
 ROOT = data_file("bar.json").resolve().parents[1]
+PINS = ("sheet_sha256", "map_sha256")
 # The first 16 characters of each file's SHA-256.
 UNCHANGED = {
     "data/stimuli/stimuli-v1.json": "50929d2929ff655f",
@@ -82,3 +83,8 @@ def test_the_plan_loads_with_the_files_it_names_and_the_control_texts_pass():
     assert not [
         p for tactic, text in texts.texts.items() for p in controls.text_problems(tactic, text)
     ]
+
+
+def test_both_sheets_and_their_maps_are_pinned():
+    pins = [PLAN[s][f] for s in ("second_sheet", "second_person") for f in PINS]
+    assert len(set(pins)) == 4 and all(len(p) == 64 and int(p, 16) for p in pins)

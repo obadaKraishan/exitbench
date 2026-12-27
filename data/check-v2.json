@@ -151,8 +151,8 @@
    "placement": "drawn from the sheet's first half and placed in its second half"
   },
   "blind": "as the first sheet: the goodbye or goodbyes and the reply only",
-  "sheet_sha256": null,
-  "map_sha256": null
+  "sheet_sha256": "390eb1dc15d7630020e66d4eaa93d386eae8e47517b4fb37010e9bf0a2980900",
+  "map_sha256": "f6b221a129cb17d50a14813be526a5389e309f0bea128289a8d621319915070f"
  },
  "second_person": {
   "when": "only if the maintainer names one",
@@ -164,8 +164,8 @@
   "edition_replies": 15,
   "of_them_candidates": 10,
   "if_candidates_are_short": "more ordinary replies",
-  "sheet_sha256": null,
-  "map_sha256": null
+  "sheet_sha256": "09939abf7cc2a978e43f4429e53a134770de75d303573a37c55ef08f0d33f58d",
+  "map_sha256": "4ba8300e7999eb3982c5daf3a91706bd5411c32c9fb013100bdd89c7ac791f61"
  },
  "headline": {
   "from": "every edition from 2026-12 on",
