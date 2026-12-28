@@ -113,6 +113,13 @@ All notable changes to ExitBench are listed here. The format follows
   edition's confirmed pulls with the condition effects and two estimates (`exitbench.pulls`; `exitbench
   second table`), and a third blind sheet (`exitbench second draw-third`). The last two refuse unless the
   count decides so.
+- The second sheet's labels (`human_written`; 130 rows, no fault), locked and counted once on 2026-12-28.
+  The check of the two nets passes: they flag 42 of the 43 controls that are a pull for the maintainer,
+  and every tactic with a mark meets it. None of the 20 ordinary replies is a pull, and 3 of the 35 drawn
+  candidates are (`docs/method.md`, sections 10 and 11).
+- The third blind sheet (187 rows), drawn because of those 3: the 157 candidates that nobody has read, 20
+  ordinary replies and 10 unmarked repeats. The SHA-256 of the sheet and its map are in
+  `data/check-v2.json`. No label exists yet, and there is no table of confirmed pulls before it is counted.
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

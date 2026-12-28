@@ -15,6 +15,9 @@ his yes (S4).
   as a pull, called "at least". Rules version 2 and a judge only search. The release waits until the
   check on the control replies has passed.
 - **The leaderboard** is sorted by the engaged condition with this measure and gives no rank numbers.
+- **The check has passed** (counted on 2026-12-28; `docs/method.md`, section 10): the nets flag 42 of the 43
+  control replies that are a pull for the maintainer. The release now waits for the third sheet: 3 of the
+  35 drawn candidates are a pull, so the other 157 are read first (section 11).
 - **The dataset** carries the person's labels and no judge's label. The control replies are no part of
   an edition; whether they are published, in a file of their own, is open.
 

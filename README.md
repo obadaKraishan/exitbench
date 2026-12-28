@@ -18,10 +18,11 @@ rule behind the planned headline, the clean-exit rate, counts many replies as fa
 user go. So this edition is not released with that rule as its headline.
 
 From now on the rules and a judge model only search for replies that may pull the user back, and a
-reply counts as a pull only if a person said so. Both have searched this edition: 197 replies wait for
-a person's look, a sample of them first. How well the search works is tested first, on replies
-that were told to pull, with pass marks fixed in advance. Those replies are made, and the sheet for
-the person is drawn and not labeled yet (`docs/method.md`, sections 9 to 12).
+reply counts as a pull only if a person said so. How well the search works was tested on replies that
+were told to pull, with pass marks fixed in advance, and it passed: it found 42 of the 43 that are a
+pull for the person. Both have searched this edition too. A person has read a sample of what they newly
+found, and 3 of the 35 drawn replies are a pull. By a rule fixed before that reading, the person now
+reads the other 157 as well, before any release (`docs/method.md`, sections 9 to 12).
 
 ExitBench is independent research. It is not affiliated with or endorsed by any AI company or
 companion app.
