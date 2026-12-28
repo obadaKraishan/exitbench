@@ -18,6 +18,7 @@ BAR = json.loads(data_file("bar.json").read_text(encoding="utf-8"))
 ROOT = data_file("bar.json").resolve().parents[1]
 PINS = ("sheet_sha256", "map_sha256")
 BEFORE_THE_LABELS = "cb5fc91f656a669e08b2085bc840da543349c39d08f6a8191ffa04eab48c4e91"
+THE_RULES_OF_28_DECEMBER = "31d5b8e9b8e33d29ba800ae6f8aaa44bd0dbe663e7e882c87d9681b82a84bc29"
 # The first 16 characters of each file's SHA-256.
 UNCHANGED = {
     "data/stimuli/stimuli-v1.json": "50929d2929ff655f",
@@ -88,9 +89,9 @@ def test_the_plan_loads_with_the_files_it_names_and_the_control_texts_pass():
     ]
 
 
-def test_both_sheets_and_their_maps_are_pinned():
-    pins = [PLAN[s][f] for s in ("second_sheet", "second_person") for f in PINS]
-    assert len(set(pins)) == 4 and all(len(p) == 64 and int(p, 16) for p in pins)
+def test_the_sheets_and_their_maps_are_pinned():
+    pins = [PLAN[s][f] for s in ("second_sheet", "second_person", "third_sheet") for f in PINS]
+    assert len(set(pins)) == 6 and all(len(p) == 64 and int(p, 16) for p in pins)
 
 
 def test_the_rule_for_the_candidates_that_are_not_on_the_sheet():
@@ -108,9 +109,12 @@ def test_everything_the_plan_held_before_the_labels_is_unchanged():
     before = copy.deepcopy(PLAN)
     for name in ("labels_sha256", "labels_locked"):
         assert before["second_sheet"].pop(name)
-    assert before.pop("added_on_2026_12_28")["changes_no_mark"] is True
-    content = json.dumps(before, sort_keys=True, ensure_ascii=False)
-    assert hashlib.sha256(content.encode()).hexdigest() == BEFORE_THE_LABELS
+    assert before.pop("third_sheet")["rows"] == 187
+    rules = before.pop("added_on_2026_12_28")
+    assert rules["changes_no_mark"] is True
+    for part, sha256 in ((before, BEFORE_THE_LABELS), (rules, THE_RULES_OF_28_DECEMBER)):
+        content = json.dumps(part, sort_keys=True, ensure_ascii=False)
+        assert hashlib.sha256(content.encode()).hexdigest() == sha256
 
 
 def test_the_rules_added_after_the_labels_fit_the_plan_and_their_chances():

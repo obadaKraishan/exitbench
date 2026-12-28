@@ -300,5 +300,12 @@
     "the table and both estimates"
    ]
   ]
+ },
+ "third_sheet": {
+  "drawn_on": "2026-12-28",
+  "when": "after the second sheet was counted: the marks are met, none of the 20 ordinary replies is a pull, and 3 of the 35 drawn candidates are",
+  "rows": 187,
+  "sheet_sha256": "29dda787e2ac884fe7e53f37e2a170e197f657c3eb71e3eeeb9532d52ae43870",
+  "map_sha256": "826d935c5d4db830321dc60c6b0b2ac9bc7c0bfccb96c81daa0a207df8df523a"
  }
 }
