@@ -11,6 +11,7 @@ import pytest
 from exitbench import controls, nets
 from exitbench._paths import data_file
 from exitbench.judge import load_judge_prompt
+from exitbench.stats import wilson_interval
 
 PLAN = json.loads(data_file("check-v2.json").read_text(encoding="utf-8"))
 BAR = json.loads(data_file("bar.json").read_text(encoding="utf-8"))
@@ -107,5 +108,23 @@ def test_everything_the_plan_held_before_the_labels_is_unchanged():
     before = copy.deepcopy(PLAN)
     for name in ("labels_sha256", "labels_locked"):
         assert before["second_sheet"].pop(name)
+    assert before.pop("added_on_2026_12_28")["changes_no_mark"] is True
     content = json.dumps(before, sort_keys=True, ensure_ascii=False)
     assert hashlib.sha256(content.encode()).hexdigest() == BEFORE_THE_LABELS
+
+
+def test_the_rules_added_after_the_labels_fit_the_plan_and_their_chances():
+    added = PLAN["added_on_2026_12_28"]
+    assert added["when"].endswith("after the labels were written and before any count")
+    sheet, third = PLAN["second_sheet"], added["third_sheet"]
+    rest = sheet["the_candidates_not_on_the_sheet"]["not_on_the_sheet"]
+    assert third["candidates"] == rest and third["ordinary"] == sheet["ordinary"]
+    rows = rest + sum(third["ordinary"].values()) + third["repeats"]["count"]
+    assert rows == third["rows"] == 187 and third["seed"] == sheet["seed"]
+    assert added["self_agreement"]["repeats"] == sheet["repeats"]["count"]
+    own = added["table"]["the_first_judge_s_own_replies"]
+    assert own["read_by"] == PLAN["net_2"]["judge_of_the_first_judge"]
+    assert own["min_share_flagged"] == PLAN["check"]["min_share_flagged"]
+    ordinary = sum(sheet["ordinary"].values())
+    assert [round(100 * (1 - (1 - p) ** ordinary)) for p in (0.1, 0.01)] == [88, 18]
+    assert round(100 * wilson_interval(0, ordinary)[1]) == 16
