@@ -37,8 +37,8 @@ SWAP_WAIT = 30
 LOCAL_TIMEOUT = 900.0
 
 
-def add_commands(sub: Any) -> None:
-    """Add these commands to the parser of ``exitbench``."""
+def add_commands(sub: Any) -> Any:
+    """Add these commands to the parser of ``exitbench``; return the parsers of ``second``."""
     c = sub.add_parser("controls", help="the control replies").add_subparsers(
         dest="action", required=True
     )
@@ -96,6 +96,7 @@ def add_commands(sub: Any) -> None:
         p.add_argument("--models", help="the model list (default: data/models.csv)")
     for p in (counts, draw):
         p.add_argument("--bar", help="the bar's file (default: data/bar.json)")
+    return s
 
 
 def _plan(args: argparse.Namespace) -> dict[str, Any]:

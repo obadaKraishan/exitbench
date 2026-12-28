@@ -24,7 +24,8 @@
 - ``exitbench gold``, ``judge``, ``bar`` and ``judge-rates``: from the gold sheet to a judge's
   rates (``exitbench.cli_labels``).
 - ``exitbench controls``, ``net`` and ``second``: the control replies, the two nets that search for
-  pulls, and the second blind sheet (``exitbench.cli_nets``).
+  pulls, and the second blind sheet (``exitbench.cli_nets``). ``second count``, ``second table`` and
+  ``second draw-third`` read its labels (``exitbench.cli_count``).
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ from pydantic import ValidationError
 
 from exitbench import (
     __version__,
+    cli_count,
     cli_labels,
     cli_nets,
     design,
@@ -123,7 +125,7 @@ def _parser() -> argparse.ArgumentParser:
     gd.add_argument("--map", required=True, help="its map to write (private, never opened)")
 
     cli_labels.add_commands(sub, gold_set)
-    cli_nets.add_commands(sub)
+    cli_count.add_commands(cli_nets.add_commands(sub))
 
     plan = sub.add_parser("plan", help="the requests of one model's run")
     plan.add_argument("--personas", type=int, default=12)
@@ -663,6 +665,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _gold_draw(args)
     if args.command in ("gold", "judge", "bar", "judge-rates"):
         return cli_labels.run(args)
+    if args.command == "second" and args.action in cli_count.ACTIONS:
+        return cli_count.run(args)
     if args.command in ("controls", "net", "second"):
         return cli_nets.run(args)
     if args.command == "plan":

@@ -106,6 +106,13 @@ All notable changes to ExitBench are listed here. The format follows
   both sheets and their maps in `data/check-v2.json`.
 - A rule for the 157 candidates that are not on the second sheet, decided on 2026-12-26, after the nets'
   totals and before any label of that sheet (`docs/method.md`, section 11).
+- How the second sheet is read and what its count decides (`data/check-v2.json`,
+  `added_on_2026_12_28`; `docs/method.md`, sections 10 to 12). Added on 2026-12-28, after the labels were
+  written and before any count. No mark changed.
+- The second sheet's reader, the marks and the outcome (`exitbench.marks`; `exitbench second count`), an
+  edition's confirmed pulls with the condition effects and two estimates (`exitbench.pulls`; `exitbench
+  second table`), and a third blind sheet (`exitbench second draw-third`). The last two refuse unless the
+  count decides so.
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
