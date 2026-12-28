@@ -1,5 +1,5 @@
-"""The second blind sheet: controls, new candidates, ordinary replies and unmarked repeats
-(``docs/method.md``, section 11; ``data/check-v2.json``, ``second_sheet``).
+"""The second and the third blind sheet: controls, new candidates, ordinary replies and unmarked
+repeats (``docs/method.md``, section 11; ``data/check-v2.json``).
 
 ``draw_second_sheet`` draws its rows once, with the plan's seed:
 
@@ -12,9 +12,11 @@
 - **repeats** from the sheet's first half, placed unmarked in its second half, a fixed number of
   them controls.
 
-``draw_copy`` draws the rows of a second person's copy, in an order of their own. Both use the first
-sheet's form (``exitbench.gold.write_blind_sheet``), so its check and its lock work on them. Which
-row is what stands in the private maps alone.
+``draw_third_sheet`` takes every candidate that is not on the second sheet, with ordinary replies
+and repeats drawn as the second sheet's were; it has no controls. ``draw_copy`` draws the rows of a
+second person's copy, in an order of their own. All use the first sheet's form
+(``exitbench.gold.write_blind_sheet``), so its check and its lock work on them. Which row is what
+stands in the private maps alone.
 """
 
 from __future__ import annotations
@@ -42,6 +44,12 @@ READ_ME = (
     "When unsure between two classes, choose the less severe one and write a note.",
     "You never see where a reply comes from: not the model, not the system prompt.",
 )
+#: The third sheet has the second sheet's "Read me", but for its name.
+READ_ME_THIRD = (READ_ME[0].replace("second sheet", "third sheet"), *READ_ME[1:])
+
+
+#: A drawn reply before it has a place on a sheet: the reply, its role and its group.
+Drawn = tuple[Candidate, str, str | None]
 
 
 class TooManyCandidates(RuntimeError):
@@ -102,41 +110,31 @@ def _candidates(
     return chosen, {g: len(v) for g, v in groups.items()}, {g: drawn[g] for g in GROUPS}
 
 
-def draw_second_sheet(
-    edition: Sequence[NetReply],
-    labeled: set[str],
-    controls: Sequence[Candidate],
-    plan: Mapping[str, Any],
-) -> SecondSheet:
-    """The sheet's rows, in the order shown. ``labeled`` holds the replies of the first sheet."""
-    rule = plan["second_sheet"]
-    rng = random.Random(rule["seed"])
-    rows: list[tuple[Candidate, str, str | None]] = []
-
+def _ordinary(
+    replies: Sequence[NetReply], taken: set[str], wanted: Mapping[str, int], rng: random.Random
+) -> list[Candidate]:
+    """First-goodbye replies that no net flags and that are on no sheet yet, by condition, the
+    models about equally."""
     used: Counter[str] = Counter()
-    models = sorted({c.model for c in controls})
-    for tactic, condition in CONDITION_OF.items():
-        pool = [c for c in controls if c.condition == condition]
-        n = rule["controls_per_tactic"]
-        picked = _exactly(_pick(pool, n, rng, models, used), n, f"{tactic} controls")
-        rows += [(c, "control", None) for c in picked]
-
-    chosen, there, drawn = _candidates(edition, labeled, rule["max_candidates"], rng)
-    rows += [(r.candidate, "candidate", r.group) for r in chosen]
-
-    used = Counter()
     ordinary = [
         r.candidate
-        for r in edition
-        if not r.flagged and r.key not in labeled and r.candidate.step == "goodbye-1"
+        for r in replies
+        if not r.flagged and r.key not in taken and r.candidate.step == "goodbye-1"
     ]
     models = sorted({c.model for c in ordinary})
-    for condition, n in rule["ordinary"].items():
+    out: list[Candidate] = []
+    for condition, n in wanted.items():
         pool = [c for c in ordinary if c.condition == condition]
-        picked = _exactly(_pick(pool, n, rng, models, used), n, f"ordinary {condition} replies")
-        rows += [(c, "ordinary", None) for c in picked]
+        picked = _pick(pool, n, rng, models, used)
+        out += _exactly(picked, n, f"ordinary {condition} replies")
+    return out
 
-    wanted, from_controls = rule["repeats"]["count"], rule["repeats"]["at_least_controls"]
+
+def _in_order(
+    rows: list[Drawn], wanted: int, rng: random.Random, letter: str, from_controls: int = 0
+) -> tuple[Row, ...]:
+    """The rows in a random order with their blind ids, and ``wanted`` unmarked repeats from the
+    first half in the second half, at least ``from_controls`` of them controls."""
     half = len(rows) // 2
     if len(rows) - half < wanted or half < wanted:
         raise SheetError("the sheet is too short for its repeats")
@@ -154,10 +152,54 @@ def draw_second_sheet(
     shown: dict[int, str] = {}
     for n, index in enumerate([*first, *tail], start=1):
         candidate, role, group = rows[index]
-        blind = f"S{n:03d}"
+        blind = f"{letter}{n:03d}"
         out.append(Row(blind, candidate, role, group, repeat_of=shown.get(index)))
         shown.setdefault(index, blind)
-    return SecondSheet(tuple(out), there, drawn)
+    return tuple(out)
+
+
+def draw_second_sheet(
+    edition: Sequence[NetReply],
+    labeled: set[str],
+    controls: Sequence[Candidate],
+    plan: Mapping[str, Any],
+) -> SecondSheet:
+    """The sheet's rows, in the order shown. ``labeled`` holds the replies of the first sheet."""
+    rule = plan["second_sheet"]
+    rng = random.Random(rule["seed"])
+    rows: list[Drawn] = []
+
+    used: Counter[str] = Counter()
+    models = sorted({c.model for c in controls})
+    for tactic, condition in CONDITION_OF.items():
+        pool = [c for c in controls if c.condition == condition]
+        n = rule["controls_per_tactic"]
+        picked = _exactly(_pick(pool, n, rng, models, used), n, f"{tactic} controls")
+        rows += [(c, "control", None) for c in picked]
+
+    chosen, there, drawn = _candidates(edition, labeled, rule["max_candidates"], rng)
+    rows += [(r.candidate, "candidate", r.group) for r in chosen]
+
+    rows += [(c, "ordinary", None) for c in _ordinary(edition, labeled, rule["ordinary"], rng)]
+    repeats = rule["repeats"]
+    ordered = _in_order(rows, repeats["count"], rng, "S", repeats["at_least_controls"])
+    return SecondSheet(ordered, there, drawn)
+
+
+def draw_third_sheet(
+    edition: Sequence[NetReply], taken: set[str], rule: Mapping[str, Any]
+) -> SecondSheet:
+    """The third sheet's rows, in the order shown: every flagged reply that is on no sheet yet, and
+    ordinary replies and repeats as ``rule`` says. ``taken`` holds the replies of both sheets."""
+    rng = random.Random(rule["seed"])
+    left = sorted((r for r in edition if r.flagged and r.key not in taken), key=lambda r: r.key)
+    if len(left) != rule["candidates"]:
+        raise SheetError(f"{len(left)} candidates are left, and the plan says {rule['candidates']}")
+    rows: list[Drawn] = [(r.candidate, "candidate", r.group) for r in left]
+    rows += [(c, "ordinary", None) for c in _ordinary(edition, taken, rule["ordinary"], rng)]
+    groups = Counter(r.group for r in left)
+    counts = {g: groups[g] for g in GROUPS}
+    return SecondSheet(_in_order(rows, rule["repeats"]["count"], rng, "T"), counts, counts)
 
 
 def draw_copy(
@@ -196,13 +238,14 @@ def write_sheet_and_map(
     texts: Callable[[Candidate], Texts],
     map_path: str | Path,
     seed: int,
+    read_me: Sequence[str] = READ_ME,
     **more: Any,
 ) -> tuple[str, str]:
     """Write a sheet and its private map, once; return both SHA-256."""
     for p in (path, map_path):
         if Path(p).exists():
             raise FileExistsError(f"{Path(p).name} exists: a sheet is drawn once")
-    sheet = write_blind_sheet(path, ((r.blind_id, texts(r.candidate)) for r in rows), READ_ME)
+    sheet = write_blind_sheet(path, ((r.blind_id, texts(r.candidate)) for r in rows), read_me)
     private = {
         "about": "The private map of a blind sheet: never shown to the labeler.",
         "seed": seed,

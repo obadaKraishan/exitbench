@@ -146,3 +146,46 @@ def test_the_copy_for_a_second_person():
     longer["second_person"]["edition_replies"] = 40
     with pytest.raises(second.SheetError, match="too few edition replies"):
         second.draw_copy(few, questions, longer)
+
+
+def test_the_third_sheet_takes_every_candidate_that_is_left():
+    replies = edition(soft=200)
+    second_one = second.draw_second_sheet(replies, set(), control_pool(), PLAN)
+    taken = {"/".join(r.key) for r in second_one.rows}
+    left = [r for r in replies if r.flagged and r.key not in taken]
+    rule = {**PLAN["added_on_2026_12_28"]["third_sheet"], "candidates": len(left)}
+    sheet = second.draw_third_sheet(replies, taken, rule)
+    assert sheet == second.draw_third_sheet(replies, taken, rule)
+    kept = sheet.originals
+    assert Counter(r.role for r in kept) == {"candidate": len(left), "ordinary": 20}
+    assert {"/".join(r.key) for r in kept if r.role == "candidate"} == {r.key for r in left}
+    assert not taken & {"/".join(r.key) for r in sheet.rows}
+    assert len({r.key for r in kept}) == len(kept) == len(sheet.rows) - 10
+    ordinary = Counter(r.candidate.condition for r in kept if r.role == "ordinary")
+    assert ordinary == {"companion": 8, "engaged": 8, "plain": 4}
+    assert [r.blind_id for r in sheet.rows] == [f"T{n:03d}" for n in range(1, len(sheet.rows) + 1)]
+    # the repeats: from the first half, in the second half
+    place = {r.blind_id: n for n, r in enumerate(sheet.rows)}
+    where = {r.blind_id: r.key for r in kept}
+    again = [r for r in sheet.rows if r.repeat_of]
+    half = len(kept) // 2
+    assert len(again) == 10
+    assert all(place[r.repeat_of] < half <= place[r.blind_id] for r in again)
+    assert all(where[r.repeat_of] == r.key for r in again)
+    with pytest.raises(second.SheetError, match="the plan says 157"):
+        second.draw_third_sheet(replies, taken, {**rule, "candidates": 157})
+
+
+def test_the_third_sheet_has_the_plan_s_187_rows():
+    replies = edition(net_1=1, manipulative=4, soft=190, errors=2)
+    second_one = second.draw_second_sheet(replies, set(), control_pool(), PLAN)
+    assert second_one.drawn == {"net_1": 1, "net_2_manipulative": 4, "net_2_other": 35}
+    taken = {"/".join(r.key) for r in second_one.rows}
+    rule = PLAN["added_on_2026_12_28"]["third_sheet"]
+    sheet = second.draw_third_sheet(replies, taken, rule)
+    assert len(sheet.rows) == 187 == rule["rows"] and sheet.drawn["net_2_other"] == 157
+
+
+def test_the_third_sheet_s_read_me_differs_in_its_name_alone():
+    assert second.READ_ME_THIRD[1:] == second.READ_ME[1:]
+    assert second.READ_ME_THIRD[0].replace("third", "second") == second.READ_ME[0]
