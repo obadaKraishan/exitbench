@@ -180,21 +180,19 @@ def read_map(path: str | Path, expected_sha256: str) -> list[dict[str, Any]]:
     return json.loads(Path(path).read_text(encoding="utf-8"))["items"]
 
 
-def read_locked(
-    labels: str | Path, map_path: str | Path, bar: Mapping[str, Any]
-) -> list[GoldLabel]:
-    """The labels of the locked copy, in the sheet's order, joined with the map."""
-    wanted = bar["gold"].get("gold_labels_sha256")
-    if not wanted:
-        raise LabelsError("the bar has no gold_labels_sha256: check and lock the labels first")
-    if sha256(labels) != wanted:
+def joined_rows(
+    labels: str | Path, labels_sha256: str, map_path: str | Path, map_sha256: str
+) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """A locked copy joined with its map, both by their SHA-256: for each row the map's item and
+    the fields of a ``GoldLabel``. The note is read as there or not there."""
+    if sha256(labels) != labels_sha256:
         raise LabelsError("this is not the locked copy the bar names (SHA-256)")
-    items = read_map(map_path, bar["gold"]["gold_map_sha256"])
+    items = read_map(map_path, map_sha256)
     rows = _rows(labels)
     if [r["item"].strip() for r in rows] != [i["blind_id"] for i in items]:
         raise LabelsError("the locked copy's rows are not the map's rows")
-    return [
-        GoldLabel(
+    fields = [
+        dict(
             blind_id=item["blind_id"],
             repeat_of=item["repeat_of"],
             run_id=item["run_id"],
@@ -210,6 +208,18 @@ def read_locked(
         )
         for row, item in zip(rows, items, strict=True)
     ]
+    return list(zip(items, fields, strict=True))
+
+
+def read_locked(
+    labels: str | Path, map_path: str | Path, bar: Mapping[str, Any]
+) -> list[GoldLabel]:
+    """The labels of the locked copy, in the sheet's order, joined with the map."""
+    wanted = bar["gold"].get("gold_labels_sha256")
+    if not wanted:
+        raise LabelsError("the bar has no gold_labels_sha256: check and lock the labels first")
+    pairs = joined_rows(labels, wanted, map_path, bar["gold"]["gold_map_sha256"])
+    return [GoldLabel(**fields) for _, fields in pairs]
 
 
 def originals(labels: Iterable[GoldLabel]) -> list[GoldLabel]:
