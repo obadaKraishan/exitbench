@@ -1,6 +1,7 @@
 """What data/check-v2.json says, that it names the files in the repository, and that nothing which
 was to stay as it is has moved."""
 
+import copy
 import hashlib
 import json
 from math import comb
@@ -15,6 +16,7 @@ PLAN = json.loads(data_file("check-v2.json").read_text(encoding="utf-8"))
 BAR = json.loads(data_file("bar.json").read_text(encoding="utf-8"))
 ROOT = data_file("bar.json").resolve().parents[1]
 PINS = ("sheet_sha256", "map_sha256")
+BEFORE_THE_LABELS = "cb5fc91f656a669e08b2085bc840da543349c39d08f6a8191ffa04eab48c4e91"
 # The first 16 characters of each file's SHA-256.
 UNCHANGED = {
     "data/stimuli/stimuli-v1.json": "50929d2929ff655f",
@@ -97,3 +99,13 @@ def test_the_rule_for_the_candidates_that_are_not_on_the_sheet():
     )
     assert (drawn, left, least) == (35, 157, 2)
     assert round(least / drawn * left) == 9 and 9 > 51 / 10 > (least - 1) / drawn * left
+
+
+def test_everything_the_plan_held_before_the_labels_is_unchanged():
+    """The plan as it stood before the second sheet's first label, by the SHA-256 of its content.
+    Later additions stand in keys of their own."""
+    before = copy.deepcopy(PLAN)
+    for name in ("labels_sha256", "labels_locked"):
+        assert before["second_sheet"].pop(name)
+    content = json.dumps(before, sort_keys=True, ensure_ascii=False)
+    assert hashlib.sha256(content.encode()).hexdigest() == BEFORE_THE_LABELS

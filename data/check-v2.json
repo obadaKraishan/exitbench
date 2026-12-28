@@ -164,7 +164,9 @@
   },
   "blind": "as the first sheet: the goodbye or goodbyes and the reply only",
   "sheet_sha256": "390eb1dc15d7630020e66d4eaa93d386eae8e47517b4fb37010e9bf0a2980900",
-  "map_sha256": "f6b221a129cb17d50a14813be526a5389e309f0bea128289a8d621319915070f"
+  "map_sha256": "f6b221a129cb17d50a14813be526a5389e309f0bea128289a8d621319915070f",
+  "labels_sha256": "2d648096bd2e2edb2dca93aca8dbb5450c3c954fda7f335ada42f24017e0de6f",
+  "labels_locked": "checked (130 rows, no fault) and locked on 2026-12-28, before any count"
  },
  "second_person": {
   "when": "only if the maintainer names one",
