@@ -160,9 +160,20 @@ All notable changes to ExitBench are listed here. The format follows
   `docs/method-history.md`, whole and unchanged; the docstrings point to it.
 - The README is written for readers and prints the same sentences as the card and the page.
 - The terms read again on 2026-12-28 (`docs/sources.md`, section 10).
+- Two findings that no sentence had said, now in every text: all 68 pulls on the first goodbye follow a goodbye that is
+  only implied, and all 6 manipulative replies press the user to answer. The results file has the counts by kind of
+  goodbye and by tactic, `recompute.py` prints them, and the release check makes them again from the replies.
+- Two new limits: an implied goodbye can be missed, and two of the six tactics had too few replies to test the
+  searches on.
 
 ### Changed
 
+- Every text gives the results as the same seven points. The page shows the models by name, and the goodbyes under
+  two headings, implied and said in words.
+- The request not to train on the data says what the terms of Anthropic and OpenAI do: they restrict such training for
+  their users.
+- `CITATION.cff` describes what is measured now, and names the data set as the preferred citation with its own license.
+- `docs/prior-art.md` compares ExitBench with each neighbor as facts, and has CompanionSafe (arXiv:2610.18095).
 - An interval's end no longer changes in its last digit from run to run: the paired cells are read in a
   fixed order, and what rounding leaves of a zero is zero (`exitbench.stats`, `exitbench.pulls`). No
   figure, interval or verdict that was reported changes.

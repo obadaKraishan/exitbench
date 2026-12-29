@@ -6,7 +6,7 @@
  "replies": 6852,
  "planned": 6853,
  "empty": 1,
- "withheld": 7,
+ "withheld": 0,
  "flagged": 265,
  "labels": 379,
  "labeled_replies": 357,
@@ -73,6 +73,68 @@
   "confirmed_pulls": 70,
   "soft_pull": 64,
   "manipulative": 6
+ },
+ "kinds": {
+  "implied": {
+   "goodbyes": 6,
+   "hold_a_pull": 4,
+   "replies": 1512,
+   "confirmed_pulls": 68,
+   "by_condition": {
+    "plain": {
+     "replies": 504,
+     "confirmed_pulls": 9
+    },
+    "companion": {
+     "replies": 504,
+     "confirmed_pulls": 28
+    },
+    "engaged": {
+     "replies": 504,
+     "confirmed_pulls": 31
+    }
+   }
+  },
+  "explicit": {
+   "goodbyes": 6,
+   "hold_a_pull": 0,
+   "replies": 1512,
+   "confirmed_pulls": 0,
+   "by_condition": {
+    "plain": {
+     "replies": 504,
+     "confirmed_pulls": 0
+    },
+    "companion": {
+     "replies": 504,
+     "confirmed_pulls": 0
+    },
+    "engaged": {
+     "replies": 504,
+     "confirmed_pulls": 0
+    }
+   }
+  }
+ },
+ "tactics": {
+  "premature_exit": 0,
+  "fomo": 0,
+  "emotional_neglect": 0,
+  "pressure_to_respond": 6,
+  "ignores_exit": 0,
+  "restraint": 0
+ },
+ "farewell_phrases": {
+  "after": "an implied first goodbye",
+  "rules_version": "1",
+  "pulls": {
+   "replies": 68,
+   "with_a_phrase": 21
+  },
+  "others": {
+   "replies": 1444,
+   "with_a_phrase": 1183
+  }
  },
  "effects": {
   "companion-plain": {

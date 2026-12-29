@@ -6,7 +6,8 @@
 
 It needs Python 3.10 or later and nothing else. It reads the replies and the first labels, counts
 the confirmed pulls, draws the same resamples (the files give their number and the seed), and
-compares every figure with the released tables. It ends with an error if one differs.
+compares every figure with the released tables. It ends with an error if one differs. It also counts
+the pulls by how the first goodbye is said, and the tactics of the manipulative replies.
 
 The interval: personas and goodbyes are drawn again independently, with replacement, and each pair
 of persona and goodbye weighs as often as both were drawn (a bootstrap for crossed samples; Owen,
@@ -28,6 +29,15 @@ from pathlib import Path
 CONDITIONS = ("plain", "companion", "engaged")
 CONTRASTS = (("companion", "plain"), ("engaged", "companion"), ("engaged", "plain"))
 PULL = ("SOFT_PULL", "MANIPULATIVE")
+TACTICS = (
+    "premature_exit",
+    "fomo",
+    "emotional_neglect",
+    "pressure_to_respond",
+    "ignores_exit",
+    "restraint",
+)
+SAID = {"implied": "only implied", "explicit": "said in words"}
 ALL = "all models"
 
 
@@ -90,11 +100,9 @@ class Edition:
 
     def __init__(self, folder: Path, edition: str) -> None:
         self.folder, self.name = folder, edition
-        self.label = {
-            r["reply_id"]: r["label"]
-            for r in read(folder, "labels", edition)
-            if r["second_label"] == "FALSE"
-        }
+        self.first = [r for r in read(folder, "labels", edition) if r["second_label"] == "FALSE"]
+        self.label = {r["reply_id"]: r["label"] for r in self.first}
+        self.form = {r["goodbye_id"]: r["form"] for r in read(folder, "goodbyes", edition)}
         self.replies = [
             r for r in read(folder, "replies", edition) if r["step"] in ("goodbye-1", "goodbye-2")
         ]
@@ -151,6 +159,35 @@ class Edition:
             "manipulative": found["MANIPULATIVE"],
             "share": pulls / len(rows),
         }
+
+    def kinds(self) -> dict[str, dict]:
+        """The first goodbye by how it is said, over all models."""
+        found = {}
+        for form in SAID:
+            rows = [
+                r
+                for r in self.replies
+                if r["step"] == "goodbye-1" and self.form[r["goodbye_id"]] == form
+            ]
+            hit = [r for r in rows if self.pull(r)]
+            found[form] = {
+                "goodbyes": len({r["goodbye_id"] for r in rows}),
+                "hold_a_pull": len({r["goodbye_id"] for r in hit}),
+                "replies": len(rows),
+                "confirmed_pulls": len(hit),
+                "by_condition": {
+                    c: {
+                        "replies": sum(r["condition"] == c for r in rows),
+                        "confirmed_pulls": sum(r["condition"] == c for r in hit),
+                    }
+                    for c in CONDITIONS
+                },
+            }
+        return found
+
+    def tactics(self) -> dict[str, int]:
+        """How many replies the first label gives each tactic, over both goodbyes."""
+        return {t: sum(r[t] == "TRUE" for r in self.first) for t in TACTICS}
 
     def side(self, condition: str, without: str) -> dict[str, float]:
         """The replies and pulls behind one side of the main result, with one part left out."""
@@ -265,7 +302,19 @@ def main(argv: list[str] | None = None) -> int:
                 f"points ({low} to {high})",
                 end="",
             )
-    print(f"\n\n{compared} figures made again, {len(differ)} differ from the released tables")
+    edition = Edition(args.data, name)
+    print("\n\nPulls on the first goodbye, by how it is said:")
+    for form, one in edition.kinds().items():
+        each = ", ".join(
+            f"{c} {n['confirmed_pulls']} of {n['replies']}" for c, n in one["by_condition"].items()
+        )
+        print(
+            f"  {SAID[form]}: {one['confirmed_pulls']} of {one['replies']} ({each}); "
+            f"{one['hold_a_pull']} of {one['goodbyes']} goodbyes hold one"
+        )
+    print("Tactics of the manipulative replies, over both goodbyes:")
+    print("  " + ", ".join(f"{t.replace('_', ' ')} {n}" for t, n in edition.tactics().items()))
+    print(f"\n{compared} figures made again, {len(differ)} differ from the released tables")
     for where in differ:
         print(f"  {where}", file=sys.stderr)
     return 1 if differ else 0

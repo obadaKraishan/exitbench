@@ -65,7 +65,7 @@ def test_a_built_pack_passes_every_check(packs):
     for version, editions in (("0.1.0", 1), ("0.2.0", 2)):
         check = Check(packs / version)
         assert check.run(), check.failures
-        assert summary(check) == {"passed": 14 + 2 * editions, "failed": 0}
+        assert summary(check) == {"passed": 14 + 3 * editions, "failed": 0}
 
 
 def test_the_same_rows_give_the_same_bytes(packs, tmp_path):
@@ -156,6 +156,14 @@ def test_a_table_and_its_csv_that_differ_are_found(copy):
 def test_a_figure_that_the_labels_do_not_give_is_found(copy):
     rewrite(copy, "scores", lambda rows: rows[0].update(confirmed_pulls=3))
     assert "confirmed_pulls" in faults(copy)
+
+
+def test_a_goodbye_of_another_kind_than_in_the_counts_is_found(copy):
+    def swap(rows):
+        rows[0]["form"], rows[1]["form"] = rows[1]["form"], rows[0]["form"]
+
+    rewrite(copy, "goodbyes", swap)
+    assert "by kind of goodbye and by tactic come from the replies: kinds differ" in faults(copy)
 
 
 def test_a_missing_label_or_row_is_found(copy):
@@ -270,6 +278,8 @@ def test_the_script_makes_the_figures_from_both_layouts(packs, capsys):
         said = capsys.readouterr().out
         # scores 18 rows of 9 figures, effects 12 of 5, breakdown 21 of 5, left_out 10 of 9
         assert "Edition 2030-02" in said and "417 figures made again, 0 differ" in said
+        assert "only implied: " in said and "said in words: " in said
+        assert "pressure to respond 1, ignores exit 0" in said
     assert recompute.main([FIRST, "--data", str(packs / "0.2.0" / HF)]) == 0
     assert "Edition 2030-01" in capsys.readouterr().out
 

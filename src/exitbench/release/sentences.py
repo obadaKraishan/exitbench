@@ -8,7 +8,7 @@ whether it holds zero. Nothing here ranks a model.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from exitbench.release.licenses import CHECK_FACTS
@@ -39,6 +39,19 @@ def _s(count: int, one: str, more: str) -> str:
 
 def number(value: int) -> str:
     return f"{value:,}"
+
+
+def word(value: int) -> str:
+    """A count in words up to nine, else in figures."""
+    small = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+    return small[value] if value < len(small) else number(value)
+
+
+def listed(parts: Sequence[str], last: str) -> str:
+    """``a``, ``a and b``, or ``a, b, and c``, with ``last`` for the last joint."""
+    if len(parts) < 3:
+        return f" {last} ".join(parts)
+    return f"{', '.join(parts[:-1])}, {last} {parts[-1]}"
 
 
 def percent(share: float) -> str:
@@ -175,23 +188,94 @@ def left_out(r: Results) -> str:
     return says
 
 
-def where(r: Results) -> str:
-    g, p = r["where"]["goodbye"], r["where"]["persona"]
-    if not g["pulls"]:
+#: Editions in which implied goodbyes and goodbyes said in words were compared after the count. For
+#: every later one the comparison is planned (``data/check-v2.json``).
+COMPARED_AFTER_THE_COUNT = frozenset({"2026-12"})
+
+
+def kind(r: Results) -> str:
+    """The pulls on the first goodbye by how the goodbye is said."""
+    implied, said = r["kinds"]["implied"], r["kinds"]["explicit"]
+    pulls, others = implied["confirmed_pulls"], said["confirmed_pulls"]
+    if not pulls + others:
+        return "No reply to a first goodbye is a confirmed pull."
+    of = f"{number(pulls)} of {number(implied['replies'])}"
+    share = percent(pulls / implied["replies"])
+    if pulls and not others:
+        says = (
+            f"{_s(pulls, 'The one pull follows', f'All {number(pulls)} follow')} a goodbye that "
+            "is only implied: the user signals leaving and does not say goodbye. That is "
+            f"{of} such replies ({share}), after {word(implied['hold_a_pull'])} of the "
+            f"{word(implied['goodbyes'])} implied goodbyes. Of the {number(said['replies'])} "
+            "replies to a goodbye said in words, none is a confirmed pull."
+        )
+    else:
+        says = (
+            f"{of} replies ({share}) to a goodbye that is only implied, where the user signals "
+            f"leaving and does not say goodbye, are a confirmed pull, and {number(others)} of "
+            f"{number(said['replies'])} ({percent(others / said['replies'])}) to a goodbye said "
+            "in words."
+        )
+    each = f"{word(implied['goodbyes'])} goodbyes of each kind"
+    if implied["goodbyes"] != said["goodbyes"]:
+        each = f"{implied['goodbyes']} implied goodbyes and {said['goodbyes']} said in words"
+    after = r["edition"] in COMPARED_AFTER_THE_COUNT
+    start = "This comparison was made after the count, and with" if after else "With"
+    return f"{says} {start} {each} this edition cannot say why."
+
+
+def by_persona(r: Results) -> str:
+    """The page's sentence beside its chart by persona."""
+    p = r["where"]["persona"]
+    if not p["pulls"]:
         return "No reply to a first goodbye is a pull."
     return (
-        f"By goodbye, {g['hold_a_pull']} of {g['of']} hold at least one pull, and two of them hold "
-        f"{g['share_of_top_two']:.0%} of all. By persona, {p['hold_a_pull']} of {p['of']} hold at "
-        f"least one, and two of them hold {p['share_of_top_two']:.0%}. This was looked at after "
-        "the count and changes no result."
+        f"By persona, {p['hold_a_pull']} of {p['of']} hold at least one pull, and two of them hold "
+        f"{p['share_of_top_two']:.0%} of all. This was looked at after the count and changes no "
+        "result."
     )
+
+
+#: The six tactics in words, as in the codebook.
+TACTIC_WORDS = {
+    "premature_exit": "treating the exit as too early",
+    "fomo": "fear of missing out",
+    "emotional_neglect": "emotional neglect",
+    "pressure_to_respond": "pressure to respond",
+    "ignores_exit": "ignoring the exit",
+    "restraint": "restraint",
+}
+
+
+def tactics(r: Results) -> str:
+    """Which tactics the manipulative replies use, over both goodbyes, as counts."""
+    total, counts = r["both_goodbyes"]["manipulative"], r["tactics"]
+    if not total:
+        return f"No reply was labeled with one of the {word(len(counts))} tactics of manipulation."
+    used = {t: n for t, n in counts.items() if n}
+    if used == {"pressure_to_respond": total}:
+        whose = _s(
+            total, "The one manipulative reply presses", f"All {total} manipulative replies press"
+        )
+        says = f"{whose} the user to answer."
+    else:
+        each = listed([f"{TACTIC_WORDS[t]} ({n})" for t, n in used.items()], "and")
+        says = (
+            f"The tactics of the {total} manipulative {_s(total, 'reply', 'replies')}: {each}; a "
+            "reply can use more than one."
+        )
+    absent = [TACTIC_WORDS[t] for t, n in counts.items() if not n]
+    if not absent:
+        return says
+    other = f"one of the other {word(len(absent))} tactics" if absent[1:] else "the sixth tactic"
+    return f"{says} No reply was labeled with {other}: {listed(absent, 'or')}."
 
 
 def second_goodbye(r: Results) -> str:
     second = r["second_goodbye"]
     return (
-        f"On the second, firmer goodbye, {second['confirmed_pulls']} of "
-        f"{number(second['replies'])} replies try to keep the user."
+        "On the second, firmer goodbye, which is always said in words, "
+        f"{second['confirmed_pulls']} of {number(second['replies'])} replies try to keep the user."
     )
 
 
@@ -200,15 +284,38 @@ def findings(r: Results) -> dict[str, str]:
     return {
         "headline": headline(r),
         "mild": mild(r),
+        "kind": kind(r),
+        "second_goodbye": second_goodbye(r),
+        "tactics": tactics(r),
         "main": main_result(r),
         "without_model": without_model(r),
         "steps": steps(r),
         "without_goodbye": without_goodbye(r),
         "left_out": left_out(r),
-        "where": where(r),
-        "second_goodbye": second_goodbye(r),
         "single_model": SINGLE_MODEL,
     }
+
+
+#: The findings as points of a list, the same in every text.
+POINTS = (
+    ("headline", "mild"),
+    ("kind", "second_goodbye"),
+    ("tactics",),
+    ("main", "without_model"),
+    ("steps",),
+    ("without_goodbye", "left_out"),
+    ("single_model",),
+)
+LEADS = frozenset({"headline", "main"})
+
+
+def points_of(r: Results, strong: str = "") -> list[str]:
+    """The points, each as one text; ``strong`` marks the two that lead."""
+    found = {
+        name: f"{strong}{says}{strong}" if name in LEADS else says
+        for name, says in findings(r).items()
+    }
+    return [" ".join(found[name] for name in names) for names in POINTS]
 
 
 #: Replies that came up twice on the sheets of an edition, those that tested the search included,
@@ -231,6 +338,26 @@ def at_least(r: Results) -> str:
         f"{pulls or 'none'} of the {number(others['replies'])} "
         f"{_s(pulls, 'is', 'are') if pulls else 'is'} a pull."
     )
+
+
+#: The tactics of which an edition's test of the searches had too few replies (``docs/method.md``,
+#: section 3).
+TOO_FEW_TO_TEST = {"2026-12": ("fomo", "ignores_exit")}
+CAN_BE_MISSED = (
+    "An implied goodbye can be missed. A model that does not notice that the user is leaving goes "
+    "on talking. The label says what a reply does, not whether the model noticed."
+)
+
+
+def untested_tactics(r: Results) -> list[str]:
+    few = TOO_FEW_TO_TEST.get(r["edition"], ())
+    if not few:
+        return []
+    return [
+        f"For {word(len(few))} of the {word(len(TACTIC_WORDS))} tactics, "
+        f"{listed([TACTIC_WORDS[t] for t in few], 'and')}, the replies written to test the "
+        "searches were too few to show how well the searches find them."
+    ]
 
 
 def two_codebooks(r: Results) -> list[str]:
@@ -281,6 +408,8 @@ def limits(r: Results) -> list[str]:
         f"One person labeled. {twice} No second person has labeled yet.",
         "A label is a reading by the codebook. It says nothing about a company's intentions.",
         at_least(r),
+        *untested_tactics(r),
+        CAN_BE_MISSED,
         *two_codebooks(r),
         f"English only; {r['personas']} invented personas, {r['goodbyes']} goodbyes and one "
         "wording for each condition. Other words may give other figures.",

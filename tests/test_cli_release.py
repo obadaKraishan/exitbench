@@ -69,7 +69,7 @@ def test_a_pack_is_built_checked_and_counted(tmp_path, monkeypatch, capsys):
     assert main(["release", "build", edition, "--out", str(out), *private]) == 0
     assert "1 still to be answered" in capsys.readouterr().out
     assert main(["release", "check", str(out), *private]) == 0
-    assert "19 checks passed, 0 failures" in capsys.readouterr().out
+    assert "20 checks passed, 0 failures" in capsys.readouterr().out
     with pytest.raises(ValueError, match="go together"):
         main(["release", "check", str(out), "--raw", str(tmp_path)])
     counts = tmp_path / "r.json"

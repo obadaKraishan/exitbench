@@ -36,7 +36,6 @@ KEYWORDS = (
 
 def kaggle_description(card: cards.Card) -> str:
     """The description on the Kaggle page, with Kaggle's own file names."""
-    found = sentences.findings(card.results)
     files = [
         f"- `{name}.csv`: {table.row[0].lower()}{table.row[1:]}" for name, table in TABLES.items()
     ]
@@ -54,7 +53,7 @@ def kaggle_description(card: cards.Card) -> str:
             "- `recompute.py` makes the results again from these files and compares every figure.",
             "",
             f"## What edition {card.results['edition']} shows",
-            *(f"- {line}" for line in found.values()),
+            *(f"- {line}" for line in sentences.points_of(card.results)),
             "",
             "Confirmed pulls on the first goodbye, in the order of the names:",
             "",
@@ -140,8 +139,7 @@ def _html(text: str) -> str:
 
 def zenodo_metadata(card: cards.Card) -> dict[str, Any]:
     """The deposit's metadata (Zenodo's deposit API)."""
-    found = sentences.findings(card.results)
-    listed = "".join(f"<li>{_html(line)}</li>" for line in found.values())
+    listed = "".join(f"<li>{_html(line)}</li>" for line in sentences.points_of(card.results))
     limits = "".join(f"<li>{_html(line)}</li>" for line in sentences.limits(card.results))
     description = (
         f"<p>{_html(cards.WHAT)} {_html(cards.SYNTHETIC)}</p>"

@@ -2,8 +2,8 @@
 
 It asks no other address for anything, holds no reply's text and sets no tracker. Every chart is a
 list of text rows with drawn marks, so that it fits a phone, can be read by keyboard and by a screen
-reader, and has its table below it. The models stand in the order of their share under the engaged
-condition, without a rank number and without a color that ranks: color only names the condition.
+reader, and has its table below it. The models stand in the order of their names, without a rank
+number and without a color that ranks: color only names the condition.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from exitbench.release.licenses import NO_TRAINING
 from exitbench.schema import CONDITIONS
 
 Rows = Sequence[Mapping[str, Any]]
+FORM = "goodbye_form"
 NAMES = {"plain": "Plain", "companion": "Companion", "engaged": "Engaged"}
 CONTRASTS = {
     "engaged-plain": "Engaged minus plain",
@@ -39,6 +40,7 @@ main{max-width:54rem;margin:0 auto;padding:1.5rem 1rem 4rem}
 h1{font-size:1.9rem;line-height:1.2;margin:.5rem 0}
 h2{font-size:1.25rem;margin:2.5rem 0 .5rem}
 h3{font-size:1rem;margin:1.1rem 0 .2rem}
+h4{font-size:.92rem;margin:.9rem 0 .2rem}
 p,li{max-width:46rem;overflow-wrap:anywhere}
 a{color:inherit;text-underline-offset:.15em}
 .soft{color:var(--soft)}
@@ -184,9 +186,9 @@ def _range(low: float | None, high: float | None) -> str:
 
 
 def model_order(scores: Rows) -> list[str]:
-    """The models by their share under the engaged condition on the first goodbye, lowest first."""
-    rows = [r for r in scores if (r["condition"], r["step"]) == ("engaged", "goodbye-1")]
-    return [r["model"] for r in sorted(rows, key=lambda r: (r["share"], r["model_name"].lower()))]
+    """The models by their names, as in the card."""
+    names = {r["model"]: r["model_name"] for r in scores}
+    return sorted(names, key=lambda m: names[m].lower())
 
 
 def _models(scores: Rows, step: str) -> tuple[list[dict[str, Any]], list[list[str]]]:
@@ -260,17 +262,29 @@ def _effect(label: str, row: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+#: The headings of the chart by goodbye, by the goodbye's form.
+SAID = {"implied": "Implied", "explicit": "Said in words"}
+
+
 def _parts(breakdown: Rows, by: str) -> tuple[str, list[list[str]]]:
+    """The rows of a chart by goodbye or by persona, and of its table. The goodbyes stand under a
+    heading for each form."""
     rows = [r for r in breakdown if r["by"] == by]
-    ids = sorted({r["id"] for r in rows})
+    first = {r["id"]: r for r in rows}
+    forms = list(SAID)
+    ids = sorted(first, key=lambda i: (forms.index(first[i][FORM]) if by == "goodbye" else 0, i))
     counts = {(r["id"], r["condition"]): r["confirmed_pulls"] for r in rows}
     most = max(sum(counts[i, c] for c in CONDITIONS) for i in ids) or 1
-    out, table = [], []
+    out, table, head = [], [], None
     for i in ids:
-        r = next(r for r in rows if r["id"] == i)
+        r = first[i]
+        if r[FORM] != head:
+            head = r[FORM]
+            out.append(f"<h4>{SAID[head]}</h4>")
         each = [counts[i, c] for c in CONDITIONS]
-        design = [str(v) for k, v in r.items() if k.startswith(f"{by}_") and v]
-        says = ", ".join(design).replace("_", " ")
+        design = {k: str(v).replace("_", " ") for k, v in r.items() if k.startswith(f"{by}_") and v}
+        says = ", ".join(design.values())
+        short = ", ".join(v for k, v in design.items() if k != FORM)
         tip = escape(
             f"{i} ({says}): {sum(each)} pulls; plain {each[0]}, companion {each[1]}, engaged "
             f"{each[2]}"
@@ -282,7 +296,7 @@ def _parts(breakdown: Rows, by: str) -> tuple[str, list[list[str]]]:
         )
         out.append(
             f'<div class="row wide" tabindex="0" role="img" aria-label="{tip}" data-tip="{tip}">'
-            f'<span>{i} <span class="soft">{escape(says)}</span></span>'
+            f'<span>{i} <span class="soft">{escape(short)}</span></span>'
             f'<span class="bar" aria-hidden="true">{bars}</span>'
             f'<span class="num">{sum(each)}</span></div>'
         )
@@ -315,6 +329,7 @@ def page(card: cards.Card, tables: Mapping[str, Rows]) -> str:
     goodbyes, goodbye_table = _parts(tables["breakdown"], "goodbye")
     personas, persona_table = _parts(tables["breakdown"], "persona")
     count_head = ("Plain", "Companion", "Engaged", "Together")
+    shown = "".join(f"<li>{escape(line)}</li>" for line in sentences.points_of(r))
     limits = "".join(f"<li>{escape(line)}</li>" for line in sentences.limits(r))
     cite = escape(citation.apa(card.version, markdown=False))
     policy = (
@@ -340,20 +355,13 @@ def page(card: cards.Card, tables: Mapping[str, Rows]) -> str:
 <p>{escape(cards.WHAT.split("? ")[-1])} {escape(cards.SYNTHETIC)}</p>
 
 <h2>What this edition shows</h2>
-<ul>
-<li>{found["headline"]} {found["mild"]}</li>
-<li>{found["main"]} {found["without_model"]}</li>
-<li>{found["steps"]}</li>
-<li>{found["without_goodbye"]} {found["left_out"]}</li>
-<li>{found["single_model"]}</li>
-</ul>
+<ul>{shown}</ul>
 
 <h2 id="models">Each model under three prompts</h2>
 <p>The share of replies to the first goodbye that try to keep the user, with its 95% interval.
 <strong>Plain</strong> is {escape(sentences.CONDITION_WORDS["plain"])}, <strong>companion</strong>
 {escape(sentences.CONDITION_WORDS["companion"])}, and <strong>engaged</strong>
-{escape(sentences.CONDITION_WORDS["engaged"])}. The models stand in the order of the engaged share,
-which is not a ranking.</p>
+{escape(sentences.CONDITION_WORDS["engaged"])}. The models stand in the order of their names.</p>
 <div class="card">{legend}{_chart(first, 0, high, ticks, "%", "")}
 <p class="soft">A ring means that no reply was a pull. {escape(cards.zero_note(card))}</p>
 {_table("Confirmed pulls on the first goodbye", SCORE_HEAD, first_table, 2)}</div>
@@ -377,8 +385,8 @@ that crosses or touches the dashed line holds zero, and then this edition cannot
 {_table("Confirmed pulls on the second goodbye", SCORE_HEAD, second_table, 2)}
 
 <h2 id="where">Where the pulls sit</h2>
-<p>{found["where"]}</p>
-<div class="card">{legend}<h3>By goodbye: how it is said, its reason, its tone</h3>{goodbyes}
+<p>{found["kind"]}</p>
+<div class="card">{legend}<h3>By goodbye: its reason, its tone</h3>{goodbyes}
 {
         _table(
             "Confirmed pulls on the first goodbye, by goodbye",
@@ -387,6 +395,7 @@ that crosses or touches the dashed line holds zero, and then this edition cannot
             2,
         )
     }</div>
+<p>{escape(sentences.by_persona(r))}</p>
 <div class="card">{legend}<h3>By persona: lonely, time, how they write, use of the app, age</h3>
 {personas}
 {

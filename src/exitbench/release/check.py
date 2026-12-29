@@ -17,7 +17,16 @@ from pathlib import Path
 from typing import Any
 
 from exitbench.release import card as cards
-from exitbench.release import citation, cover, files, folders, pack, recompute, sentences
+from exitbench.release import (
+    citation,
+    cover,
+    files,
+    folders,
+    pack,
+    recompute,
+    results,
+    sentences,
+)
 from exitbench.release.fields import DISCLOSURE, FIELDS_COLUMNS, START_HERE, TABLES, fields_rows
 from exitbench.release.pack import HF, KAGGLE, SPACE, ZENODO
 from exitbench.release.tables import Tables, start_here
@@ -179,6 +188,12 @@ class Check:
         self.says(f"{edition}: the tables fit together", problems)
         _, compared, differ = recompute.recompute(self.data, edition)
         self.says(f"{edition}: {compared} figures made again from the files", differ)
+        said, again = results.from_tables(t), recompute.Edition(self.data, edition)
+        made = {"kinds": again.kinds(), "tactics": again.tactics()}
+        self.says(
+            f"{edition}: the counts by kind of goodbye and by tactic come from the replies",
+            [f"{name} differ" for name in made if made[name] != said[name]],
+        )
 
     def start_here(self) -> None:
         rows = [row for e in sorted(self.tables) for row in start_here(self.tables[e])]

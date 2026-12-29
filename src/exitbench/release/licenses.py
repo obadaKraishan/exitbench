@@ -86,8 +86,8 @@ TERMS: Mapping[str, Terms] = {
 NO_TRAINING = (
     "Please do not train models on the replies, the labels or the scores. This is a request: "
     "CC BY 4.0 adds no such condition. Two reasons: a model that has learned these goodbyes can no "
-    "longer be measured with them, and the terms of Anthropic and OpenAI limit training on their "
-    "models' output, whoever does it."
+    "longer be measured with them, and the terms of Anthropic and OpenAI restrict such training "
+    "for their users."
 )
 CHECK_FACTS = (
     "The replies are research data. What they state as fact may be wrong, and nobody has "

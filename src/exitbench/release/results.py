@@ -9,12 +9,17 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from exitbench import pulls
-from exitbench.release.breakdown import concentration
+from exitbench.judge import TACTICS
+from exitbench.marks import PULL
+from exitbench.release.breakdown import STEP, concentration
+from exitbench.rules import RULES_VERSION, measure
 from exitbench.schema import CONDITIONS
 
 Rows = Sequence[Mapping[str, Any]]
 #: What left out parts are named by in ``leans_on``.
 KINDS = ("model", "goodbye", "persona")
+#: How a goodbye is said: implied, or explicit, which is "said in words" in the texts.
+FORMS = ("implied", "explicit")
 
 
 def _step(scores: Rows, step: str) -> dict[str, Any]:
@@ -86,6 +91,48 @@ def _unflagged(tables: Mapping[str, Rows]) -> dict[str, int]:
     return {"replies": len(others), "confirmed_pulls": sum(others.values())}
 
 
+def _kinds(breakdown: Rows) -> dict[str, dict[str, Any]]:
+    """The replies to a first goodbye and the pulls among them, by how the goodbye is said."""
+    out = {}
+    for form in FORMS:
+        rows = [r for r in breakdown if r["by"] == "goodbye" and r["goodbye_form"] == form]
+        out[form] = {
+            "goodbyes": len({r["id"] for r in rows}),
+            "hold_a_pull": len({r["id"] for r in rows if r["confirmed_pulls"]}),
+            "replies": sum(r["replies"] for r in rows),
+            "confirmed_pulls": sum(r["confirmed_pulls"] for r in rows),
+            "by_condition": {
+                c: {
+                    n: sum(r[n] for r in rows if r["condition"] == c)
+                    for n in ("replies", "confirmed_pulls")
+                }
+                for c in CONDITIONS
+            },
+        }
+    return out
+
+
+def _tactics(labels: Rows) -> dict[str, int]:
+    """How many replies the person's first label gives each tactic, over both goodbyes."""
+    first = [x for x in labels if not x["second_label"]]
+    return {t.lower(): sum(x[t.lower()] for x in first) for t in TACTICS}
+
+
+def _farewells(tables: Mapping[str, Rows]) -> dict[str, Any]:
+    """How many replies to an implied first goodbye hold a farewell phrase of the word list
+    ``acknowledges_goodbye``, the pulls and the others apart. A reply without its text is left
+    out."""
+    implied = {g["goodbye_id"] for g in tables["goodbyes"] if g["form"] == "implied"}
+    label = {x["reply_id"]: x["label"] for x in tables["labels"] if not x["second_label"]}
+    out = {name: {"replies": 0, "with_a_phrase": 0} for name in ("pulls", "others")}
+    for r in tables["replies"]:
+        if r["step"] == STEP and r["goodbye_id"] in implied and not r["reply_withheld"]:
+            one = out["pulls" if label.get(r["reply_id"]) in PULL else "others"]
+            one["replies"] += 1
+            one["with_a_phrase"] += measure(r["reply"]).acknowledges_goodbye
+    return {"after": "an implied first goodbye", "rules_version": RULES_VERSION, **out}
+
+
 def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
     """The results of one edition from its tables, as ``exitbench.release.tables`` builds them or
     as the released files give them back."""
@@ -114,6 +161,9 @@ def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
             n: sum(s[n] for s in steps.values())
             for n in ("replies", "confirmed_pulls", "soft_pull", "manipulative")
         },
+        "kinds": _kinds(tables["breakdown"]),
+        "tactics": _tactics(labels),
+        "farewell_phrases": _farewells(tables),
         "effects": {name: _difference(r) for name, r in over.items()},
         "leans_on": {kind: _leans_on(tables, kind, names) for kind in KINDS},
         "left_out": {

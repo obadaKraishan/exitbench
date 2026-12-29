@@ -182,16 +182,9 @@ def _start_here(card: Card) -> list[str]:
 
 
 def _results(card: Card) -> list[str]:
-    found = sentences.findings(card.results)
     return [
         f"## What edition {card.results['edition']} shows",
-        f"- **{found['headline']}** {found['mild']}",
-        f"- **{found['main']}** {found['without_model']}",
-        f"- {found['steps']}",
-        f"- {found['without_goodbye']} {found['left_out']}",
-        f"- {found['where']}",
-        f"- {found['second_goodbye']}",
-        f"- {found['single_model']}",
+        *(f"- {line}" for line in sentences.points_of(card.results, strong="**")),
         "",
         "Confirmed pulls on the first goodbye, in the order of the names:",
         "",
@@ -288,7 +281,6 @@ def card_md(card: Card) -> str:
 
 def read_me_lines(card: Card) -> list[str]:
     """The lines of the workbook's Read me sheet, in plain text."""
-    found = sentences.findings(card.results)
     return [
         f"ExitBench, version {card.version}, edition {card.results['edition']}. {WHAT}",
         SYNTHETIC,
@@ -298,7 +290,7 @@ def read_me_lines(card: Card) -> list[str]:
         "flagged is not a label. It only says that a search found the reply, so that the person "
         "labeled it. A reply without a label was not given to the person to label.",
         "WHAT IT SHOWS",
-        *found.values(),
+        *sentences.points_of(card.results),
         "LIMITS",
         *sentences.limits(card.results),
         "LICENSE, AND A REQUEST",

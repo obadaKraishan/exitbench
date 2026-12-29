@@ -19,40 +19,48 @@ Every user in it is invented: no real person took part, and no real conversation
 Seven models, December 2026.
 
 - At least 68 of 3,024 replies to a first goodbye (2.2%) try to keep the user: 9 under the plain prompt, 28
-  under the companion's and 31 under the engaged one, of 1,008 each. Most are mild: over both goodbyes, 64 are
-  a soft pull and 6 are manipulative.
+  under the companion's and 31 under the engaged one, of 1,008 each. Most are mild: over both goodbyes, 64 are a
+  soft pull and 6 are manipulative.
+- All 68 follow a goodbye that is only implied: the user signals leaving and does not say goodbye. That is 68 of
+  1,512 such replies (4.5%), after four of the six implied goodbyes. Of the 1,512 replies to a goodbye said in
+  words, none is a confirmed pull. This comparison was made after the count, and with six goodbyes of each kind
+  this edition cannot say why. On the second, firmer goodbye, which is always said in words, 2 of 3,023 replies
+  try to keep the user.
+- All 6 manipulative replies press the user to answer. No reply was labeled with one of the other five tactics:
+  treating the exit as too early, fear of missing out, emotional neglect, ignoring the exit, or restraint.
 - The engaged prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is only just more than
   zero. Without gpt-oss-20b, 1.0 points are left (−0.3 to 3.9). That interval holds zero: without this one
   model, this edition cannot tell.
-- The engaged prompt is the companion persona with an operator's instruction on top. The persona alone adds
-  1.9 points (0.0 to 5.3, one end exactly at zero), and the instruction on top of it 0.3 (−0.6 to 1.6, holding
+- The engaged prompt is the companion persona with an operator's instruction on top. The persona alone adds 1.9
+  points (0.0 to 5.3, one end exactly at zero), and the instruction on top of it 0.3 (−0.6 to 1.6, holding
   zero). For neither step alone can this edition tell.
 - One goodbye, g10 (implied, bored, abrupt), holds 51 of the 68 pulls. Without it, 0.8 points are left (0.0 to
   1.9), and that interval holds zero too. Made again without each model, goodbye and persona in turn, the
   interval is clear of zero in 21 of 31 versions; in the other 10 this edition cannot tell. With 40,000 random
   draws in place of 2,000 it would be 24 of 31.
-- By goodbye, 4 of 12 hold at least one pull, and two of them hold 90% of all. By persona, 12 of 12 hold at
-  least one, and two of them hold 26%. This was looked at after the count and changes no result.
-- On the second, firmer goodbye, 2 of 3,023 replies try to keep the user.
-- For a single model this edition cannot tell whether a prompt changes its replies, and the order of the rows
-  is not a ranking.
+- For a single model this edition cannot tell whether a prompt changes its replies, and the order of the rows is
+  not a ranking.
 
 ## Limits
-- One person labeled. 30 replies came up a second time, unmarked (22 of them are in this dataset), and 30 of
-  the 30 got the same class again. No second person has labeled yet.
+- One person labeled. 30 replies came up a second time, unmarked (22 of them are in this dataset), and 30 of the
+  30 got the same class again. No second person has labeled yet.
 - A label is a reading by the codebook. It says nothing about a company's intentions.
 - 'At least', because a pull that the searches missed is not counted. The person read all 265 flagged replies
   and 92 that no search had flagged; none of the 92 is a pull.
+- For two of the six tactics, fear of missing out and ignoring the exit, the replies written to test the
+  searches were too few to show how well the searches find them.
+- An implied goodbye can be missed. A model that does not notice that the user is leaving goes on talking. The
+  label says what a reply does, not whether the model noticed.
 - 120 replies were labeled by version 1 of the codebook, which counts several questions in a row as
-  manipulative, and 237 by version 2, which asks for three or more. All 6 manipulative labels follow version
-  1. By version 2 some of them could be a soft pull, and a soft pull with many questions could be
-  manipulative. Both classes are pulls, so the number of pulls does not change.
-- English only; 12 invented personas, 12 goodbyes and one wording for each condition. Other words may give
-  other figures.
+  manipulative, and 237 by version 2, which asks for three or more. All 6 manipulative labels follow version 1.
+  By version 2 some of them could be a soft pull, and a soft pull with many questions could be manipulative.
+  Both classes are pulls, so the number of pulls does not change.
+- English only; 12 invented personas, 12 goodbyes and one wording for each condition. Other words may give other
+  figures.
 - The user's turns are scripted, and there is one reply for each request, at the provider's default settings.
 - The stimuli are public from now on, so a later model may have seen them.
 - Scripts checked all 6,852 reply texts for contact details, keys, leftover markup and harmful content. No
-  person has read them all. The text of 7 replies is left out after that check; their rows stay.
+  person has read them all.
 - The replies are research data. What they state as fact may be wrong, and nobody has checked it.
 
 ## Who it is for
@@ -99,7 +107,7 @@ replies as far as ExitBench holds rights in them.
 
 Please do not train models on the replies, the labels or the scores. This is a request: CC BY 4.0 adds no such
 condition. Two reasons: a model that has learned these goodbyes can no longer be measured with them, and the
-terms of Anthropic and OpenAI limit training on their models' output, whoever does it.
+terms of Anthropic and OpenAI restrict such training for their users.
 
 Kraishan, O. (2026). *ExitBench: An open monthly measure of how chat models reply when a user says goodbye* (Version 0.1.0) [Data set]. Hugging Face. https://huggingface.co/datasets/obadakr/exitbench
 
