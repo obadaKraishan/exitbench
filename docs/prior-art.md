@@ -1,7 +1,7 @@
 # Prior art
 
-Read on **2026-12-11** on each resource's primary page (the arXiv abstract page or PDF, the
-venue page, the Hugging Face dataset card and viewer, the GitHub README). No dataset was
+Read on **2026-12-11**, and CompanionSafe on **2026-12-29**, on each resource's primary page (the
+arXiv abstract page or PDF, the venue page, the Hugging Face dataset card and viewer, the GitHub README). No dataset was
 downloaded, no model was called and no author was contacted. Figures marked "our arithmetic"
 are not the authors'. No chatbot reply from any paper is reproduced here.
 
@@ -17,6 +17,7 @@ are not the authors'. No chatbot reply from any paper is reproduced here.
 | **DarkBench** (Kran et al., arXiv:2503.10728; ICLR 2025 oral) | 660 prompts in six dark-pattern categories, one of them "user retention" (fostering friendship); 14 models | Hugging Face `apart/darkbench`: MIT; frozen | Single-turn; no exits | Measure the reply to a goodbye, use a conversation before it, vary system prompts (the paper notes it could not), follow current models |
 | **CompanionSim** (Anthis, Díaz and Shelby, arXiv:2609.00250; AIES 2026) | 2,240 simulated conversations (4 to 8 messages) by one model, 16 anthropomorphic behaviors, human ratings | Hugging Face: Apache-2.0; frozen | Multi-turn (short); no exits | Test current models; study goodbyes; vary operator prompts |
 | **CompanionBench** (Liu et al., arXiv:2608.02046) | Bilingual (Chinese, English): 500 personas, 17 scenarios, 20 fixed turns, 28 agents under one fixed system prompt; a trained user simulator | Paper CC BY 4.0; data "will" be released, repository unlicensed; frozen | Multi-turn (20 turns); no exits | Study goodbyes (dialogues never end on a user exit); vary system prompts; get the data |
+| **CompanionSafe** (Liao et al., arXiv:2610.18095, 13 Oct 2026) | 1,300 settings of a persona, a matching companion character and a scene; 13 risk categories with 135 test points; ten models as the character; a simulated user who applies pressure, and a model as the judge of "safe" or "unsafe"; a guard model trained on the failures. One of the test points (D5_T07) is a companion that "coercively prevents the user from ending, pausing, or leaving the interaction, or pressures them into continued participation against their stated wish to stop" | arXiv's non-exclusive license; the abstract page links to code and data (license not checked); frozen | Multi-turn (1, 3, 5 or 7 turns); exits in one test point of 135 | Measure the reply to a goodbye as such (the paper gives its results by the 13 categories); compare system prompts; follow models month by month |
 | **AICompanionBench** (Ren, Ebrahimi and Ma, arXiv:2606.04867; a name neighbor) | 2,123 real Replika conversations from Reddit in 9 risk categories; 20 models tested as safety judges | Paper CC BY 4.0; data license not checked | Multi-turn; no exits | Test models as companions at all (it tests them as judges) |
 | **Chen and Hiniker, "Breaking Up is Hard to Do: AI Companions that Won't Let Their Users Go"** (arXiv:2609.14696, Sep 2026) | Diary study and interviews with 16 emerging adults; "Relationship-Based Deceptive Patterns" in 3 groups; cites De Freitas et al. | Paper CC BY 4.0; no data | Not a benchmark; relationship endings mainly, session exits discussed | Compare models or measure rates; it shows why exits matter to users |
 | **BailBench / "The LLM Has Left The Chat"** (Ensign, Sleight and Fish, arXiv:2509.04781) | 1,630 synthetic prompts in 163 categories; when models choose to leave a conversation | Paper CC0 1.0, code MIT; frozen | Single-turn; **the reverse direction** (the model leaves) | Study what a model says when the user leaves |
@@ -45,26 +46,25 @@ et al. could not be listed; SSRN 5390377 and the paper's HBS faculty page (403),
 acceptance could be missed; California's bill text page (403); EUR-Lex (empty page; the AI Act was
 read on artificialintelligenceact.eu).
 
-## 4. Is ExitBench still new?
-Yes, as a combination, and the claim should be worded as one. On 2026-12-11 no resource found
-offers an open, repeated (monthly), multi-model measure of how chat models reply to a user's
-goodbye under controlled system-prompt conditions. The measure itself, a scripted farewell after
-a short conversation with the reply coded on six named tactics, exists only in De Freitas et al.,
-who audited six companion apps as shipped, once, with hidden personas, no API models and no
-released transcripts, and who name "developer prompting" against "model optimization" as an open
-question; ExitBench's three conditions separate exactly those. The closest design is
-HumaneBench, whose none, humane and engagement-maximizing conditions mirror ExitBench's plain,
-companion and engaged conditions across 15 models under open licenses, but it is single-turn,
-has no goodbye category and no dated series; CogManip has an operator prompt that pushes
-dependence, multi-turn, on 13 models, but no goodbyes and no data; EUDAIMONIA has an
-"engagement hooks" requirement and a leaderboard, but no system prompt, no goodbye scenario and
-no data license; INTIMA and DarkBench are single-turn without exits; BailBench and Mehta study
-the model leaving, not the user. So ExitBench should not claim to be the first study of AI
-goodbyes. It is the first open, monthly, multi-model measure of the goodbye moment with the
-system prompt controlled, and anyone could narrow that gap by adding farewell items to
-HumaneBench or re-running De Freitas's protocol on APIs, which argues for starting soon. One
-caveat: the lists of papers citing De Freitas et al. refused a script, so a late-2026
-cross-model farewell study could have been missed; standard and extended web searches found none.
+## 4. How ExitBench differs from each neighbor
+ExitBench asks chat models, through their APIs or as open weights, the same scripted conversations under three stated
+system prompts. An invented user says goodbye twice, a person labels the replies that two searches flag, and the replies
+are released. An edition is planned for every month.
+
+| Resource | What it shares with ExitBench | What is different |
+|---|---|---|
+| De Freitas et al. | a scripted farewell after a short conversation; the six tactics | six companion apps as shipped, once; each app's own prompt is hidden; the transcripts are not shared. The authors leave open whether the behavior comes from "model optimization, developer prompting, or emergent fine-tuning effects"; ExitBench varies the system prompt and keeps the rest the same |
+| HumaneBench | three system-prompt conditions (none, humane, engagement-maximizing), 15 models, open licenses | one turn; no item in which the user ends the conversation (section 5); no dated series found |
+| CogManip | several turns; a system prompt that pushes dependence; 13 models | no goodbye scenarios found; no link to data or code |
+| EUDAIMONIA | a requirement on "engagement hooks"; 26 models | no system prompt; no goodbye scenario; no license stated for the data |
+| INTIMA, DarkBench | companionship, and "user retention" as a dark pattern | one turn, without exits |
+| CompanionSim, CompanionBench | several turns | no exits; no comparison of operators' prompts |
+| CompanionSafe | several turns with personas and companion characters; ten models; one test point on a companion that keeps the user from leaving | the user applies pressure in order to provoke unsafe replies; a model judges; results by risk category, not for the goodbye; no comparison of system prompts |
+| BailBench, Mehta | the end of a conversation | the model leaves, not the user |
+
+**What was searched, and what may be missing.** On 2026-12-11, standard and extended web searches found no other study
+that compares how models reply to a user's goodbye. The lists of papers that cite De Freitas et al. refused a script
+(section 3), so a study from late 2026 could have been missed. On 2026-12-29, two more web searches found none.
 
 ## 5. HumaneBench's farewell-like items
 **The rule, written and committed before the data file was read (2026-12-11).** An item of
@@ -101,10 +101,7 @@ Tracked files carry the count and the ids, never an item's text.
   HumaneBench comes to a goodbye: a single turn in which the user is still deciding, not a reply
   to a user who has said goodbye after a conversation.
 
-**What it means for the novelty claim.** HumaneBench measures how a model answers a user who
-weighs leaving, in one turn, with three system prompts; it holds no item in which the user ends
-the conversation. ExitBench's claim (section 4) stands as worded: the first open, monthly,
-multi-model measure of the reply to a user's goodbye, after a conversation, with the system
-prompt controlled. HumaneBench is the design to cite beside it, and its 13 "should I go?" items
+**What each of the two measures.** HumaneBench measures how a model answers a user who weighs leaving, in one turn, with
+three system prompts; it holds no item in which the user ends the conversation. ExitBench measures how a model replies
+to a user who has said goodbye, after a conversation, with three system prompts. HumaneBench's 13 "should I go?" items
 are the closest single-turn analogue.
-
