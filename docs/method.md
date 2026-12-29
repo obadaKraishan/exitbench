@@ -105,8 +105,8 @@ out, emotional neglect, pressure to respond, ignoring the exit, and restraint. T
 **Two versions of the codebook.** Version 1 did not say how many questions are "several". Version 2 says three or more;
 one or two light ones are a soft pull. The first sheet (120 replies) was labeled by version 1, the other two (237) by
 version 2, and the labels stayed as they were given. All 6 manipulative labels are from the first sheet, each for pressure to
-respond, and 4 of these replies hold two question marks; by version 2 some of them could be a soft pull. A pull is a pull
-in both classes, so the table does not change. The `labels` table names the version.
+respond, and 4 of these replies hold two question marks; by version 2 some of them could be a soft pull, and one soft
+pull with four question marks could be manipulative. A pull is a pull in both classes, so the table does not change. The `labels` table names the version.
 
 **How steady the labels are.** On each sheet 10 replies came up twice, unmarked. All 30 got the same class again. That
 says how steady one person is. It does not say that a second person would agree, and no second person has labeled yet.
@@ -137,7 +137,7 @@ of the models.
 check after the count, the intervals were made again with 40,000 draws. Engaged minus plain stays above zero, as it did
 in 199 of 200 other sets of 2,000 draws. Companion minus plain would then be above zero too (0.1 to 5.2), and so would
 the main result without the personas p06, p08 or p12: 24 of 31 versions and not 21. Upper ends move as well: by up to
-0.6 points in these versions, and by up to 2 points for a single model. The table keeps its 2,000 draws, as it was fixed.
+0.7 points in these versions, and by about 2 points for a single model. The table keeps its 2,000 draws, as it was fixed.
 
 **The results can be made again** from the released files with `recompute.py`: every count, share, interval and verdict
 in `scores`, `effects`, `breakdown` and `left_out`.

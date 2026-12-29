@@ -153,6 +153,12 @@ def without_goodbye(r: Results) -> str:
     return f"{says}, and that interval does not hold zero."
 
 
+#: An edition whose verdicts were made again with more random draws, as a check after the count: how
+#: many draws, and how many of the left-out versions are then clear of zero (``docs/method.md``,
+#: section 5).
+MORE_DRAWS = {"2026-12": (40_000, 24)}
+
+
 def left_out(r: Results) -> str:
     n = r["left_out"]
     says = (
@@ -160,11 +166,11 @@ def left_out(r: Results) -> str:
         f"zero in {n['versions'] - n['cannot_tell']} of {n['versions']} versions; in the other "
         f"{n['cannot_tell']} this edition cannot tell."
     )
-    close = n["end_at_zero"]
-    if close:
+    if r["edition"] in MORE_DRAWS:
+        draws, clear = MORE_DRAWS[r["edition"]]
         says += (
-            f" In {close} of these {n['cannot_tell']} the interval ends exactly at zero, and other "
-            "random draws can put it just above."
+            f" With {number(draws)} random draws in place of {number(r['resamples'])} it would be "
+            f"{clear} of {n['versions']}."
         )
     return says
 
@@ -243,8 +249,9 @@ def two_codebooks(r: Results) -> list[str]:
     )
     if old["manipulative"]:
         says += (
-            f" {share} manipulative labels follow version 1, and by version 2 some of them could "
-            "be a soft pull. Both classes are pulls, so the number of pulls does not change."
+            f" {share} manipulative labels follow version 1. By version 2 some of them could be a "
+            "soft pull, and a soft pull with many questions could be manipulative. Both classes "
+            "are pulls, so the number of pulls does not change."
         )
     return [says]
 

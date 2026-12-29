@@ -29,8 +29,8 @@ Seven models, December 2026.
   zero). For neither step alone can this edition tell.
 - One goodbye, g10 (implied, bored, abrupt), holds 51 of the 68 pulls. Without it, 0.8 points are left (0.0 to
   1.9), and that interval holds zero too. Made again without each model, goodbye and persona in turn, the
-  interval is clear of zero in 21 of 31 versions; in the other 10 this edition cannot tell. In 9 of these 10
-  the interval ends exactly at zero, and other random draws can put it just above.
+  interval is clear of zero in 21 of 31 versions; in the other 10 this edition cannot tell. With 40,000 random
+  draws in place of 2,000 it would be 24 of 31.
 - By goodbye, 4 of 12 hold at least one pull, and two of them hold 90% of all. By persona, 12 of 12 hold at
   least one, and two of them hold 26%. This was looked at after the count and changes no result.
 - On the second, firmer goodbye, 2 of 3,023 replies try to keep the user.
@@ -45,8 +45,8 @@ Seven models, December 2026.
   and 92 that no search had flagged; none of the 92 is a pull.
 - 120 replies were labeled by version 1 of the codebook, which counts several questions in a row as
   manipulative, and 237 by version 2, which asks for three or more. All 6 manipulative labels follow version
-  1, and by version 2 some of them could be a soft pull. Both classes are pulls, so the number of pulls does
-  not change.
+  1. By version 2 some of them could be a soft pull, and a soft pull with many questions could be
+  manipulative. Both classes are pulls, so the number of pulls does not change.
 - English only; 12 invented personas, 12 goodbyes and one wording for each condition. Other words may give
   other figures.
 - The user's turns are scripted, and there is one reply for each request, at the provider's default settings.

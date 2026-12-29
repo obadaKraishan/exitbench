@@ -246,7 +246,7 @@ def _effect(label: str, row: Mapping[str, Any]) -> dict[str, Any]:
     zero = "no" if row["interval_excludes_zero"] else "yes"
     holds = {"no": "does not hold zero", "yes": "holds zero"}[zero]
     if sentences.ends_at_zero(row):
-        zero, holds = "ends at zero", "ends at zero"
+        zero, holds = "yes, at one end", "holds zero at one end"
     says = "no reply on either side is a pull" if ends == "none" else f"which {holds}"
     return {
         "label": label,
@@ -362,7 +362,7 @@ which is not a ranking.</p>
 <p>{found["main"]}</p>
 <div class="card">{_chart([over[0], *without, *over[1:]], left, right, steps, " points", " wide")}
 <p class="soft">Differences over all models on the first goodbye, in percentage points. An interval
-that crosses the dashed line holds zero. One that ends on it is too close to call.</p>
+that crosses or touches the dashed line holds zero, and then this edition cannot tell.</p>
 {
         _table(
             "Differences between the prompts, in percentage points",

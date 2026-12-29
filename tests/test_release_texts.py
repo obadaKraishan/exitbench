@@ -63,7 +63,9 @@ def test_the_first_editions_sentences():
         "this edition tell."
     )
     assert "clear of zero in 21 of 31 versions" in said["left_out"]
-    assert "In 9 of these 10 the interval ends exactly at zero" in said["left_out"]
+    assert said["left_out"].endswith(
+        "With 40,000 random draws in place of 2,000 it would be 24 of 31."
+    )
     limits = " ".join(sentences.limits(KEPT))
     assert "all 265 flagged replies and 92 that no search had flagged; none of the 92" in limits
     assert "All 6 manipulative labels follow version 1" in limits

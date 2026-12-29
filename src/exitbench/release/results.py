@@ -119,7 +119,6 @@ def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
         "left_out": {
             "versions": len(tables["left_out"]),
             "cannot_tell": sum(not r["interval_excludes_zero"] for r in tables["left_out"]),
-            "end_at_zero": sum(0 in (r["low"], r["high"]) for r in tables["left_out"]),
         },
         "where": concentration(tables["breakdown"]),
         "resamples": scores[0]["resamples"],
