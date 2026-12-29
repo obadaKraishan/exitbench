@@ -200,6 +200,38 @@ def test_the_readme_says_the_same_and_no_figure_of_its_own():
     assert left == [] and not sentences.words_that_must_not_stand(text)
 
 
+def accidental_lists(text: str) -> list[int]:
+    """The lines that begin with a number and a dot in the middle of a sentence: Markdown shows them
+    as a list. A list may follow an empty line, a heading, a line that ends in a colon, or its own
+    earlier items."""
+    found, fenced, item = [], False, False
+    lines = text.split("\n")
+    for n, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        before = lines[n - 1].strip() if n else ""
+        if not before:
+            item = False
+        if fenced or not re.match(r"\s*\d+[.)]\s", line):
+            continue
+        opens = not before or before.startswith("#") or before.rstrip("*").endswith(":")
+        if not (opens or item):
+            found.append(n + 1)
+        item = item or opens
+    return found
+
+
+def test_no_line_of_a_text_becomes_a_list_by_accident():
+    assert accidental_lists("- All labels follow version\n  1. By version 2 some differ.") == [2]
+    assert accidental_lists("It was read in\n2026. Nothing else.") == [2]
+    assert accidental_lists("## Steps\n1. One\n   goes on\n2. Two\n\n**So:**\n1. One") == []
+    texts = [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]
+    texts = [p for p in texts if not p.is_symlink()]  # a link leads out of the repository
+    assert len(texts) > 10
+    found = {p.name: accidental_lists(p.read_text("utf-8")) for p in texts}
+    assert {name: lines for name, lines in found.items() if lines} == {}
+
+
 def test_the_method_is_short_and_says_the_known_figures():
     text = (ROOT / "docs" / "method.md").read_text("utf-8")
     assert len(text.split()) <= 2750

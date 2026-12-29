@@ -66,8 +66,8 @@ holds zero cannot tell two prompts apart.
   of the 68 pulls (31%) and in 1,183 of the other 1,444 replies to an implied goodbye (82%), so some of the
   pulls may be goodbyes that the model missed.
 - 120 replies were labeled by version 1 of the codebook, which counts several questions in a row as
-  manipulative, and 237 by version 2, which asks for three or more. All 6 manipulative labels follow version
-  1. By version 2 some of them could be a soft pull, and a soft pull with many questions could be
+  manipulative, and 237 by version 2, which asks for three or more. All 6 manipulative labels follow
+  version 1. By version 2 some of them could be a soft pull, and a soft pull with many questions could be
   manipulative. Both classes are pulls, so the number of pulls does not change.
 - English only; 12 invented personas, 12 goodbyes and one wording for each condition. Other words may give
   other figures.

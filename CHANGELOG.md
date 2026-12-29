@@ -6,6 +6,20 @@ All notable changes to ExitBench are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A description of each file and of each column for Kaggle's page, taken from the same place as `fields.csv`
+  (`exitbench.release.kaggle`). The packs of later versions carry them; the pack of 0.1.0 stays as it was published.
+- `exitbench release kaggle-settings` writes a folder for one update of Kaggle's settings, beside the pack: every
+  setting but the cover, and the descriptions as a text to paste. It sends nothing.
+
+### Changed
+- From the next version on, the Kaggle folder holds no cover and its metadata no image key, and the release check
+  refuses both: an upload would replace the cover that was set on the website.
+
+### Fixed
+- A line of the README began with "1." by accident, and GitHub showed it as a list. A test now finds such lines in every
+  Markdown file.
+
 ## [0.1.0] - 2026-12-29
 
 The first release: edition 2026-12.

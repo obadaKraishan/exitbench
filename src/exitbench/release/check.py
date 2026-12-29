@@ -22,6 +22,7 @@ from exitbench.release import (
     cover,
     files,
     folders,
+    kaggle,
     pack,
     recompute,
     results,
@@ -277,10 +278,18 @@ class Check:
         if listed != pack.kaggle_files() or listed[0] != pack.START_CSV:
             problems.append("the files are not listed in order")
         there = {p.name for p in folder.iterdir()}
-        if there != {*listed, pack.KAGGLE_META, pack.KAGGLE_COVER}:
+        covers = there & kaggle.COVER_NAMES
+        if there - covers != {*listed, pack.KAGGLE_META}:
             problems.append("a file is missing or does not belong there")
+        if self.version not in kaggle.FIRST_FORM:
+            if covers:
+                problems.append("a cover, which would replace the one set on the website")
+        elif covers != {pack.KAGGLE_COVER}:
+            problems.append("the cover is missing or is another file")
         elif cover.png_size((folder / pack.KAGGLE_COVER).read_bytes()) != folders.COVER:
             problems.append("the cover has a wrong size")
+        if "image" in meta:
+            problems.append("an image key, which would replace the cover set on the website")
         for name, table in TABLES.items():
             rows = [r for e in sorted(self.tables) for r in self.tables[e][name]]
             wanted = [{c: files.cell(r[c]) for c in table.names} for r in rows]

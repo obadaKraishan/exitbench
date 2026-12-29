@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from exitbench.release import card as cards
-from exitbench.release import citation, cover, files, folders, results
+from exitbench.release import citation, cover, files, folders, kaggle, results
 from exitbench.release.fields import FIELDS_COLUMNS, START_HERE, TABLES, fields_rows
 from exitbench.release.licenses import licenses_md
 from exitbench.release.page import page, space_readme
@@ -42,6 +42,7 @@ FIELDS, CODEBOOK, METHOD, LICENSES, RECOMPUTE = FIXED = (
 )
 MAY_CHANGE = frozenset({CARD, START_CSV, START_XLSX})
 KAGGLE_META, KAGGLE_COVER = "dataset-metadata.json", "dataset-cover-image.png"
+TO_PASTE = "descriptions-to-paste.md"
 
 
 @dataclass(frozen=True)
@@ -187,13 +188,33 @@ def _dataset(
     files.write_start_here(folder / START_XLSX, START_HERE, start, lines)
 
 
-def _kaggle(folder: Path, dataset: Path, tables: Mapping[str, Tables]) -> None:
+def _kaggle(folder: Path, dataset: Path, tables: Mapping[str, Tables], version: str) -> None:
     for name in (START_CSV, START_XLSX, *FIXED):
         files.write(folder / name, (dataset / name).read_bytes())
     for name, table in TABLES.items():
         rows = [row for e in sorted(tables) for row in tables[e][name]]
         files.write_csv(folder / f"{name}.csv", table.names, rows)
-    files.write(folder / KAGGLE_COVER, cover.png())
+    if version in kaggle.FIRST_FORM:
+        files.write(folder / KAGGLE_COVER, cover.png())
+
+
+def kaggle_settings(pack: str | Path, out: str | Path, *, private: bool) -> dict[str, Any]:
+    """Write a new folder for one update of Kaggle's settings: every setting but the cover, which
+    stays as it was set on the website, and the descriptions as a text to paste. The pack stays as
+    it is, so ``out`` may not be in it. Returns the settings."""
+    pack, out = Path(pack), Path(out)
+    if out.exists():
+        raise ReleaseError(f"{out.name} exists and is not replaced")
+    if out.resolve().is_relative_to(pack.resolve()):
+        raise ReleaseError("the settings folder goes beside the pack, not in it")
+    made = json.loads((pack / KAGGLE / KAGGLE_META).read_text(encoding="utf-8"))
+    dataset, names = pack / HF, [r["path"] for r in made["resources"]]
+    models = read_edition(dataset, editions_of(dataset)[-1])["models"]
+    made = kaggle.settings(made, names, folders.sources(models), private=private)
+    text = json.dumps(made, indent=1, ensure_ascii=False) + "\n"
+    files.write(out / KAGGLE_META, text.encode())
+    files.write(out / TO_PASTE, kaggle.to_paste(names).encode())
+    return made
 
 
 def zip_name(version: str) -> str:
@@ -267,7 +288,7 @@ def build(
     _dataset(work / HF, every, edition, docs, version, before, change)
     for name, data in texts(every, version).items():
         files.write(work / name, data)
-    _kaggle(work / KAGGLE, work / HF, every)
+    _kaggle(work / KAGGLE, work / HF, every, version)
     _zenodo(work / ZENODO / "files", work / HF, version)
     sha = write_manifest(work, every, version)
     if out.exists():

@@ -10,6 +10,8 @@ file names only.
   holds the pack to the stored replies and looks for the maintainer's notes.
 - ``exitbench release results``: an edition's counts and shares from a pack, as the small JSON file
   that the repository keeps (``data/editions/<edition>-results.json``).
+- ``exitbench release kaggle-settings``: the folder for one update of Kaggle's settings, made from a
+  checked pack and written beside it. It sends nothing.
 """
 
 from __future__ import annotations
@@ -52,6 +54,13 @@ def add_commands(sub: Any) -> None:
     counts = r.add_parser("results", help="write an edition's counts from a pack")
     counts.add_argument("pack", help="the pack's folder")
     counts.add_argument("--out", required=True, help="the JSON file, written again if it is there")
+    page = r.add_parser("kaggle-settings", help="write the folder for an update of Kaggle's page")
+    page.add_argument("pack", help="the pack's folder; it is only read")
+    page.add_argument("--out", required=True, help="a new folder beside the pack")
+    # An update that does not say who may see the dataset makes it public, so one of them is needed.
+    seen = page.add_mutually_exclusive_group(required=True)
+    seen.add_argument("--public", action="store_false", dest="private", help="it is public")
+    seen.add_argument("--private", action="store_true", dest="private", help="it is private")
     for p in (make, verify):
         needed = p is make
         p.add_argument("--raw", required=needed, help="the folder of the stored runs (private)")
@@ -215,7 +224,22 @@ def _results(args: argparse.Namespace) -> int:
     return 0
 
 
-COMMANDS = {"textcheck": _textcheck, "build": _build, "check": _check, "results": _results}
+def _kaggle_settings(args: argparse.Namespace) -> int:
+    made = pack.kaggle_settings(args.pack, args.out, private=args.private)
+    listed = made["resources"]
+    columns = sum(len(r["schema"]["fields"]) for r in listed if "schema" in r)
+    seen = "private" if made["isPrivate"] else "public"
+    print(f"wrote {args.out}: {len(listed)} files and {columns} columns described; {seen}")
+    return 0
+
+
+COMMANDS = {
+    "textcheck": _textcheck,
+    "build": _build,
+    "check": _check,
+    "results": _results,
+    "kaggle-settings": _kaggle_settings,
+}
 
 
 def run(args: argparse.Namespace) -> int:
