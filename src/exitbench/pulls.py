@@ -33,6 +33,8 @@ from exitbench.schema import CONDITIONS
 from exitbench.stats import Cell, crossed_bootstrap, paired_difference, wilson_interval
 
 SORT_CONDITION = "engaged"
+#: Below this an interval's end is zero: a real one is no smaller than one reply's share.
+ROUNDING = 1e-12
 ALL_MODELS = "all models"
 #: The main result: this contrast over all models, on the first goodbye.
 MAIN: Final = ("engaged", "plain")
@@ -152,6 +154,9 @@ def _effect(
     found = paired_difference(first, second, **options)
     if not any(first.values()) and not any(second.values()):
         found |= {"low": None, "high": None}  # no pull on either side: no width
+    for end in ("low", "high"):
+        if found[end] is not None and abs(found[end]) < ROUNDING:
+            found[end] = 0.0  # what rounding leaves of a zero, so that no verdict hangs on it
     return {k: found[k] for k in ("mean", "low", "high", "cells")}
 
 

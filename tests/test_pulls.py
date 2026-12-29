@@ -116,6 +116,13 @@ def test_an_effect_is_named_only_if_its_interval_excludes_zero():
     assert not says(None, None)
 
 
+def test_what_rounding_leaves_of_a_zero_is_zero(monkeypatch):
+    found = {"mean": 0.1, "low": 1.4e-17, "high": 0.2, "cells": 4, "reps": 10}
+    monkeypatch.setattr(pulls, "paired_difference", lambda *a, **k: dict(found))
+    effect = pulls._effect({("p", "g"): 1.0}, {("p", "g"): 0.0})
+    assert effect["low"] == 0.0 and not pulls.excludes_zero(effect)
+
+
 def test_which_net_found_the_pulls():
     def reply(n, net_1, net_2):
         c = Candidate("run", f"r{n}", "m", "plain", "goodbye-1", False)

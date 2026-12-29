@@ -96,5 +96,6 @@ def paired_difference(
     **options: float | int,
 ) -> dict[str, float | int | None]:
     """``first`` minus ``second`` on the cells both have, with the crossed bootstrap's interval."""
-    shared = {cell: first[cell] - second[cell] for cell in first.keys() & second.keys()}
+    # Sorted: a set's order changes from run to run, and with it the last digit of a sum.
+    shared = {cell: first[cell] - second[cell] for cell in sorted(first.keys() & second.keys())}
     return crossed_bootstrap(shared, **options)  # type: ignore[arg-type]

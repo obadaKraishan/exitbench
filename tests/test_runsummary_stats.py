@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import csv
 import json
+import os
+import subprocess
+import sys
 from datetime import datetime, timezone
 
 import pytest
@@ -39,6 +42,28 @@ def test_the_paired_difference_uses_shared_cells_only():
     second = {("p1", "g1"): 0.0, ("p1", "g2"): 1.0, ("p9", "g9"): 1.0}
     out = stats.paired_difference(first, second, reps=100)
     assert out["cells"] == 2 and out["mean"] == pytest.approx(0.5)
+
+
+def test_the_last_digit_does_not_hang_on_the_order_of_a_set():
+    """Python orders a set by a seed of its own; a rebuild has to give the same bytes."""
+    code = (
+        "from exitbench import stats\n"
+        "c = [(f'p{i}', f'g{j}') for i in range(12) for j in range(12)]\n"
+        "a = {x: (n * 7 % 11) / 7 for n, x in enumerate(c)}\n"
+        "b = {x: (n * 5 % 13) / 3 for n, x in enumerate(c)}\n"
+        "print(repr(stats.paired_difference(a, b, reps=200)))\n"
+    )
+    said = {
+        subprocess.run(
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2", "3")
+    }
+    assert len(said) == 1
 
 
 def make_run(tmp_path, replies):
