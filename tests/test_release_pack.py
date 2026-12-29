@@ -219,6 +219,22 @@ def test_a_cover_of_another_size_and_another_csv_are_found(copy, monkeypatch):
     assert "the cover has a wrong size" in said and "models.csv is not the table" in said
 
 
+def test_a_later_version_sends_kaggle_no_cover(packs, tmp_path):
+    """The cover is set by hand on the website, and an upload would replace it."""
+    assert (packs / "0.1.0" / KAGGLE / pack.KAGGLE_COVER).is_file()  # as it was published
+    later = shutil.copytree(packs / "0.2.0", tmp_path / "0.2.0")
+    folder, meta = later / KAGGLE, later / KAGGLE / pack.KAGGLE_META
+    assert {p.name for p in folder.iterdir()} == {*pack.kaggle_files(), pack.KAGGLE_META}
+    data = json.loads(meta.read_text("utf-8"))
+    assert "image" not in data
+    sheet = (later / pack.WEBSITE_FIELDS).read_text("utf-8")
+    assert "stays as it was set by hand" in sheet and "leave empty: it offers only" in sheet
+    (folder / "dataset-cover-image.webp").write_bytes(b"invented")
+    meta.write_text(json.dumps({**data, "image": "x.png"}))
+    said = faults(later)
+    assert "a cover, which would replace" in said and "an image key, which would replace" in said
+
+
 def test_a_zenodo_file_that_is_not_the_datasets_is_found(copy):
     (copy / ZENODO / "files" / "fields.csv").write_text("other")
     assert "fields.csv is not the dataset's" in faults(copy)

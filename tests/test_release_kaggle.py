@@ -49,8 +49,10 @@ def test_the_columns_say_what_fields_csv_says():
     for row in fields_rows():
         text = said[f"{row['table']}.csv", row["column"]]
         assert text.startswith(row["meaning"].rstrip("."))
-        assert (" Values: " in text) == bool(row["values"])
+        example = row["values"].startswith("for example")
+        assert (" Values: " in text) == (bool(row["values"]) and not example)
     assert said["replies.csv", "condition"].endswith("Values: plain, companion, engaged.")
+    assert said["replies.csv", "edition"] == "The month of the edition. For example 2026-12."
 
 
 def test_a_later_version_carries_the_descriptions_and_the_published_one_stays():
@@ -70,7 +72,7 @@ def test_the_settings_folder_holds_every_setting(built, tmp_path, capsys):
     assert "--public" in capsys.readouterr().err and not out.exists()
     assert main([*argv, "--public"]) == 0
     assert "17 files and 173 columns described; public" in capsys.readouterr().out
-    assert {p.name for p in out.iterdir()} == {pack.KAGGLE_META, pack.KAGGLE_COVER, pack.TO_PASTE}
+    assert {p.name for p in out.iterdir()} == {pack.KAGGLE_META, pack.TO_PASTE}  # no cover
     made = json.loads((out / pack.KAGGLE_META).read_text("utf-8"))
     own = json.loads((built / pack.KAGGLE / pack.KAGGLE_META).read_text("utf-8"))
     kept = {k: v for k, v in own.items() if k != "resources"}
@@ -79,8 +81,7 @@ def test_the_settings_folder_holds_every_setting(built, tmp_path, capsys):
     assert made["isPrivate"] is False and made["expectedUpdateFrequency"] == "monthly"
     assert made["userSpecifiedSources"] in (built / pack.WEBSITE_FIELDS).read_text("utf-8")
     assert made["resources"] == kaggle.resources(NAMES)
-    cover = (built / pack.KAGGLE / pack.KAGGLE_COVER).read_bytes()
-    assert (out / pack.KAGGLE_COVER).read_bytes() == cover
+    assert "image" not in made
     paste = (out / pack.TO_PASTE).read_text("utf-8")
     assert all(f"## {n}\n\n{kaggle.file_text(n)}\n" in paste for n in NAMES)
     assert paste.count("\n| `") == 173

@@ -6,6 +6,9 @@ once, and what it leaves out is lost: a missing ``isPrivate`` makes a dataset pu
 sources empty that field. So the settings folder (``exitbench.release.pack.kaggle_settings``) holds
 all of them. It stands beside the pack, never in it, and nothing here sends it.
 
+The cover is the exception. It is set by hand on the website, and an update that finds a cover in
+the folder, or an ``image`` key in the metadata, replaces it. So no folder for Kaggle holds either.
+
 Every column's text comes from ``exitbench.release.fields``, like ``fields.csv``. None gives a count
 or a date of an edition, because Kaggle may keep a text when a new version comes.
 """
@@ -19,8 +22,11 @@ from exitbench.release.fields import FIELDS_COLUMNS, START_HERE, TABLES, Column
 
 START = START_HERE.name
 FREQUENCY = "monthly"
-#: Versions whose pack was published with the files' paths alone. A published pack stays as it is.
-PATHS_ONLY = frozenset({"0.1.0"})
+#: Versions whose Kaggle folder was published with the files' paths alone and with the cover. A
+#: published pack stays as it is.
+FIRST_FORM = frozenset({"0.1.0"})
+#: The names under which Kaggle's tool looks for a cover.
+COVER_NAMES = frozenset(f"dataset-cover-image{end}" for end in (".png", ".jpg", ".jpeg", ".webp"))
 _FIELDS_TEXTS = {
     "table": "The table that the column belongs to",
     "one_row_is": "What one row of that table is",
@@ -57,7 +63,9 @@ def file_text(name: str) -> str:
 
 def _column(column: Column) -> dict[str, str]:
     says = f"{column.meaning.rstrip('.')}."
-    if column.values:
+    if column.values.startswith("for example"):
+        says += f" F{column.values[1:]}."
+    elif column.values:
         says += f" Values: {column.values.replace(' | ', ', ')}."
     return {"name": column.name, "description": says}
 

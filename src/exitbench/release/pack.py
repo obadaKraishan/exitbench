@@ -188,19 +188,20 @@ def _dataset(
     files.write_start_here(folder / START_XLSX, START_HERE, start, lines)
 
 
-def _kaggle(folder: Path, dataset: Path, tables: Mapping[str, Tables]) -> None:
+def _kaggle(folder: Path, dataset: Path, tables: Mapping[str, Tables], version: str) -> None:
     for name in (START_CSV, START_XLSX, *FIXED):
         files.write(folder / name, (dataset / name).read_bytes())
     for name, table in TABLES.items():
         rows = [row for e in sorted(tables) for row in tables[e][name]]
         files.write_csv(folder / f"{name}.csv", table.names, rows)
-    files.write(folder / KAGGLE_COVER, cover.png())
+    if version in kaggle.FIRST_FORM:
+        files.write(folder / KAGGLE_COVER, cover.png())
 
 
 def kaggle_settings(pack: str | Path, out: str | Path, *, private: bool) -> dict[str, Any]:
-    """Write a new folder for one update of Kaggle's settings: every setting, the cover (the tool
-    takes it from the same folder), and the descriptions as a text to paste. The pack stays as it
-    is, so ``out`` may not be in it. Returns the settings."""
+    """Write a new folder for one update of Kaggle's settings: every setting but the cover, which
+    stays as it was set on the website, and the descriptions as a text to paste. The pack stays as
+    it is, so ``out`` may not be in it. Returns the settings."""
     pack, out = Path(pack), Path(out)
     if out.exists():
         raise ReleaseError(f"{out.name} exists and is not replaced")
@@ -212,7 +213,6 @@ def kaggle_settings(pack: str | Path, out: str | Path, *, private: bool) -> dict
     made = kaggle.settings(made, names, folders.sources(models), private=private)
     text = json.dumps(made, indent=1, ensure_ascii=False) + "\n"
     files.write(out / KAGGLE_META, text.encode())
-    files.write(out / KAGGLE_COVER, (pack / KAGGLE / KAGGLE_COVER).read_bytes())
     files.write(out / TO_PASTE, kaggle.to_paste(names).encode())
     return made
 
@@ -288,7 +288,7 @@ def build(
     _dataset(work / HF, every, edition, docs, version, before, change)
     for name, data in texts(every, version).items():
         files.write(work / name, data)
-    _kaggle(work / KAGGLE, work / HF, every)
+    _kaggle(work / KAGGLE, work / HF, every, version)
     _zenodo(work / ZENODO / "files", work / HF, version)
     sha = write_manifest(work, every, version)
     if out.exists():

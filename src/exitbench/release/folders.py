@@ -95,7 +95,7 @@ def kaggle_metadata(card: cards.Card, files: list[str]) -> dict[str, Any]:
         "licenses": [{"name": "CC-BY-4.0"}],
         "keywords": list(KAGGLE_TAGS),
         "description": kaggle_description(card),
-        "resources": paths if card.version in kaggle.PATHS_ONLY else kaggle.resources(files),
+        "resources": paths if card.version in kaggle.FIRST_FORM else kaggle.resources(files),
     }
 
 
@@ -119,7 +119,11 @@ def sources(models: list[dict[str, Any]]) -> str:
 def website_fields(card: cards.Card, models: list[dict[str, Any]]) -> str:
     """The sheet for the fields that only Kaggle's website takes, ready to copy."""
     first, last = _days(models)
-    doi = citation.VERSION_DOIS.get(card.version, "after Zenodo gives it")
+    cover = "stays as it was set by hand; no folder for Kaggle holds one"
+    doi = "leave empty: it offers only a new DOI of Kaggle's own"
+    if card.version in kaggle.FIRST_FORM:
+        cover = "`dataset-cover-image.png` (560 by 280 pixels)"
+        doi = citation.VERSION_DOIS.get(card.version, "after Zenodo gives it")
     return "\n".join(
         [
             "# Fields that only Kaggle's website takes",
@@ -128,7 +132,7 @@ def website_fields(card: cards.Card, models: list[dict[str, Any]]) -> str:
             "",
             "| Field | What to enter |",
             "|---|---|",
-            "| Cover image | `dataset-cover-image.png` (560 by 280 pixels) |",
+            f"| Cover image | {cover} |",
             "| Visibility | stays private until you decide; *Save* is needed for the switch |",
             f"| Temporal coverage | {first} to {last} |",
             "| Geospatial coverage | leave empty: no place is in the data |",
