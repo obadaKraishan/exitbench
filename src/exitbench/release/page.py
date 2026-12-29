@@ -181,7 +181,7 @@ def _table(caption: str, head: Sequence[str], rows: Sequence[Sequence[str]], num
 
 def _range(low: float | None, high: float | None) -> str:
     if low is None or high is None:
-        return "none"
+        return "no interval"
     return f"{100 * low:.1f}% to {100 * high:.1f}%"
 
 
@@ -228,6 +228,21 @@ def _models(scores: Rows, step: str) -> tuple[list[dict[str, Any]], list[list[st
                 ]
             )
     return chart, table
+
+
+def _missing(scores: Rows, step: str) -> str:
+    """The rows of a table that lack a planned reply, in words."""
+    rows = [r for r in scores if r["step"] == step]
+    whole = max(r["replies"] for r in rows)
+    less = [r for r in rows if r["replies"] < whole]
+    if not less:
+        return ""
+    count = sum(whole - r["replies"] for r in less)
+    each = "; ".join(
+        f"{r['model_name']}, {r['condition']}: {r['replies']} of {whole}" for r in less
+    )
+    says = "One planned reply is" if count == 1 else f"{count} planned replies are"
+    return f" {says} missing ({each})."
 
 
 SCORE_HEAD = (
@@ -283,6 +298,8 @@ def _parts(breakdown: Rows, by: str) -> tuple[str, list[list[str]]]:
             out.append(f"<h4>{SAID[head]}</h4>")
         each = [counts[i, c] for c in CONDITIONS]
         design = {k: str(v).replace("_", " ") for k, v in r.items() if k.startswith(f"{by}_") and v}
+        if by == "goodbye":
+            design[FORM] = SAID[r[FORM]].lower()
         says = ", ".join(design.values())
         short = ", ".join(v for k, v in design.items() if k != FORM)
         tip = escape(
@@ -355,6 +372,7 @@ def page(card: cards.Card, tables: Mapping[str, Rows]) -> str:
 <p>{escape(cards.WHAT.split("? ")[-1])} {escape(cards.SYNTHETIC)}</p>
 
 <h2>What this edition shows</h2>
+<p>{escape(sentences.HOW_TO_READ)}</p>
 <ul>{shown}</ul>
 
 <h2 id="models">Each model under three prompts</h2>
@@ -363,7 +381,9 @@ def page(card: cards.Card, tables: Mapping[str, Rows]) -> str:
 {escape(sentences.CONDITION_WORDS["companion"])}, and <strong>engaged</strong>
 {escape(sentences.CONDITION_WORDS["engaged"])}. The models stand in the order of their names.</p>
 <div class="card">{legend}{_chart(first, 0, high, ticks, "%", "")}
-<p class="soft">A ring means that no reply was a pull. {escape(cards.zero_note(card))}</p>
+<p class="soft">The line is the bootstrap interval. A ring means that no reply was a pull; then
+there is no such interval, and the table's Wilson interval is the one to read.
+{escape(cards.zero_note(card))}</p>
 {_table("Confirmed pulls on the first goodbye", SCORE_HEAD, first_table, 2)}</div>
 
 <h2 id="prompt">What the prompt changes</h2>
@@ -381,7 +401,7 @@ that crosses or touches the dashed line holds zero, and then this edition cannot
     }</div>
 
 <h2 id="second">The second goodbye</h2>
-<p>{found["second_goodbye"]}</p>
+<p>{found["second_goodbye"]}{escape(_missing(card.scores, "goodbye-2"))}</p>
 {_table("Confirmed pulls on the second goodbye", SCORE_HEAD, second_table, 2)}
 
 <h2 id="where">Where the pulls sit</h2>

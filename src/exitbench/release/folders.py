@@ -53,6 +53,8 @@ def kaggle_description(card: cards.Card) -> str:
             "- `recompute.py` makes the results again from these files and compares every figure.",
             "",
             f"## What edition {card.results['edition']} shows",
+            sentences.HOW_TO_READ,
+            "",
             *(f"- {line}" for line in sentences.points_of(card.results)),
             "",
             "Confirmed pulls on the first goodbye, in the order of the names:",
@@ -144,7 +146,8 @@ def zenodo_metadata(card: cards.Card) -> dict[str, Any]:
     description = (
         f"<p>{_html(cards.WHAT)} {_html(cards.SYNTHETIC)}</p>"
         f"<p><strong>{DISCLOSURE}.</strong></p>"
-        f"<p>What edition {card.results['edition']} shows:</p><ul>{listed}</ul>"
+        f"<p>What edition {card.results['edition']} shows:</p>"
+        f"<p>{_html(sentences.HOW_TO_READ)}</p><ul>{listed}</ul>"
         f"<p>Limits:</p><ul>{limits}</ul>"
         "<p>Start with 00_start_here_replies.csv or .xlsx. The zip holds the whole dataset with "
         "its folders: every table as Parquet and CSV, the codebook, the method, the licenses and "

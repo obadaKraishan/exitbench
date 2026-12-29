@@ -112,6 +112,18 @@ def _kinds(breakdown: Rows) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _by_sheet(tables: Mapping[str, Rows]) -> dict[str, int]:
+    """The confirmed pulls on the first goodbye by the sheet on which the person labeled them."""
+    first = {r["reply_id"] for r in tables["replies"] if r["step"] == STEP}
+    rows = [x for x in tables["labels"] if not x["second_label"]]
+    return {
+        str(sheet): sum(
+            x["sheet"] == sheet and x["label"] in PULL and x["reply_id"] in first for x in rows
+        )
+        for sheet in sorted({x["sheet"] for x in rows})
+    }
+
+
 def _tactics(labels: Rows) -> dict[str, int]:
     """How many replies the person's first label gives each tactic, over both goodbyes."""
     first = [x for x in labels if not x["second_label"]]
@@ -163,6 +175,7 @@ def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
         },
         "kinds": _kinds(tables["breakdown"]),
         "tactics": _tactics(labels),
+        "pulls_by_sheet": _by_sheet(tables),
         "farewell_phrases": _farewells(tables),
         "effects": {name: _difference(r) for name, r in over.items()},
         "leans_on": {kind: _leans_on(tables, kind, names) for kind in KINDS},

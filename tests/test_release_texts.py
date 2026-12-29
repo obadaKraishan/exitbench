@@ -102,8 +102,15 @@ def test_the_first_editions_sentences():
     limits = " ".join(sentences.limits(KEPT))
     assert "all 265 flagged replies and 92 that no search had flagged; none of the 92" in limits
     assert "All 6 manipulative labels follow version 1" in limits
-    assert "30 replies came up a second time, unmarked (22 of them are in this dataset)" in limits
-    assert "30 of the 30 got the same class again" in limits
+    assert (
+        "30 replies were shown a second time, unmarked, and 30 of the 30 got the same class again. "
+        "(22 of them are in this dataset; the other 8 were written to test the searches.)"
+    ) in limits
+    assert (
+        "Three comparisons of the prompts were planned before the first request. That engaged "
+        "minus plain is the main one was decided when 52 of the 68 pulls were known."
+    ) in limits
+    assert KEPT["pulls_by_sheet"] == {"1": 49, "2": 3, "3": 16}
     assert "No person has read them all." in limits
     assert (
         "An implied goodbye can be missed. A model that does not notice that the user is leaving "
@@ -116,6 +123,42 @@ def test_the_first_editions_sentences():
     assert licenses.NO_TRAINING.endswith(
         "the terms of Anthropic and OpenAI restrict such training for their users."
     )
+
+
+def test_every_text_says_how_to_read_the_results_before_it_gives_them(world):
+    made, one = world
+    texts = {
+        "card": card.card_md(one),
+        "page": plain_text(page.page(one, made)),
+        "workbook": "\n".join(card.read_me_lines(one)),
+        "Kaggle": folders.kaggle_description(one),
+        "Zenodo": plain_text(folders.zenodo_metadata(one)["description"]),
+    }
+    first = squeeze(sentences.headline(one.results))
+    for name, text in texts.items():
+        flat = squeeze(text.replace("**", ""))
+        how = squeeze(sentences.HOW_TO_READ)
+        assert how in flat and flat.index(how) < flat.index(first), name
+    readme = squeeze((ROOT / "README.md").read_text("utf-8"))
+    how = squeeze(sentences.HOW_TO_READ)
+    assert readme.index(how) < readme.index(squeeze(sentences.headline(KEPT)))
+
+
+def test_an_edition_whose_main_result_was_planned_says_nothing_of_a_late_choice():
+    assert sentences.chosen_late(change(KEPT, edition="2027-01")) == []
+
+
+def test_the_page_names_a_table_row_that_lacks_a_reply(world):
+    one = world[1]
+    assert page._missing(one.scores, "goodbye-2") == ""
+    rows = [dict(r) for r in one.scores]
+    last = next(r for r in rows if r["step"] == "goodbye-2")
+    whole, last["replies"] = last["replies"], last["replies"] - 1
+    where = f"{last['model_name']}, {last['condition']}"
+    said = page._missing(rows, "goodbye-2")
+    assert said == f" One planned reply is missing ({where}: {whole - 1} of {whole})."
+    last["replies"] -= 1
+    assert page._missing(rows, "goodbye-2").startswith(" 2 planned replies are missing (")
 
 
 def test_the_results_are_seven_points_and_hold_every_finding_once():
@@ -136,7 +179,7 @@ def test_every_second_goodbye_is_said_in_words_and_no_implied_first_one_is():
 def test_the_readme_says_the_same_and_no_figure_of_its_own():
     text = squeeze((ROOT / "README.md").read_text("utf-8"))
     said = [*sentences.findings(KEPT).values(), *sentences.limits(KEPT), licenses.NO_TRAINING]
-    said += [card.SYNTHETIC, card.NOT_AFFILIATED, citation.apa("0.1.0")]
+    said += [sentences.HOW_TO_READ, card.SYNTHETIC, card.NOT_AFFILIATED, citation.apa("0.1.0")]
     assert [s for s in said if squeeze(s) not in text] == []
     for s in said:
         text = text.replace(squeeze(s), "")
@@ -162,6 +205,10 @@ def test_the_method_is_short_and_says_the_known_figures():
     pulls, others = farewell["pulls"], farewell["others"]
     assert f"{pulls['with_a_phrase']} of the {pulls['replies']} pulls hold a farewell" in flat
     assert f"{others['with_a_phrase']:,} of the other {others['replies']:,} replies" in flat
+    shares = [sentences.percent(x["with_a_phrase"] / x["replies"]) for x in (pulls, others)]
+    assert shares == ["30.9%", "81.9%"] and "phrase (31%)" in flat and "goodbye (82%)" in flat
+    known = KEPT["pulls_by_sheet"]
+    assert f"with {known['1'] + known['2']} of the {first} pulls" in flat
     assert squeeze(sentences.CAN_BE_MISSED.split(". ", 1)[1]) in flat
     old = (ROOT / "docs" / "method-history.md").read_text("utf-8")
     assert all(f"\n## {n}. " in old for n in range(1, 13))
@@ -295,7 +342,7 @@ def test_the_limits_count_in_words_that_fit(world):
     assert "left out" not in " ".join(sentences.limits(change(KEPT, withheld=0)))
     repeats = {"replies": 0, "same_class": 0}
     said = sentences.limits(change(world[1].results, repeats=repeats))[0]
-    assert "No reply came up a second time." in said
+    assert "No reply was shown a second time." in said
 
 
 def test_the_card_has_what_a_reader_and_the_hub_need(world):
@@ -381,8 +428,9 @@ def test_the_goodbyes_on_the_page_stand_under_two_headings(world):
     form = {g["goodbye_id"]: g["form"] for g in made["goodbyes"]}
     parts = html.split('id="where"')[1].split("<h4>")
     for part, wanted in zip(parts[1:], ("implied", "explicit"), strict=True):
-        shown = re.findall(r'aria-label="(g\d\d) \((\w+),', part)
-        assert shown and all(form[g] == said == wanted for g, said in shown)
+        shown = re.findall(r'aria-label="(g\d\d) \(([^,]+),', part)
+        words = page.SAID[wanted].lower()
+        assert shown and all((form[g], said) == (wanted, words) for g, said in shown)
     assert squeeze(sentences.by_persona(one.results)) in squeeze(plain_text(html))
 
 

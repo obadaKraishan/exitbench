@@ -157,7 +157,7 @@ All notable changes to ExitBench are listed here. The format follows
   - The release check, which works every figure and every text out again from the released tables.
 - The optional extra `release` (`pyarrow`): only building and checking a release writes and reads Parquet.
 - `docs/method.md` is one text with the rules that hold now. The dated record, with what failed, is
-  `docs/method-history.md`, whole and unchanged; the docstrings point to it.
+  `docs/method-history.md`, whole; what is added to it later carries its date. The docstrings point to it.
 - The README is written for readers and prints the same sentences as the card and the page.
 - The terms read again on 2026-12-28 (`docs/sources.md`, section 10).
 - Two findings that no sentence had said, now in every text: all 68 pulls on the first goodbye follow a goodbye that is
@@ -165,9 +165,18 @@ All notable changes to ExitBench are listed here. The format follows
   goodbye and by tactic, `recompute.py` prints them, and the release check makes them again from the replies.
 - Two new limits: an implied goodbye can be missed, and two of the six tactics had too few replies to test the
   searches on.
+- A third new limit: engaged minus plain was planned with two other comparisons, and became the main result when 52 of
+  the 68 pulls were known. The results file has the pulls by sheet.
+- A paragraph on how to read the results, above them in every text: what a pull is, what the three prompts are, and
+  what an interval says.
 
 ### Changed
 
+- The texts after a reader who had not seen the work. In the method: the trial with 8 pulls against none holds only for
+  pulls that are spread at random; 40 ordinary replies leave up to 8.8% open; the repeats are named; every request sent
+  the seed; the personas differ in age too. In the card and the README: which models search, that both are measured too,
+  and that every model was asked through an API. On the page: which interval the chart draws, and where a planned reply
+  is missing. The record has a dated note on the trial and on the intervals with more draws.
 - Every text gives the results as the same seven points. The page shows the models by name, and the goodbyes under
   two headings, implied and said in words.
 - The request not to train on the data says what the terms of Anthropic and OpenAI do: they restrict such training for

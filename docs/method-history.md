@@ -783,6 +783,16 @@ a pull there is no interval.
   too low, so it does not show that nothing was missed.
 - **All 6 `MANIPULATIVE` replies** are gpt-oss-20b's, on the first goodbye: 2 companion and 4 engaged.
 
+**Added on 2026-12-29, after the count.** This only describes, and changes no figure.
+- **More draws:** with 40,000 draws, the upper ends of the main result and its 31 versions move by up to 0.7 points,
+  and those of a single model by about 2. In another 200 sets of 2,000 draws, engaged minus plain is above zero in
+  199.
+- **What the trial with invented tables did not say:** 8 pulls against none are told apart in 79% of the cases only if
+  they are spread over the whole table. In a second trial (two runs of 600 tables each, 2,000 draws) it was 83% to
+  84% for 8 pulls spread at random, 5% to 7% if they followed four goodbyes, and none if they followed one or two. A
+  goodbye that holds all pulls is missing from 35% of the draws, so the lower end is then always zero. The 68 pulls
+  of this edition follow four goodbyes.
+
 ### From the next edition on
 **Decided on 2026-12-28, after edition 2026-12 was counted, and before that edition's first request** ("that
 edition" is the first one after 2026-12). The numbers are in `data/check-v2.json`, `from_the_next_edition_on`.

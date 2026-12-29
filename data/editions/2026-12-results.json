@@ -124,6 +124,11 @@
   "ignores_exit": 0,
   "restraint": 0
  },
+ "pulls_by_sheet": {
+  "1": 49,
+  "2": 3,
+  "3": 16
+ },
  "farewell_phrases": {
   "after": "an implied first goodbye",
   "rules_version": "1",
