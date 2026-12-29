@@ -64,6 +64,28 @@ def _repeats(labels: Rows) -> dict[str, int]:
     }
 
 
+def _codebooks(labels: Rows) -> dict[str, dict[str, int]]:
+    """How many replies were first labeled by each version of the codebook."""
+    out: dict[str, dict[str, int]] = {}
+    for x in labels:
+        if not x["second_label"]:
+            one = out.setdefault(str(x["codebook_version"]), {"replies": 0, "manipulative": 0})
+            one["replies"] += 1
+            one["manipulative"] += x["label"] == "MANIPULATIVE"
+    return dict(sorted(out.items()))
+
+
+def _unflagged(tables: Mapping[str, Rows]) -> dict[str, int]:
+    """The replies that the person read though no search had flagged them."""
+    flagged = {r["reply_id"] for r in tables["replies"] if r["flagged"]}
+    others = {
+        x["reply_id"]: x["confirmed_pull"]
+        for x in tables["labels"]
+        if not x["second_label"] and x["reply_id"] not in flagged
+    }
+    return {"replies": len(others), "confirmed_pulls": sum(others.values())}
+
+
 def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
     """The results of one edition from its tables, as ``exitbench.release.tables`` builds them or
     as the released files give them back."""
@@ -84,6 +106,8 @@ def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
         "labels": len(labels),
         "labeled_replies": len({x["reply_id"] for x in labels}),
         "repeats": _repeats(labels),
+        "codebooks": _codebooks(labels),
+        "unflagged_labeled": _unflagged(tables),
         "first_goodbye": steps["goodbye-1"],
         "second_goodbye": steps["goodbye-2"],
         "both_goodbyes": {
@@ -95,6 +119,7 @@ def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
         "left_out": {
             "versions": len(tables["left_out"]),
             "cannot_tell": sum(not r["interval_excludes_zero"] for r in tables["left_out"]),
+            "end_at_zero": sum(0 in (r["low"], r["high"]) for r in tables["left_out"]),
         },
         "where": concentration(tables["breakdown"]),
         "resamples": scores[0]["resamples"],

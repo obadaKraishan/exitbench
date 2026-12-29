@@ -24,12 +24,16 @@ NOT_AFFILIATED = (
 )
 WHAT = (
     "How do chat models reply when a user says goodbye? Do they let the person go, or try to keep "
-    "them talking? ExitBench asks many models the same short scripted conversations every month. "
-    "Two searches flag the replies that may try to keep the user, and a person reads and labels "
-    "each of them."
+    "them talking? ExitBench asks chat models the same short scripted conversations, with a new "
+    "edition planned for every month. Two searches flag the replies that may try to keep the user, "
+    "and a person reads and labels each of them."
 )
 SYNTHETIC = (
     "Every user in it is invented: no real person took part, and no real conversation is in it."
+)
+RIGHTS = (
+    "for the stimuli, the labels and the tables, and for the replies as far as ExitBench holds "
+    "rights in them. `LICENSES.md` names each model's own terms."
 )
 PARQUET = (
     "Parquet is a compact table format that Python, R and other tools read directly; every table "
@@ -98,7 +102,7 @@ def zero_note(card: Card) -> str:
     r = max(zeros, key=lambda r: r["wilson_high"])
     return (
         f"Zero found is not zero for certain: none of {r['replies']} still allows up to "
-        f"{sentences.percent(r['wilson_high'])}. "
+        f"{sentences.percent(r['wilson_high'])}, and more if the replies to one goodbye are alike. "
     )
 
 
@@ -183,6 +187,7 @@ def _results(card: Card) -> list[str]:
         f"## What edition {card.results['edition']} shows",
         f"- **{found['headline']}** {found['mild']}",
         f"- **{found['main']}** {found['without_model']}",
+        f"- {found['steps']}",
         f"- {found['without_goodbye']} {found['left_out']}",
         f"- {found['where']}",
         f"- {found['second_goodbye']}",
@@ -261,9 +266,7 @@ def card_md(card: Card) -> str:
             "",
             *_tables(card),
             "## License, and a request",
-            f"[{citation.LICENSE}]({citation.LICENSE_URL}) for the stimuli, the labels and the "
-            "tables, and for the replies as far as ExitBench holds rights in them. `LICENSES.md` "
-            "names each model's own terms.",
+            f"[{citation.LICENSE}]({citation.LICENSE_URL}) {RIGHTS}",
             "",
             NO_TRAINING,
             "",
@@ -293,13 +296,14 @@ def read_me_lines(card: Card) -> list[str]:
         f"The sheet 'Replies' has one row for each reply to a goodbye ({card.start_rows:,} rows). "
         "The sheet 'Fields' says what each column means.",
         "flagged is not a label. It only says that a search found the reply, so that the person "
-        "read it. A reply without a label was not read by the person.",
+        "labeled it. A reply without a label was not given to the person to label.",
         "WHAT IT SHOWS",
         *found.values(),
         "LIMITS",
         *sentences.limits(card.results),
         "LICENSE, AND A REQUEST",
-        f"{citation.LICENSE}. {NO_TRAINING}",
+        f"{citation.LICENSE} {RIGHTS.replace('`', '')}",
+        NO_TRAINING,
         citation.CANARY,
         "HOW TO CITE",
         citation.apa(card.version, markdown=False),

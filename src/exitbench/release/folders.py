@@ -51,7 +51,7 @@ def kaggle_description(card: cards.Card) -> str:
             "user wrote and the person's label where there is one. The same as `.xlsx`.",
             "- `fields.csv` says what each column means; `CODEBOOK.md` and `METHOD.md` say how a "
             "reply was labeled.",
-            "- `recompute.py` makes every figure again from these files.",
+            "- `recompute.py` makes the results again from these files and compares every figure.",
             "",
             f"## What edition {card.results['edition']} shows",
             *(f"- {line}" for line in found.values()),
@@ -69,7 +69,7 @@ def kaggle_description(card: cards.Card) -> str:
             "`flagged` is not a label. It only says that a search found the reply.",
             "",
             "## License, and a request",
-            f"{citation.LICENSE}; `LICENSES.md` names each model's own terms. {NO_TRAINING}",
+            f"{citation.LICENSE} {cards.RIGHTS} {NO_TRAINING}",
             "",
             citation.CANARY,
             "",
@@ -150,7 +150,8 @@ def zenodo_metadata(card: cards.Card) -> dict[str, Any]:
         f"<p>Limits:</p><ul>{limits}</ul>"
         "<p>Start with 00_start_here_replies.csv or .xlsx. The zip holds the whole dataset with "
         "its folders: every table as Parquet and CSV, the codebook, the method, the licenses and "
-        "a script that makes every figure again.</p>"
+        "a script that makes the results again and compares every figure.</p>"
+        f"<p>{citation.LICENSE} {_html(cards.RIGHTS)}</p>"
         f"<p>{_html(NO_TRAINING)}</p><p>{_html(cards.NOT_AFFILIATED)}</p>"
     )
     return {

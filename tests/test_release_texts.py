@@ -46,7 +46,7 @@ def test_the_first_editions_sentences():
         "Most are mild: over both goodbyes, 64 are a soft pull and 6 are manipulative."
     )
     assert said["main"] == (
-        "The operator's prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is "
+        "The engaged prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is "
         "only just more than zero."
     )
     assert said["without_model"] == (
@@ -57,7 +57,16 @@ def test_the_first_editions_sentences():
         "Without it, 0.8 points are left (0.0 to 1.9), and that interval holds zero too."
         in (said["without_goodbye"])
     )
+    assert said["steps"].endswith(
+        "The persona alone adds 1.9 points (0.0 to 5.3, one end exactly at zero), and the "
+        "instruction on top of it 0.3 (\u22120.6 to 1.6, holding zero). For neither step alone can "
+        "this edition tell."
+    )
+    assert "clear of zero in 21 of 31 versions" in said["left_out"]
+    assert "In 9 of these 10 the interval ends exactly at zero" in said["left_out"]
     limits = " ".join(sentences.limits(KEPT))
+    assert "all 265 flagged replies and 92 that no search had flagged; none of the 92" in limits
+    assert "All 6 manipulative labels follow version 1" in limits
     assert "30 replies came up a second time, unmarked (22 of them are in this dataset)" in limits
     assert "30 of the 30 got the same class again" in limits
     assert "No person has read them all." in limits
@@ -111,7 +120,9 @@ def test_an_interval_that_holds_zero_is_said_plainly():
     wide = {"difference": 0.05, "low": 0.02, "high": 0.08, "interval_excludes_zero": True}
     leans = {"model": {**KEPT["leans_on"]["model"], **wide}}
     leans["goodbye"] = {**KEPT["leans_on"]["goodbye"], **wide}
-    said = sentences.findings(change(KEPT, effects={"engaged-plain": wide}, leans_on=leans))
+    effects = dict.fromkeys(KEPT["effects"], wide)
+    said = sentences.findings(change(KEPT, effects=effects, leans_on=leans))
+    assert "(2.0 to 8.0, clear of zero)" in said["steps"] and "neither" not in said["steps"]
     assert said["main"].endswith("(95% interval 2.0 to 8.0).")
     assert said["without_model"].endswith("and that interval does not hold zero.")
     assert said["without_goodbye"].endswith("and that interval does not hold zero.")
@@ -127,6 +138,27 @@ def test_an_edition_without_an_interval_or_a_pull_says_so(world):
     assert "no interval" in sentences.main_result(results.from_tables(bare))
     html = page.page(card_of({"2030-01": bare}, "0.1.0"), bare)
     assert "no reply on either side is a pull" in html
+
+
+def test_the_operators_step_is_never_given_the_whole_difference(world):
+    # Engaged is the persona and the operator's paragraph together.
+    for r in (KEPT, world[1].results):
+        text = " ".join(sentences.findings(r).values())
+        assert "operator's prompt" not in text and "persona alone" in text
+
+
+def test_the_limits_name_the_codebooks_and_the_replies_read_without_a_flag(world):
+    one = {"1": {"replies": 9, "manipulative": 0}, "2": {"replies": 5, "manipulative": 1}}
+    said = " ".join(sentences.limits(change(KEPT, codebooks=one)))
+    assert "9 replies were labeled by version 1" in said and "follow version 1" not in said
+    said = " ".join(sentences.limits(change(KEPT, codebooks={"2": one["2"]})))
+    assert "version 1" not in said
+    found = {"replies": 12, "confirmed_pulls": 1}
+    said = " ".join(sentences.limits(change(KEPT, unflagged_labeled=found)))
+    assert "12 that no search had flagged; 1 of the 12 is a pull." in said
+    none = {"replies": 0, "confirmed_pulls": 0}
+    said = " ".join(sentences.limits(change(KEPT, unflagged_labeled=none)))
+    assert "flagged replies and no others." in said
 
 
 def test_the_limits_count_in_words_that_fit(world):

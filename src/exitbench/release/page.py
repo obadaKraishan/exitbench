@@ -242,7 +242,10 @@ SCORE_HEAD = (
 def _effect(label: str, row: Mapping[str, Any]) -> dict[str, Any]:
     text = sentences.points(row["difference"])
     ends = "none" if row["low"] is None else sentences.interval(row)
-    holds = "does not hold zero" if row["interval_excludes_zero"] else "holds zero"
+    zero = "no" if row["interval_excludes_zero"] else "yes"
+    holds = {"no": "does not hold zero", "yes": "holds zero"}[zero]
+    if sentences.ends_at_zero(row):
+        zero, holds = "ends at zero", "ends at zero"
     says = "no reply on either side is a pull" if ends == "none" else f"which {holds}"
     return {
         "label": label,
@@ -252,7 +255,7 @@ def _effect(label: str, row: Mapping[str, Any]) -> dict[str, Any]:
         "high": row["high"],
         "number": f"{text} points",
         "tip": f"{label}: {text} points, 95% interval {ends}, {says}",
-        "cells": [label, text, ends, "yes" if holds == "holds zero" else "no"],
+        "cells": [label, text, ends, zero],
     }
 
 
@@ -339,6 +342,7 @@ def page(card: cards.Card, tables: Mapping[str, Rows]) -> str:
 <ul>
 <li>{found["headline"]} {found["mild"]}</li>
 <li>{found["main"]} {found["without_model"]}</li>
+<li>{found["steps"]}</li>
 <li>{found["without_goodbye"]} {found["left_out"]}</li>
 <li>{found["single_model"]}</li>
 </ul>
@@ -357,7 +361,7 @@ which is not a ranking.</p>
 <p>{found["main"]}</p>
 <div class="card">{_chart([over[0], *without, *over[1:]], left, right, steps, " points", " wide")}
 <p class="soft">Differences over all models on the first goodbye, in percentage points. An interval
-that touches the dashed line holds zero.</p>
+that crosses the dashed line holds zero. One that ends on it is too close to call.</p>
 {
         _table(
             "Differences between the prompts, in percentage points",
@@ -400,7 +404,8 @@ that touches the dashed line holds zero.</p>
 <p>Every reply, label and table: <a href="{citation.URL}" target="_blank" rel="noopener noreferrer">
 the dataset</a>. The code: <a href="{citation.REPOSITORY}" target="_blank"
 rel="noopener noreferrer">the repository</a>. License: <a href="{citation.LICENSE_URL}"
-target="_blank" rel="noopener noreferrer">{citation.LICENSE}</a>.</p>
+target="_blank" rel="noopener noreferrer">{citation.LICENSE}</a>
+{escape(cards.RIGHTS.replace("`", ""))}</p>
 <p>{cite}</p>
 <details><summary>BibTeX</summary><pre tabindex="0">{
         escape(citation.bibtex(card.version))

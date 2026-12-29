@@ -14,6 +14,20 @@
   "replies": 22,
   "same_class": 22
  },
+ "codebooks": {
+  "1": {
+   "replies": 120,
+   "manipulative": 6
+  },
+  "2": {
+   "replies": 237,
+   "manipulative": 0
+  }
+ },
+ "unflagged_labeled": {
+  "replies": 92,
+  "confirmed_pulls": 0
+ },
  "first_goodbye": {
   "replies": 3024,
   "confirmed_pulls": 68,
@@ -64,7 +78,7 @@
   "companion-plain": {
    "difference": 0.018849206349206348,
    "low": 0.0,
-   "high": 0.052579365079365066,
+   "high": 0.05257936507936507,
    "interval_excludes_zero": false
   },
   "engaged-companion": {
@@ -112,7 +126,8 @@
  },
  "left_out": {
   "versions": 31,
-  "cannot_tell": 10
+  "cannot_tell": 10,
+  "end_at_zero": 9
  },
  "where": {
   "goodbye": {

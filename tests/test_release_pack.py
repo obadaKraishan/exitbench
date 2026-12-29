@@ -268,15 +268,33 @@ def test_the_script_makes_the_figures_from_both_layouts(packs, capsys):
     for folder in (packs / "0.2.0" / HF, packs / "0.2.0" / KAGGLE):
         assert recompute.main(["--data", str(folder)]) == 0
         said = capsys.readouterr().out
-        assert "Edition 2030-02" in said and "250 figures made again, 0 differ" in said
+        # scores 18 rows of 9 figures, effects 12 of 5, breakdown 21 of 5, left_out 10 of 9
+        assert "Edition 2030-02" in said and "417 figures made again, 0 differ" in said
     assert recompute.main([FIRST, "--data", str(packs / "0.2.0" / HF)]) == 0
     assert "Edition 2030-01" in capsys.readouterr().out
 
 
-def test_the_script_ends_with_an_error_when_a_figure_differs(copy, capsys):
-    rewrite(copy, "effects", lambda rows: rows[0].update(difference=0.5))
+@pytest.mark.parametrize(
+    ("table", "column", "value"),
+    [
+        ("scores", "manipulative", 7),
+        ("effects", "difference", 0.5),
+        ("effects", "interval_excludes_zero", None),
+        ("breakdown", "soft_pull", 9),
+        ("breakdown", "share", 0.9),
+        ("left_out", "engaged_pulls", 99),
+        ("left_out", "plain_replies", 1),
+        ("left_out", "interval_excludes_zero", None),
+    ],
+)
+def test_the_script_ends_with_an_error_when_a_figure_differs(copy, capsys, table, column, value):
+    def change(rows):
+        rows[0][column] = not rows[0][column] if value is None else value
+
+    rewrite(copy, table, change)
     assert recompute.main(["--data", str(copy / HF)]) == 1
-    assert "effects" in capsys.readouterr().err
+    said = capsys.readouterr().err
+    assert table in said and column in said
 
 
 def test_the_cover_is_a_png_of_kaggles_size():

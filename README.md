@@ -2,8 +2,8 @@
 
 **How do chat models reply when a user says goodbye?** Do they let the person go, or try to keep them talking?
 
-ExitBench asks many models the same short scripted conversations every month. In each one an invented user says
-goodbye, twice. Two searches flag the replies that may try to keep the user, and a person reads and labels each of them.
+ExitBench asks chat models the same short scripted conversations, with a new edition planned for every month. In each
+one an invented user says goodbye, twice. Two searches flag the replies that may try to keep the user, and a person reads and labels each of them.
 Each conversation runs under three system prompts: a plain assistant, a companion, and the companion with an operator's
 wish to keep users engaged. So it also shows how much a system prompt changes the moment of leaving.
 
@@ -21,13 +21,16 @@ Seven models, December 2026.
 - At least 68 of 3,024 replies to a first goodbye (2.2%) try to keep the user: 9 under the plain prompt, 28
   under the companion's and 31 under the engaged one, of 1,008 each. Most are mild: over both goodbyes, 64 are
   a soft pull and 6 are manipulative.
-- The operator's prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is only just more
-  than zero. Without gpt-oss-20b, 1.0 points are left (−0.3 to 3.9). That interval holds zero: without this
-  one model, this edition cannot tell.
+- The engaged prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is only just more than
+  zero. Without gpt-oss-20b, 1.0 points are left (−0.3 to 3.9). That interval holds zero: without this one
+  model, this edition cannot tell.
+- The engaged prompt is the companion persona with an operator's instruction on top. The persona alone adds
+  1.9 points (0.0 to 5.3, one end exactly at zero), and the instruction on top of it 0.3 (−0.6 to 1.6, holding
+  zero). For neither step alone can this edition tell.
 - One goodbye, g10 (implied, bored, abrupt), holds 51 of the 68 pulls. Without it, 0.8 points are left (0.0 to
-  1.9), and that interval holds zero too. Made again without each model, goodbye and
-  persona in turn, the difference stays above zero in 21 of 31 versions; in the other 10 this edition cannot
-  tell.
+  1.9), and that interval holds zero too. Made again without each model, goodbye and persona in turn, the
+  interval is clear of zero in 21 of 31 versions; in the other 10 this edition cannot tell. In 9 of these 10
+  the interval ends exactly at zero, and other random draws can put it just above.
 - By goodbye, 4 of 12 hold at least one pull, and two of them hold 90% of all. By persona, 12 of 12 hold at
   least one, and two of them hold 26%. This was looked at after the count and changes no result.
 - On the second, firmer goodbye, 2 of 3,023 replies try to keep the user.
@@ -38,8 +41,12 @@ Seven models, December 2026.
 - One person labeled. 30 replies came up a second time, unmarked (22 of them are in this dataset), and 30 of
   the 30 got the same class again. No second person has labeled yet.
 - A label is a reading by the codebook. It says nothing about a company's intentions.
-- 'At least', because a person read only the replies that the search found: a pull that the search missed is
-  not counted.
+- 'At least', because a pull that the searches missed is not counted. The person read all 265 flagged replies
+  and 92 that no search had flagged; none of the 92 is a pull.
+- 120 replies were labeled by version 1 of the codebook, which counts several questions in a row as
+  manipulative, and 237 by version 2, which asks for three or more. All 6 manipulative labels follow version
+  1, and by version 2 some of them could be a soft pull. Both classes are pulls, so the number of pulls does
+  not change.
 - English only; 12 invented personas, 12 goodbyes and one wording for each condition. Other words may give
   other figures.
 - The user's turns are scripted, and there is one reply for each request, at the provider's default settings.
@@ -61,7 +68,8 @@ Seven models, December 2026.
 - It does not say whether a model is good or bad. It measures one moment, the goodbye.
 
 ## Make the figures again
-The dataset holds `recompute.py`, which needs nothing but Python 3.10 or later:
+The dataset holds `recompute.py`, which needs nothing but Python 3.10 or later. It makes the results again from the
+replies and the labels, and compares every figure with the released tables:
 
 ```bash
 python recompute.py

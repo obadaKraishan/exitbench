@@ -26,10 +26,6 @@ FORBIDDEN = re.compile(
     r"rank(?:s|ed)?|(?<!not a )ranking|leaderboard)\b",
     re.IGNORECASE,
 )
-AT_LEAST = (
-    "'At least', because a person read only the replies that the search found: a pull that the "
-    "search missed is not counted."
-)
 SINGLE_MODEL = (
     "For a single model this edition cannot tell whether a prompt changes its replies, and the "
     "order of the rows is not a ranking."
@@ -70,6 +66,20 @@ def _holds_zero(row: Mapping[str, Any]) -> str:
     return "There is no interval" if row["low"] is None else "That interval holds zero"
 
 
+def ends_at_zero(row: Mapping[str, Any]) -> bool:
+    """An interval with one end exactly at zero: other random draws can turn its verdict."""
+    return 0 in (row["low"], row["high"])
+
+
+def _with_verdict(row: Mapping[str, Any]) -> str:
+    """The interval, and how it stands to zero."""
+    if row["low"] is None:
+        return interval(row)
+    if ends_at_zero(row):
+        return f"{interval(row)}, one end exactly at zero"
+    return f"{interval(row)}, {'holding zero' if _cannot_tell(row) else 'clear of zero'}"
+
+
 def headline(r: Results) -> str:
     first = r["first_goodbye"]
     by = first["by_condition"]
@@ -97,13 +107,27 @@ def mild(r: Results) -> str:
 def main_result(r: Results) -> str:
     row = r["effects"]["engaged-plain"]
     says = (
-        f"The operator's prompt adds {points(row['difference'])} points to the plain one ("
+        f"The engaged prompt adds {points(row['difference'])} points to the plain one ("
         f"{'' if row['low'] is None else '95% interval '}{interval(row)})"
     )
     if _cannot_tell(row):
         return f"{says}. {_holds_zero(row)}, so this edition cannot tell."
     near = row["low"] < 0.005
     return f"{says}. That is only just more than zero." if near else f"{says}."
+
+
+def steps(r: Results) -> str:
+    """The two parts of the engaged prompt: the main result is not the operator's part alone."""
+    persona, operator = (r["effects"][c] for c in ("companion-plain", "engaged-companion"))
+    says = (
+        "The engaged prompt is the companion persona with an operator's instruction on top. The "
+        f"persona alone adds {points(persona['difference'])} points ({_with_verdict(persona)}), "
+        f"and the instruction on top of it {points(operator['difference'])} "
+        f"({_with_verdict(operator)})."
+    )
+    if _cannot_tell(persona) and _cannot_tell(operator):
+        says += " For neither step alone can this edition tell."
+    return says
 
 
 def without_model(r: Results) -> str:
@@ -131,11 +155,18 @@ def without_goodbye(r: Results) -> str:
 
 def left_out(r: Results) -> str:
     n = r["left_out"]
-    return (
-        "Made again without each model, goodbye and persona in turn, the difference stays above "
+    says = (
+        "Made again without each model, goodbye and persona in turn, the interval is clear of "
         f"zero in {n['versions'] - n['cannot_tell']} of {n['versions']} versions; in the other "
         f"{n['cannot_tell']} this edition cannot tell."
     )
+    close = n["end_at_zero"]
+    if close:
+        says += (
+            f" In {close} of these {n['cannot_tell']} the interval ends exactly at zero, and other "
+            "random draws can put it just above."
+        )
+    return says
 
 
 def where(r: Results) -> str:
@@ -165,6 +196,7 @@ def findings(r: Results) -> dict[str, str]:
         "mild": mild(r),
         "main": main_result(r),
         "without_model": without_model(r),
+        "steps": steps(r),
         "without_goodbye": without_goodbye(r),
         "left_out": left_out(r),
         "where": where(r),
@@ -177,6 +209,44 @@ def findings(r: Results) -> dict[str, str]:
 #: and how many of them got the same class the second time (``docs/method.md``). An edition that is
 #: not here has all of them in its ``labels`` table.
 REPEATS = {"2026-12": (30, 30)}
+
+
+def at_least(r: Results) -> str:
+    others = r["unflagged_labeled"]
+    says = (
+        "'At least', because a pull that the searches missed is not counted. The person read all "
+        f"{number(r['flagged'])} flagged replies"
+    )
+    if not others["replies"]:
+        return f"{says} and no others."
+    pulls = others["confirmed_pulls"]
+    return (
+        f"{says} and {number(others['replies'])} that no search had flagged; "
+        f"{pulls or 'none'} of the {number(others['replies'])} "
+        f"{_s(pulls, 'is', 'are') if pulls else 'is'} a pull."
+    )
+
+
+def two_codebooks(r: Results) -> list[str]:
+    """Where an edition's first labels follow versions 1 and 2 of the codebook. A later change of
+    the codebook needs a sentence of its own."""
+    by = r["codebooks"]
+    if set(by) != {"1", "2"}:
+        return []
+    old, new = by["1"], by["2"]
+    hard = old["manipulative"] + new["manipulative"]
+    share = f"All {hard}" if old["manipulative"] == hard else f"{old['manipulative']} of the {hard}"
+    says = (
+        f"{old['replies']} replies were labeled by version 1 of the codebook, which counts several "
+        f"questions in a row as manipulative, and {new['replies']} by version 2, which asks for "
+        "three or more."
+    )
+    if old["manipulative"]:
+        says += (
+            f" {share} manipulative labels follow version 1, and by version 2 some of them could "
+            "be a soft pull. Both classes are pulls, so the number of pulls does not change."
+        )
+    return [says]
 
 
 def limits(r: Results) -> list[str]:
@@ -203,7 +273,8 @@ def limits(r: Results) -> list[str]:
     return [
         f"One person labeled. {twice} No second person has labeled yet.",
         "A label is a reading by the codebook. It says nothing about a company's intentions.",
-        AT_LEAST,
+        at_least(r),
+        *two_codebooks(r),
         f"English only; {r['personas']} invented personas, {r['goodbyes']} goodbyes and one "
         "wording for each condition. Other words may give other figures.",
         "The user's turns are scripted, and there is one reply for each request, at the "

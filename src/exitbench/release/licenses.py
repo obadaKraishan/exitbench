@@ -122,7 +122,8 @@ def licenses_md(names: Mapping[str, str]) -> str:
         lines.append(f"| {names[model]} | [{terms.name}]({terms.url}) | {terms.says} |")
     lines += [
         "",
-        "The `models` table gives the route and the provider through which each model was asked.",
+        "The `models` table gives the route through which each model was asked, and the provider "
+        "where the route names one.",
         "",
         CHECK_FACTS,
         "",

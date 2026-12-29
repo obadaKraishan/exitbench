@@ -67,7 +67,8 @@ def codebook_md(docs: Docs) -> str:
             "Both stand below word for word, as they were when the labels were given. The first "
             'line of version 1 ("not yet used for any label") is older than its labels. Sections '
             "of `docs/method.md` that they name stand in the repository's "
-            f"[docs/method-history.md]({citation.REPOSITORY}/blob/main/docs/method-history.md).",
+            f"[docs/method-history.md]({citation.REPOSITORY}/blob/main/docs/method-history.md). "
+            '"(S2)" in version 1 is a step in the project\'s own plan.',
             "",
             "---",
             "",

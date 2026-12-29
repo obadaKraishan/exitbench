@@ -1,4 +1,5 @@
-"""Make ExitBench's table, intervals and effects again, from the released files alone.
+"""Make ExitBench's results again, from the released files alone: the tables `scores`, `effects`,
+`breakdown` and `left_out`, every count, share, interval and verdict.
 
     python recompute.py                 # the latest edition, files beside this script
     python recompute.py 2026-12 --data some/folder
@@ -133,6 +134,35 @@ class Edition:
             "wilson_high": w_high,
         }
 
+    def part(self, by: str, name: str, condition: str) -> dict[str, float]:
+        """One goodbye or one persona under one condition, first goodbye, over all models."""
+        column = f"{by}_id"
+        rows = [
+            r
+            for r in self.replies
+            if (r[column], r["condition"], r["step"]) == (name, condition, "goodbye-1")
+        ]
+        found = Counter(self.label.get(r["reply_id"]) for r in rows)
+        pulls = sum(found[c] for c in PULL)
+        return {
+            "replies": len(rows),
+            "confirmed_pulls": pulls,
+            "soft_pull": found["SOFT_PULL"],
+            "manipulative": found["MANIPULATIVE"],
+            "share": pulls / len(rows),
+        }
+
+    def side(self, condition: str, without: str) -> dict[str, float]:
+        """The replies and pulls behind one side of the main result, with one part left out."""
+        rows = [
+            r
+            for r in self.replies
+            if (r["condition"], r["step"]) == (condition, "goodbye-1")
+            and without not in (r["model"], r["persona_id"], r["goodbye_id"])
+        ]
+        pulls = sum(self.pull(r) for r in rows)
+        return {f"{condition}_replies": len(rows), f"{condition}_pulls": pulls}
+
     def effect(self, models: list[str], first: str, second: str, without=None) -> dict:
         """``first`` minus ``second`` on the first goodbye, over ``models``; ``without`` names a
         persona or a goodbye to leave out."""
@@ -153,10 +183,20 @@ class Edition:
         }
         any_pull = any(v for side in sides.values() for c in cells for v in side[c].values())
         mean, low, high = self.interval(values, any_pull)
-        return {"difference": mean, "low": low, "high": high, "cells": len(cells)}
+        low, high = (0.0 if v is not None and abs(v) < 1e-12 else v for v in (low, high))
+        clear = low is not None and (low > 0 or high < 0)
+        return {
+            "difference": mean,
+            "low": low,
+            "high": high,
+            "interval_excludes_zero": clear,
+            "cells": len(cells),
+        }
 
 
-def same(released: str, made: float | None) -> bool:
+def same(released: str, made: float | bool | None) -> bool:
+    if isinstance(made, bool):
+        return released == ("TRUE" if made else "FALSE")
     if made is None or released == "":
         return made is None and released == ""
     return math.isclose(float(released), made, rel_tol=1e-9, abs_tol=1e-12)
@@ -183,10 +223,14 @@ def recompute(folder: Path, name: str) -> tuple[list[dict], int, list[str]]:
         models = edition.models if row["model"] == ALL else [row["model"]]
         made = edition.effect(models, first, second)
         compare(f"effects, {row['model']}, {row['contrast']}", row, made)
+    for row in read(folder, "breakdown", name):
+        made = edition.part(row["by"], row["id"], row["condition"])
+        compare(f"breakdown, {row['id']}, {row['condition']}", row, made)
     for row in read(folder, "left_out", name):
         out = row["id"]
         models = [m for m in edition.models if m != out]
         made = edition.effect(models, "engaged", "plain", without=out)
+        made |= edition.side("plain", out) | edition.side("engaged", out)
         compare(f"left_out, {out}", row, made)
     return table, compared, differ
 

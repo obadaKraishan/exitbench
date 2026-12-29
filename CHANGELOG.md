@@ -158,6 +158,15 @@ All notable changes to ExitBench are listed here. The format follows
 - The terms read again on 2026-12-28 (`docs/sources.md`, section 10).
 
 ### Changed
+
+- An interval's end no longer changes in its last digit from run to run: the paired cells are read in a
+  fixed order, and what rounding leaves of a zero is zero (`exitbench.stats`, `exitbench.pulls`). No
+  figure, interval or verdict that was reported changes.
+- The texts of the release after a check from the outside: the 2.2 points belong to the engaged prompt,
+  which is the companion persona and the operator's instruction together, and both steps are named; an
+  interval that ends exactly at zero is called a close call; the limits say which labels follow which
+  version of the codebook, and how many replies the person read without a flag. `recompute.py` makes
+  `breakdown`, the counts of `left_out` and every verdict again too.
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
   with no fallbacks, `data_collection: "deny"` and zero data retention, on ExitBench's own key, or
   Kaggle's Model Proxy with its two-hour key renewed; caps, retries, a log of every attempt with its
