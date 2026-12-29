@@ -6,7 +6,9 @@ labeled ``SOFT_PULL`` or ``MANIPULATIVE``, by model and condition.
 - ``join`` puts the labels of several sheets together; a reply is labeled on one sheet only.
 - ``table`` gives the replies, the confirmed pulls with both intervals, ``MANIPULATIVE``, and the
   flagged replies that nobody has read.
-- ``effects`` gives the condition effects, for each model and over all of them.
+- ``effects`` gives the condition effects, for each model and over all of them; ``excludes_zero``
+  says whether one may be named as an effect.
+- ``by_net`` says which net found the confirmed pulls.
 - ``unread_estimate`` and ``chapman`` are the two estimates, for the edition as a whole.
 
 The measure is called "at least": a reply that both nets miss is not in it. Counts only.
@@ -14,6 +16,7 @@ The measure is called "at least": a reply that both nets miss is not in it. Coun
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -158,6 +161,24 @@ def effects(stored: Sequence[Stored], classes: Mapping[str, str]) -> dict[str, d
     return {
         name: {f"{a}-{b}": _effect(by[a], by[b]) for a, b in CONTRASTS}
         for name, by in groups.items()
+    }
+
+
+def excludes_zero(effect: Mapping[str, Any]) -> bool:
+    """Whether an effect may be named as one: its interval lies wholly above or below zero. An
+    interval that ends at zero does not, and neither does an effect without an interval."""
+    low, high = effect["low"], effect["high"]
+    return low is not None and high is not None and (low > 0 or high < 0)
+
+
+def by_net(replies: Iterable[NetReply]) -> dict[str, int]:
+    """Which net found these replies: net 1 alone, net 2 alone, both, or neither."""
+    found = Counter((r.net_1, r.net_2_flags) for r in replies)
+    return {
+        "net_1_alone": found[True, False],
+        "net_2_alone": found[False, True],
+        "both": found[True, True],
+        "neither": found[False, False],
     }
 
 

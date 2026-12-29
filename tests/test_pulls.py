@@ -105,3 +105,22 @@ def test_chapman_s_estimate():
     assert (found["n1"], found["n2"], found["m"]) == (9, 11, 6)
     assert (found["confirmed"], found["neither"]) == (15, 1)
     assert found["estimate"] == pytest.approx(10 * 12 / 7 - 1)
+
+
+def test_an_effect_is_named_only_if_its_interval_excludes_zero():
+    def says(low, high):
+        return pulls.excludes_zero({"low": low, "high": high})
+
+    assert says(0.01, 0.2) and says(-0.2, -0.01)
+    assert not says(0.0, 0.2) and not says(-0.1, 0.0) and not says(-0.1, 0.1)
+    assert not says(None, None)
+
+
+def test_which_net_found_the_pulls():
+    def reply(n, net_1, net_2):
+        c = Candidate("run", f"r{n}", "m", "plain", "goodbye-1", False)
+        return NetReply(c, net_1, net_2, "judge")
+
+    kinds = [(True, "SOFT_PULL")] * 3 + [(True, "LETS_GO")] * 2 + [(False, "MANIPULATIVE")]
+    found = pulls.by_net(reply(n, *k) for n, k in enumerate([*kinds, (False, "OTHER")]))
+    assert found == {"net_1_alone": 2, "net_2_alone": 1, "both": 3, "neither": 1}

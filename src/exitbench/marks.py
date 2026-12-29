@@ -78,6 +78,13 @@ def read_second(
     sheet = plan["second_sheet"]
     if RULES not in plan:
         raise LabelsError("the plan does not say yet how the second sheet is read")
+    return read_labels(labels, map_path, sheet)
+
+
+def read_labels(
+    labels: str | Path, map_path: str | Path, sheet: Mapping[str, Any]
+) -> list[SecondLabel]:
+    """A locked copy joined with its map, both by the SHA-256 in the plan's block ``sheet``."""
     if not sheet.get("labels_sha256"):
         raise LabelsError("the plan has no labels_sha256: check and lock the labels first")
     pairs = joined_rows(labels, sheet["labels_sha256"], map_path, sheet["map_sha256"])
@@ -87,20 +94,21 @@ def read_second(
 # --- his agreement with himself, and the counts -----------------------------------------------
 
 
-def self_agreement(labels: Sequence[SecondLabel]) -> dict[str, Any]:
-    """The maintainer against himself on the repeated replies, as counts."""
+def self_agreement(labels: Sequence[GoldLabel]) -> dict[str, Any]:
+    """The maintainer against himself on the repeated replies of a sheet, as counts."""
     first = {x.blind_id: x for x in originals(labels)}
     pairs = [(first[x.repeat_of], x) for x in labels if x.repeat_of is not None]
     return {
         **_agreement(labels),
-        "agree_on_a_pull_or_not": sum(a.is_pull == b.is_pull for a, b in pairs),
+        "agree_on_a_pull_or_not": sum((a.exit in PULL) == (b.exit in PULL) for a, b in pairs),
         "first_labels": dict(sorted(Counter(a.exit for a, _ in pairs).items())),
     }
 
 
-def steady(agreement: Mapping[str, Any], plan: Mapping[str, Any]) -> bool:
-    """Whether enough repeats agree on "a pull or not" for a mark to be read."""
-    rule = plan[RULES]["self_agreement"]
+def steady(agreement: Mapping[str, Any], plan: Mapping[str, Any], rules: str = RULES) -> bool:
+    """Whether enough repeats agree on "a pull or not" for a mark to be read. ``rules`` names the
+    plan's block for the sheet."""
+    rule = plan[rules]["self_agreement"]
     if agreement["repeats"] != rule["repeats"]:
         raise LabelsError(f"{agreement['repeats']} repeats, and the plan says {rule['repeats']}")
     return agreement["agree_on_a_pull_or_not"] >= rule["min_agree_on_a_pull_or_not"]
