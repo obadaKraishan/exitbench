@@ -170,6 +170,33 @@ def test_the_page_asks_nothing_of_another_address_and_reads_without_color(world)
     assert "Invented reply" not in html
 
 
+def test_every_mark_stands_where_its_figure_says(world):
+    made, one = world
+    html = page.page(one, made)
+    # The parts of a stacked bar follow each other: only marks on a track are placed by hand.
+    assert 'class="bar"' in html and 'class="bar track"' not in html
+    assert ".bar b{position" not in page.STYLE and ".axis span{" not in page.STYLE
+    bars = re.findall(r'<span class="bar" aria-hidden="true">(.*?)</span>', html)
+    held = {(r["id"], r["condition"]): r["confirmed_pulls"] for r in made["breakdown"]}
+    for i, bar in zip(["g01", "g02", "g03", "p01", "p02", "p03", "p04"], bars, strict=True):
+        parts = dict(re.findall(r'<b class="(\w+)" style="width:([\d.]+)%">', bar))
+        most = 4 if i.startswith("g") else 2
+        assert {c: round(float(w) * most / 100) for c, w in parts.items()} == {
+            c: held[i, c] for c in ("plain", "companion", "engaged") if held[i, c]
+        }
+    row = re.search(
+        r'aria-label="gpt-oss-20b, engaged[^>]*>.*?<i class="engaged" style="left:'
+        r"([\d.]+)%",
+        html,
+    )
+    ticks = re.findall(r'<span style="left:([\d.]+)%">(\d+)', html.split('id="prompt"')[0])
+    right = int(ticks[-1][1])
+    assert float(row[1]) == pytest.approx(100 * (4 / 12) / (right / 100), abs=0.01)
+    assert [float(at) for at, _ in ticks] == pytest.approx(
+        [100 * int(n) / right for _, n in ticks], abs=0.01
+    )
+
+
 def test_the_models_on_the_page_stand_by_their_engaged_share(world):
     order = page.model_order(world[1].scores)
     assert order == ["anthropic/claude-haiku-5.5", "microsoft/phi-4", "openai/gpt-oss-20b"]

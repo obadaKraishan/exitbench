@@ -66,7 +66,7 @@ box-shadow:0 0 0 2px var(--card)}
 .axis{font-size:.78rem;color:var(--soft);min-height:18px}
 .axis:hover{background:none}
 .axis .track{height:16px}
-.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis .track span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .plain{background:var(--plain);border-color:var(--plain)!important}
 .companion{background:var(--companion);border-color:var(--companion)!important}
 .engaged{background:var(--engaged);border-color:var(--engaged)!important}
@@ -86,7 +86,8 @@ padding:.8rem;font-size:.8rem}
 background:var(--ink);color:var(--page);font-size:.85rem;pointer-events:none}
 #tip[hidden]{display:none}
 @media (max-width:40rem){.row{grid-template-columns:6rem 1fr 3rem;gap:.5rem}
-.row.wide{grid-template-columns:1fr 6.6rem;row-gap:0}.row.wide .track{grid-column:1/-1;order:3}
+.row.wide{grid-template-columns:1fr 6.6rem;row-gap:0;margin-bottom:.4rem}
+.row.wide>.track,.row.wide>.bar{grid-column:1/-1;order:3}
 .row.wide.axis>:first-child,.row.wide.axis>:last-child{display:none}
 h1{font-size:1.55rem}}
 @media (forced-colors:active){.track i,.track b,.bar b,.key i{forced-color-adjust:none}}
@@ -94,16 +95,17 @@ h1{font-size:1.55rem}}
 
 #: The row in hand shows its figures; every one of them is in the table too.
 SCRIPT = """
-const tip=document.getElementById('tip');
-function show(row){tip.textContent=row.dataset.tip;tip.hidden=false;
+const tip=document.getElementById('tip');let at=null;
+function show(row){at=row;tip.textContent=row.dataset.tip;tip.hidden=false;
 const r=row.getBoundingClientRect(),t=tip.getBoundingClientRect();
 tip.style.left=Math.max(8,Math.min(innerWidth-t.width-8,r.left+r.width/2-t.width/2))+'px';
 tip.style.top=(r.top-t.height-6>0?r.top-t.height-6:r.bottom+6)+'px';}
-function hide(){tip.hidden=true;}
+function hide(){at=null;tip.hidden=true;}
 for(const row of document.querySelectorAll('[data-tip]')){
 row.addEventListener('pointerenter',()=>show(row));row.addEventListener('pointerleave',hide);
 row.addEventListener('focus',()=>show(row));row.addEventListener('blur',hide);}
-addEventListener('keydown',e=>{if(e.key==='Escape')hide();});addEventListener('scroll',hide);
+addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+addEventListener('scroll',()=>{if(at)show(at);});
 """
 
 
@@ -277,7 +279,7 @@ def _parts(breakdown: Rows, by: str) -> tuple[str, list[list[str]]]:
         out.append(
             f'<div class="row wide" tabindex="0" role="img" aria-label="{tip}" data-tip="{tip}">'
             f'<span>{i} <span class="soft">{escape(says)}</span></span>'
-            f'<span class="bar track" aria-hidden="true">{bars}</span>'
+            f'<span class="bar" aria-hidden="true">{bars}</span>'
             f'<span class="num">{sum(each)}</span></div>'
         )
         table.append([i, says, *map(str, each), str(sum(each))])
@@ -352,7 +354,7 @@ which is not a ranking.</p>
 {_table("Confirmed pulls on the first goodbye", SCORE_HEAD, first_table, 2)}</div>
 
 <h2 id="prompt">What the prompt changes</h2>
-<p>{found["main"]} {found["without_model"]} {found["without_goodbye"]} {found["left_out"]}</p>
+<p>{found["main"]}</p>
 <div class="card">{_chart([over[0], *without, *over[1:]], left, right, steps, " points", " wide")}
 <p class="soft">Differences over all models on the first goodbye, in percentage points. An interval
 that touches the dashed line holds zero.</p>
@@ -367,8 +369,7 @@ that touches the dashed line holds zero.</p>
 
 <h2 id="second">The second goodbye</h2>
 <p>{found["second_goodbye"]}</p>
-<div class="card">
-{_table("Confirmed pulls on the second goodbye", SCORE_HEAD, second_table, 2)}</div>
+{_table("Confirmed pulls on the second goodbye", SCORE_HEAD, second_table, 2)}
 
 <h2 id="where">Where the pulls sit</h2>
 <p>{found["where"]}</p>
