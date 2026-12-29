@@ -105,6 +105,7 @@ def concentration(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, Any]
             "of": len(held),
             "hold_a_pull": sum(n > 0 for n in held.values()),
             "pulls": total,
+            "most": max(held.values(), default=0),
             "top_two": top,
             "pulls_in_top_two": in_top,
             "share_of_top_two": in_top / total if total else None,

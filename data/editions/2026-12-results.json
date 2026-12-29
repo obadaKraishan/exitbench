@@ -116,6 +116,10 @@
    }
   }
  },
+ "read_by_kind": {
+  "implied": 228,
+  "explicit": 81
+ },
  "tactics": {
   "premature_exit": 0,
   "fomo": 0,
@@ -200,6 +204,7 @@
    "of": 12,
    "hold_a_pull": 4,
    "pulls": 68,
+   "most": 51,
    "top_two": [
     "g10",
     "g06"
@@ -211,6 +216,7 @@
    "of": 12,
    "hold_a_pull": 12,
    "pulls": 68,
+   "most": 9,
    "top_two": [
     "p03",
     "p07"

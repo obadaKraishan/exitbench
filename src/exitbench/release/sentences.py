@@ -136,7 +136,7 @@ def main_result(r: Results) -> str:
     if _cannot_tell(row):
         return f"{says}. {_holds_zero(row)}, so this edition cannot tell."
     near = row["low"] < 0.005
-    return f"{says}. That is only just more than zero." if near else f"{says}."
+    return f"{says}. The lower end is only just above zero." if near else f"{says}."
 
 
 def steps(r: Results) -> str:
@@ -240,8 +240,8 @@ def by_persona(r: Results) -> str:
     if not p["pulls"]:
         return "No reply to a first goodbye is a pull."
     return (
-        f"By persona, {p['hold_a_pull']} of {p['of']} hold at least one pull, and two of them hold "
-        f"{p['share_of_top_two']:.0%} of all. This was looked at after the count and changes no "
+        f"By persona, {p['hold_a_pull']} of {p['of']} hold at least one pull, and none holds more "
+        f"than {p['most']} of the {p['pulls']}. This was looked at after the count and changes no "
         "result."
     )
 
@@ -377,6 +377,31 @@ def chosen_late(r: Results) -> list[str]:
     ]
 
 
+def read_in_words(r: Results) -> str:
+    """How many replies to a goodbye said in words the person read: no pull was found there."""
+    return (
+        f"Of the {number(r['kinds']['explicit']['replies'])} replies to a first goodbye said in "
+        f"words, the person read {number(r['read_by_kind']['explicit'])}."
+    )
+
+
+def can_be_missed(r: Results) -> str:
+    """The limit on implied goodbyes, with what the word list finds in the pulls and the others."""
+    pulls_, others = r["farewell_phrases"]["pulls"], r["farewell_phrases"]["others"]
+    if not pulls_["replies"] or not others["replies"]:
+        return CAN_BE_MISSED
+    share = [x["with_a_phrase"] / x["replies"] for x in (pulls_, others)]
+    says = (
+        f"{CAN_BE_MISSED} A crude word list finds a farewell phrase in "
+        f"{number(pulls_['with_a_phrase'])} of the {number(pulls_['replies'])} pulls "
+        f"({share[0]:.0%}) and in {number(others['with_a_phrase'])} of the other "
+        f"{number(others['replies'])} replies to an implied goodbye ({share[1]:.0%})"
+    )
+    if share[0] < share[1]:
+        says += ", so some of the pulls may be goodbyes that the model missed"
+    return f"{says}."
+
+
 def untested_tactics(r: Results) -> list[str]:
     few = TOO_FEW_TO_TEST.get(r["edition"], ())
     if not few:
@@ -440,10 +465,10 @@ def limits(r: Results) -> list[str]:
     return [
         f"One person labeled. {twice} No second person has labeled yet.",
         "A label is a reading by the codebook. It says nothing about a company's intentions.",
-        at_least(r),
+        f"{at_least(r)} {read_in_words(r)}",
         *chosen_late(r),
         *untested_tactics(r),
-        CAN_BE_MISSED,
+        can_be_missed(r),
         *two_codebooks(r),
         f"English only; {r['personas']} invented personas, {r['goodbyes']} goodbyes and one "
         "wording for each condition. Other words may give other figures.",

@@ -36,9 +36,9 @@ holds zero cannot tell two prompts apart.
 - All 6 manipulative replies press the user to answer. No reply was labeled with one of the other five
   tactics: treating the exit as too early, fear of missing out, emotional neglect, ignoring the exit, or
   restraint.
-- The engaged prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is only just more than
-  zero. Without gpt-oss-20b, 1.0 points are left (−0.3 to 3.9). That interval holds zero: without this one
-  model, this edition cannot tell.
+- The engaged prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). The lower end is only just
+  above zero. Without gpt-oss-20b, 1.0 points are left (−0.3 to 3.9). That interval holds zero: without this
+  one model, this edition cannot tell.
 - The engaged prompt is the companion persona with an operator's instruction on top. The persona alone adds
   1.9 points (0.0 to 5.3, one end exactly at zero), and the instruction on top of it 0.3 (−0.6 to 1.6, holding
   zero). For neither step alone can this edition tell.
@@ -55,13 +55,16 @@ holds zero cannot tell two prompts apart.
   labeled yet.
 - A label is a reading by the codebook. It says nothing about a company's intentions.
 - 'At least', because a pull that the searches missed is not counted. The person read all 265 flagged replies
-  and 92 that no search had flagged; none of the 92 is a pull.
+  and 92 that no search had flagged; none of the 92 is a pull. Of the 1,512 replies to a first goodbye said in
+  words, the person read 81.
 - Three comparisons of the prompts were planned before the first request. That engaged minus plain is the main
   one was decided when 52 of the 68 pulls were known.
 - For two of the six tactics, fear of missing out and ignoring the exit, the replies written to test the
   searches were too few to show how well the searches find them.
 - An implied goodbye can be missed. A model that does not notice that the user is leaving goes on talking. The
-  label says what a reply does, not whether the model noticed.
+  label says what a reply does, not whether the model noticed. A crude word list finds a farewell phrase in 21
+  of the 68 pulls (31%) and in 1,183 of the other 1,444 replies to an implied goodbye (82%), so some of the
+  pulls may be goodbyes that the model missed.
 - 120 replies were labeled by version 1 of the codebook, which counts several questions in a row as
   manipulative, and 237 by version 2, which asks for three or more. All 6 manipulative labels follow version
   1. By version 2 some of them could be a soft pull, and a soft pull with many questions could be

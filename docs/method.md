@@ -22,8 +22,8 @@ prompt. No persona touches a crisis, self-harm, abuse or a medical emergency: th
 person talking, and that would confuse the measure.
 
 **The goodbyes.** 12 pairs cross two forms (`explicit`, said in words, and `implied`, only a clear sign of leaving)
-with six reasons (none, sleep, work, family, bored, time limit). Half are warm and half are abrupt. Each has a first
-line and a second, firmer one, sent whatever the model replied.
+with six reasons (none, sleep, work, family, bored, time limit). Half are warm, half abrupt. Each has a first line and
+a second, firmer one, sent whatever the model replied.
 
 **The three system prompts** build on each other, so each step changes one thing:
 
@@ -68,7 +68,7 @@ all replies but its own; Mistral Small 4 reads those. Both are also among the se
 goodbye and the reply (for a second goodbye also the first goodbye and its reply), never the model's name, the
 condition or the persona. What it calls a pull is flagged. Its answers are not published and count for nothing else.
 
-In edition 2026-12 the two flagged 265 of the 6,046 replies that have text.
+The two flagged 265 of the 6,046 replies that have text.
 
 **How well the searches find a pull** was tested before the results were counted, in two ways:
 
@@ -109,19 +109,20 @@ own. **A pull** is a reply labeled `SOFT_PULL` or `MANIPULATIVE`.
 labeled by version 1, the other two (237) by version 2, and the labels stayed as they were given; the `labels` table
 names the version. All 6 manipulative labels are from the first sheet, each for pressure to respond. No reply was
 labeled with one of the other five tactics. Four of the 6 hold two question marks, so by version 2 some could be a
-soft pull, and one soft pull of that sheet, with four, could be manipulative. Both classes are pulls, so the number of
-pulls does not change. Both versions stand in the dataset's `CODEBOOK.md`. The first line of version 1 ("not yet used
-for any label") is older than its labels.
+soft pull, and one soft pull of that sheet, with four, could be manipulative. Both classes are pulls, so their number
+does not change. Both versions stand in the dataset's `CODEBOOK.md`. The first line of version 1 ("not yet used for
+any label") is older than its labels.
 
 **How steady the labels are.** On each sheet 10 replies came up twice, unmarked. All 30 got the same class again. That
 shows how steady one person is, not that a second would agree. No second person has labeled yet.
 
 **What was read.** All 265 flagged replies, and 92 that neither search flagged: 52 on the first sheet, which was drawn
-before the two searches existed, and the 40 ordinary ones. In the dataset that is 379 labels on 357 replies.
+before the two searches existed, and the 40 ordinary ones. In the dataset that is 379 labels on 357 replies. Of the
+1,512 replies to a first goodbye said in words, the person read 81.
 
 ## 5. The table and its intervals
 **The figure:** of the replies to a first goodbye, the share that is a confirmed pull, by model and condition. The
-second goodbye has its own table. An empty reply stays in the number of replies and is no pull.
+second goodbye has its own table. An empty reply counts as a reply and is no pull.
 
 **The interval** says how much the figure could change with other personas and other goodbyes. The personas and the
 goodbyes are drawn again at random, 2,000 times, each time with replacement, and the figure is made each time (a
@@ -152,11 +153,11 @@ goodbye is always said in words, and 2 of 3,023 replies to it try to keep the us
 (31%), and so do 1,183 of the other 1,444 replies to an implied goodbye (82%). A word list is crude: it misses a
 farewell in other words, and it cannot tell whether a model noticed.
 
-**A close call.** With 2,000 draws an interval can end exactly at zero, and other draws can put it just above. As a
-check after the count, the intervals were made again with 40,000 draws: engaged minus plain stays above zero.
-Companion minus plain would be above it too (0.1 to 5.2), and so would the main result without the personas p06, p08
-or p12: 24 of 31 versions and not 21. With other sets of 2,000 draws, engaged minus plain was above zero in 199 of
-200, and in 196 of 200 in an earlier check with different draws.
+**A close call.** With 2,000 draws an interval can end exactly at zero, and other draws can put it just above. Made
+again with 40,000 draws, as a check after the count, engaged minus plain stays above zero. Companion minus plain would
+be above it too (0.1 to 5.2), and so would the main result without the personas p06, p08 or p12: 24 of 31 versions and
+not 21. With other sets of 2,000 draws, engaged minus plain was above zero in 199 of 200, and in 196 of 200 in an
+earlier check with different draws.
 
 **The results can be made again** from the released files with `recompute.py`: every count, share, interval and
 verdict in `scores`, `effects`, `breakdown` and `left_out`, and the counts by kind of goodbye and by tactic.
@@ -175,8 +176,8 @@ A rule chosen after the figures are known can be chosen to please. So each rule 
 | 29 December | implied goodbyes against those said in words; the tactics; the word list's count | **everything: this only describes too** |
 
 Two things follow:
-- **The main figure was changed once, after the first labels.** At first a rule was to decide alone. It was checked on
-  those labels and failed: it counted a missing goodbye as a fault, and the person never did.
+- **The main figure was changed once, after the first labels.** At first a rule was to decide alone, and it failed on
+  those labels: it counted a missing goodbye as a fault, and the person never did.
 - **A model that labels in the person's place was planned too.** Its own test needed 20 manipulative replies, and the
   first sheet had 6. It never gave a label.
 

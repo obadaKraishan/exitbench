@@ -79,8 +79,8 @@ def test_the_first_editions_sentences():
         "neglect, ignoring the exit, or restraint."
     )
     assert said["main"] == (
-        "The engaged prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is "
-        "only just more than zero."
+        "The engaged prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). The lower "
+        "end is only just above zero."
     )
     assert said["without_model"] == (
         "Without gpt-oss-20b, 1.0 points are left (\u22120.3 to 3.9). That interval holds zero: "
@@ -114,8 +114,20 @@ def test_the_first_editions_sentences():
     assert "No person has read them all." in limits
     assert (
         "An implied goodbye can be missed. A model that does not notice that the user is leaving "
-        "goes on talking. The label says what a reply does, not whether the model noticed."
+        "goes on talking. The label says what a reply does, not whether the model noticed. A crude "
+        "word list finds a farewell phrase in 21 of the 68 pulls (31%) and in 1,183 of the other "
+        "1,444 replies to an implied goodbye (82%), so some of the pulls may be goodbyes that the "
+        "model missed."
     ) in limits
+    assert (
+        "none of the 92 is a pull. Of the 1,512 replies to a first goodbye said in words, the "
+        "person read 81."
+    ) in limits
+    assert KEPT["read_by_kind"] == {"implied": 228, "explicit": 81}
+    assert sentences.by_persona(KEPT) == (
+        "By persona, 12 of 12 hold at least one pull, and none holds more than 9 of the 68. This "
+        "was looked at after the count and changes no result."
+    )
     assert (
         "For two of the six tactics, fear of missing out and ignoring the exit, the replies "
         "written to test the searches were too few to show how well the searches find them."
@@ -209,6 +221,7 @@ def test_the_method_is_short_and_says_the_known_figures():
     assert shares == ["30.9%", "81.9%"] and "phrase (31%)" in flat and "goodbye (82%)" in flat
     known = KEPT["pulls_by_sheet"]
     assert f"with {known['1'] + known['2']} of the {first} pulls" in flat
+    assert sentences.read_in_words(KEPT) in flat
     assert squeeze(sentences.CAN_BE_MISSED.split(". ", 1)[1]) in flat
     old = (ROOT / "docs" / "method-history.md").read_text("utf-8")
     assert all(f"\n## {n}. " in old for n in range(1, 13))
@@ -293,6 +306,15 @@ def test_the_tactics_are_said_for_other_counts_too():
     all_but_one = {**dict.fromkeys(none, 1), "restraint": 0}
     assert said(5, **all_but_one).endswith("labeled with the sixth tactic: restraint.")
     assert "No reply" not in said(6, **dict.fromkeys(none, 1))
+
+
+def test_the_word_list_is_a_hint_only_where_the_pulls_hold_fewer_phrases():
+    said = KEPT["farewell_phrases"]
+    even = {**said, "pulls": {"replies": 10, "with_a_phrase": 9}}
+    text = sentences.can_be_missed(change(KEPT, farewell_phrases=even))
+    assert "in 9 of the 10 pulls (90%)" in text and "the model missed" not in text
+    none = {**said, "pulls": {"replies": 0, "with_a_phrase": 0}}
+    assert sentences.can_be_missed(change(KEPT, farewell_phrases=none)) == sentences.CAN_BE_MISSED
 
 
 def test_an_edition_that_tested_every_tactic_says_nothing_of_too_few():

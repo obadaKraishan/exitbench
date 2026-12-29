@@ -37,6 +37,7 @@ def test_how_many_parts_hold_the_pulls():
         "of": 4,
         "hold_a_pull": 1,
         "pulls": 3,
+        "most": 3,
         "top_two": ["g01", "g02"],
         "pulls_in_top_two": 3,
         "share_of_top_two": 1.0,

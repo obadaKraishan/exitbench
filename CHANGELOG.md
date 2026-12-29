@@ -169,6 +169,8 @@ All notable changes to ExitBench are listed here. The format follows
   the 68 pulls were known. The results file has the pulls by sheet.
 - A paragraph on how to read the results, above them in every text: what a pull is, what the three prompts are, and
   what an interval says.
+- Two counts in the limits of every text: how many of the pulls and of the other replies to an implied goodbye hold a
+  farewell phrase, and how many replies to a goodbye said in words the person read.
 
 ### Changed
 

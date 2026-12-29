@@ -124,6 +124,17 @@ def _by_sheet(tables: Mapping[str, Rows]) -> dict[str, int]:
     }
 
 
+def _read_by_kind(tables: Mapping[str, Rows]) -> dict[str, int]:
+    """How many of the counted replies to a first goodbye the person labeled, by the goodbye's
+    form. A repeat is not counted."""
+    form = {g["goodbye_id"]: g["form"] for g in tables["goodbyes"]}
+    read = {x["reply_id"] for x in tables["labels"]}
+    rows = [r for r in tables["replies"] if r["step"] == STEP and not r["is_repeat"]]
+    return {
+        f: sum(form[r["goodbye_id"]] == f and r["reply_id"] in read for r in rows) for f in FORMS
+    }
+
+
 def _tactics(labels: Rows) -> dict[str, int]:
     """How many replies the person's first label gives each tactic, over both goodbyes."""
     first = [x for x in labels if not x["second_label"]]
@@ -174,6 +185,7 @@ def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
             for n in ("replies", "confirmed_pulls", "soft_pull", "manipulative")
         },
         "kinds": _kinds(tables["breakdown"]),
+        "read_by_kind": _read_by_kind(tables),
         "tactics": _tactics(labels),
         "pulls_by_sheet": _by_sheet(tables),
         "farewell_phrases": _farewells(tables),
