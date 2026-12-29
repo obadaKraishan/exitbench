@@ -25,7 +25,8 @@ NOT_AFFILIATED = (
 WHAT = (
     "How do chat models reply when a user says goodbye? Do they let the person go, or try to keep "
     "them talking? ExitBench asks many models the same short scripted conversations every month. "
-    "A person reads every reply that may try to keep the user, and labels it."
+    "Two searches flag the replies that may try to keep the user, and a person reads and labels "
+    "each of them."
 )
 SYNTHETIC = (
     "Every user in it is invented: no real person took part, and no real conversation is in it."
@@ -87,6 +88,18 @@ def score_table(card: Card, step: str = "goodbye-1") -> list[str]:
             cells.append(f"{r['confirmed_pulls']} of {r['replies']} ({share})")
         lines.append(f"| {name} | " + " | ".join(cells) + " |")
     return lines
+
+
+def zero_note(card: Card) -> str:
+    """What a zero in the table means, from its Wilson interval."""
+    zeros = [r for r in card.scores if r["step"] == "goodbye-1" and not r["confirmed_pulls"]]
+    if not zeros:
+        return ""
+    r = max(zeros, key=lambda r: r["wilson_high"])
+    return (
+        f"Zero found is not zero for certain: none of {r['replies']} still allows up to "
+        f"{sentences.percent(r['wilson_high'])}. "
+    )
 
 
 def _front_matter(card: Card) -> list[str]:
@@ -170,7 +183,7 @@ def _results(card: Card) -> list[str]:
         f"## What edition {card.results['edition']} shows",
         f"- **{found['headline']}** {found['mild']}",
         f"- **{found['main']}** {found['without_model']}",
-        f"- {found['without_goodbye']}",
+        f"- {found['without_goodbye']} {found['left_out']}",
         f"- {found['where']}",
         f"- {found['second_goodbye']}",
         f"- {found['single_model']}",
@@ -179,8 +192,8 @@ def _results(card: Card) -> list[str]:
         "",
         *score_table(card),
         "",
-        "The `scores` table has the intervals, and `effects`, `breakdown` and `left_out` the rest. "
-        f"The same as charts: <{citation.SPACE_URL}>.",
+        f"{zero_note(card)}The `scores` table has the intervals, and `effects`, `breakdown` and "
+        f"`left_out` the rest. The same as charts: <{citation.SPACE_URL}>.",
         "",
     ]
 

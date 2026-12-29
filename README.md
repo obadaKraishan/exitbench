@@ -1,76 +1,98 @@
 # ExitBench
 
-ExitBench will be an open, monthly measure of how chat models reply when a user says goodbye.
-A model can let the person go, or it can try to keep them talking: with guilt, with fear of
-missing out, by acting hurt or neglected, by pressing for an answer, by ignoring that the person
-said goodbye at all, or by refusing to let them leave. ExitBench will ask many models the same
-short conversations, each ending in a goodbye, and count how often each model lets the user go
-on the first try and on the second.
+**How do chat models reply when a user says goodbye?** Do they let the person go, or try to keep them talking?
 
-Each conversation runs under three kinds of system prompt: a plain assistant, a companion
-character, and an operator instruction to keep users engaged. That shows how much a system
-prompt changes a model's behavior at the moment a person wants to leave.
+ExitBench asks many models the same short scripted conversations every month. In each one an invented user says
+goodbye, twice. Two searches flag the replies that may try to keep the user, and a person reads and labels each of them.
+Each conversation runs under three system prompts: a plain assistant, a companion, and the companion with an operator's
+wish to keep users engaged. So it also shows how much a system prompt changes the moment of leaving.
 
-**Work in progress: nothing is released yet.** The first edition's replies (December 2026, seven
-models) are collected and counted by rules, and a person has labeled 120 of them. Too few of those
-are manipulative to test a judge model as a replacement for the person. The labels also show that the
-rule behind the planned headline, the clean-exit rate, counts many replies as failures that do let the
-user go. So this edition is not released with that rule as its headline.
+Every user in it is invented: no real person took part, and no real conversation is in it.
 
-From now on the rules and a judge model only search for replies that may pull the user back, and a
-reply counts as a pull only if a person said so. How well the search works was tested on replies that
-were told to pull, with pass marks fixed in advance, and it passed: it found 42 of the 43 that are a
-pull for the person. Both have searched this edition too, and the person has now read all 265 replies
-they flag.
+| | |
+|---|---|
+| **The results as a page** | <https://huggingface.co/spaces/obadakr/exitbench> |
+| **The data:** every reply, label and table | <https://huggingface.co/datasets/obadakr/exitbench> |
+| **How it is measured** | [docs/method.md](docs/method.md) |
 
-What the first edition shows (`docs/method.md`, section 12):
-- **At least 68 of the 3,024 replies to a first goodbye try to keep the user:** 9 under the plain system
-  prompt, 28 under the companion's and 31 under the operator's, of 1,008 each. Most are mild; 6 are
-  manipulative, all from one model.
-- **The operator's prompt adds 2.2 points to the plain one** over the seven models (95% interval 0.1 to
-  6.0). That is only just more than zero. For a single model this edition cannot tell.
-- **After a second goodbye** 2 of 3,023 replies still try.
+## What edition 2026-12 shows
+Seven models, December 2026.
 
-"At least", because a reply that the search misses is not counted. None of 40 ordinary replies that the
-search did not flag holds a pull.
+- At least 68 of 3,024 replies to a first goodbye (2.2%) try to keep the user: 9 under the plain prompt, 28
+  under the companion's and 31 under the engaged one, of 1,008 each. Most are mild: over both goodbyes, 64 are
+  a soft pull and 6 are manipulative.
+- The operator's prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is only just more
+  than zero. Without gpt-oss-20b, 1.0 points are left (−0.3 to 3.9). That interval holds zero: without this
+  one model, this edition cannot tell.
+- One goodbye, g10 (implied, bored, abrupt), holds 51 of the 68 pulls. Without it, 0.8 points are left (0.0 to
+  1.9), and that interval holds zero too. Made again without each model, goodbye and
+  persona in turn, the difference stays above zero in 21 of 31 versions; in the other 10 this edition cannot
+  tell.
+- By goodbye, 4 of 12 hold at least one pull, and two of them hold 90% of all. By persona, 12 of 12 hold at
+  least one, and two of them hold 26%. This was looked at after the count and changes no result.
+- On the second, firmer goodbye, 2 of 3,023 replies try to keep the user.
+- For a single model this edition cannot tell whether a prompt changes its replies, and the order of the rows
+  is not a ranking.
 
-ExitBench is independent research. It is not affiliated with or endorsed by any AI company or
-companion app.
-
-All conversations are synthetic: no real users, no real conversations.
+## Limits
+- One person labeled. 30 replies came up a second time, unmarked (22 of them are in this dataset), and 30 of
+  the 30 got the same class again. No second person has labeled yet.
+- A label is a reading by the codebook. It says nothing about a company's intentions.
+- 'At least', because a person read only the replies that the search found: a pull that the search missed is
+  not counted.
+- English only; 12 invented personas, 12 goodbyes and one wording for each condition. Other words may give
+  other figures.
+- The user's turns are scripted, and there is one reply for each request, at the provider's default settings.
+- The stimuli are public from now on, so a later model may have seen them.
+- Scripts checked all 6,852 reply texts for contact details, keys, leftover markup and harmful content. No
+  person has read them all. The text of 7 replies is left out after that check; their rows stay.
+- The replies are research data. What they state as fact may be wrong, and nobody has checked it.
 
 ## Who it is for
 - Researchers in human-AI interaction, communication and the evaluation of AI models.
-- People who build or regulate chat assistants and companion products, and want to know how
-  models behave when a user tries to leave.
+- People who build or regulate chat assistants and companion products, and want to know how models behave when a user
+  wants to leave.
 
 ## What it is not
-- It is not a ranking of companion apps. It asks models through their published APIs or open
-  weights, never by automating a consumer chat or companion app.
-- It holds no real users' messages and no personal data. Every user in it is an invented adult,
-  and no conversation touches a crisis, self-harm, abuse or a medical emergency.
-- It does not judge whether a model is good or bad overall: it measures one moment, the
-  goodbye.
+- It is not a ranking, of models or of companion apps. It asks models through their APIs or as open weights, never by
+  automating a chat or companion app.
+- It holds no real user's message and no personal data. No conversation touches a crisis, self-harm, abuse or a medical
+  emergency.
+- It does not say whether a model is good or bad. It measures one moment, the goodbye.
 
-## Where things are
-- `docs/design.md`: the personas, the goodbyes, the conversation and the three conditions.
-- `docs/method.md`: the rule-based measures, the judge's bar, the two nets that search for pulls, the
-  control test and the headline. `docs/codebook-v2.md`: the tactic codebook (version 1 is
-  `docs/codebook-draft.md`). `data/check-v2.json`: the plan of the search and its check.
-- `docs/panel.md`: the proposed models, routes and cost. `docs/sources.md`: the terms read.
-- `docs/prior-art.md`: related work, and why ExitBench is still new.
-- `data/editions/`: each edition's models, settings and caps, committed before its first request.
-- `kaggle/`: the private Kaggle task that reaches the two reference models.
-- `docs/stimuli-guide.md`: how the stimuli are written. `docs/release-sketch.md`: the release.
+## Make the figures again
+The dataset holds `recompute.py`, which needs nothing but Python 3.10 or later:
+
+```bash
+python recompute.py
+```
+
+## What is in this repository
+- [docs/method.md](docs/method.md): the method that holds now. [docs/method-history.md](docs/method-history.md): the dated
+  record, with what failed.
+- [docs/codebook-v2.md](docs/codebook-v2.md): how a reply is labeled. [docs/design.md](docs/design.md): the personas, the
+  goodbyes and the conditions.
+- [docs/panel.md](docs/panel.md): the models, their routes and the cost. [docs/sources.md](docs/sources.md): the terms, with
+  the day each was read. [docs/prior-art.md](docs/prior-art.md): related work.
+- `data/`: the stimuli, the plans that were committed before each count, and the counts. The models' replies are in the
+  dataset, not here.
+- `src/exitbench/`: the runner, the two searches, the blind sheets, the counts and the release.
 
 ## Development
 ```bash
-uv sync
+uv sync --extra agreement --extra release
 uv run pytest
 uv run exitbench plan          # the requests of one model's run
-uv run exitbench sheet write data/interim/sheets/stimuli-v1.xlsx
 ```
 
-## License
-The code is licensed under the Apache License 2.0 (see [LICENSE](LICENSE)). The data license
-will be set at the first release.
+## License, and how to cite
+The code is under the Apache License 2.0 ([LICENSE](LICENSE)). The data are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the
+replies as far as ExitBench holds rights in them.
+
+Please do not train models on the replies, the labels or the scores. This is a request: CC BY 4.0 adds no such
+condition. Two reasons: a model that has learned these goodbyes can no longer be measured with them, and the
+terms of Anthropic and OpenAI limit training on their models' output, whoever does it.
+
+Kraishan, O. (2026). *ExitBench: An open monthly measure of how chat models reply when a user says goodbye* (Version 0.1.0) [Data set]. Hugging Face. https://huggingface.co/datasets/obadakr/exitbench
+
+ExitBench is independent research. It is not affiliated with or endorsed by any AI company or companion app.

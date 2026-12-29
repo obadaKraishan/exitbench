@@ -92,6 +92,10 @@ def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
         },
         "effects": {name: _difference(r) for name, r in over.items()},
         "leans_on": {kind: _leans_on(tables, kind, names) for kind in KINDS},
+        "left_out": {
+            "versions": len(tables["left_out"]),
+            "cannot_tell": sum(not r["interval_excludes_zero"] for r in tables["left_out"]),
+        },
         "where": concentration(tables["breakdown"]),
         "resamples": scores[0]["resamples"],
         "seed": scores[0]["seed"],

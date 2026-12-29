@@ -100,6 +100,7 @@ def website_fields(card: cards.Card, models: list[dict[str, Any]]) -> str:
     """The sheet for the fields that only Kaggle's website takes, ready to copy."""
     first = min(m["first_reply_at"] for m in models)[:10]
     last = max(m["last_reply_at"] for m in models)[:10]
+    when = f"on {first}" if first == last else f"between {first} and {last}"
     routes = sorted({m["route"].split(" (")[0] for m in models})
     doi = citation.VERSION_DOIS.get(card.version, "after Zenodo gives it")
     return "\n".join(
@@ -120,8 +121,8 @@ def website_fields(card: cards.Card, models: list[dict[str, Any]]) -> str:
             "",
             "**Sources**, to paste:",
             "",
-            f"Replies of {len(models)} chat models, asked through {' and '.join(routes)} between "
-            f"{first} and {last} (UTC). The personas, the goodbyes and the system prompts were "
+            f"Replies of {len(models)} chat models, asked through {' and '.join(routes)} {when} "
+            "(UTC). The personas, the goodbyes and the system prompts were "
             "written for ExitBench; the labels were given by a person.",
             "",
             "**Collection method**, to paste:",

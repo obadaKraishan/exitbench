@@ -129,6 +129,15 @@ def without_goodbye(r: Results) -> str:
     return f"{says}, and that interval does not hold zero."
 
 
+def left_out(r: Results) -> str:
+    n = r["left_out"]
+    return (
+        "Made again without each model, goodbye and persona in turn, the difference stays above "
+        f"zero in {n['versions'] - n['cannot_tell']} of {n['versions']} versions; in the other "
+        f"{n['cannot_tell']} this edition cannot tell."
+    )
+
+
 def where(r: Results) -> str:
     g, p = r["where"]["goodbye"], r["where"]["persona"]
     if not g["pulls"]:
@@ -157,6 +166,7 @@ def findings(r: Results) -> dict[str, str]:
         "main": main_result(r),
         "without_model": without_model(r),
         "without_goodbye": without_goodbye(r),
+        "left_out": left_out(r),
         "where": where(r),
         "second_goodbye": second_goodbye(r),
         "single_model": SINGLE_MODEL,

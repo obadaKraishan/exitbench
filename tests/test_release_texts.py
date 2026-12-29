@@ -63,6 +63,31 @@ def test_the_first_editions_sentences():
     assert "No person has read them all." in limits
 
 
+def test_the_readme_says_the_same_and_no_figure_of_its_own():
+    text = squeeze((ROOT / "README.md").read_text("utf-8"))
+    said = [*sentences.findings(KEPT).values(), *sentences.limits(KEPT), licenses.NO_TRAINING]
+    said += [card.SYNTHETIC, card.NOT_AFFILIATED, citation.apa("0.1.0")]
+    assert [s for s in said if squeeze(s) not in text] == []
+    for s in said:
+        text = text.replace(squeeze(s), "")
+    left = re.findall(r"\d[\d,.]*%|\b\d+ (?:of|replies|points|pulls)\b", text)
+    assert left == [] and not sentences.words_that_must_not_stand(text)
+
+
+def test_the_method_is_short_and_says_the_known_figures():
+    text = (ROOT / "docs" / "method.md").read_text("utf-8")
+    assert len(text.split()) <= 2500
+    assert f"flagged {KEPT['flagged']} of the" in text
+    assert f"{KEPT['replies']:,} of {KEPT['planned']:,} replies" in text
+    assert f"{KEPT['labels']} labels on {KEPT['labeled_replies']} replies" in squeeze(text)
+    assert f"in {KEPT['left_out']['cannot_tell']} of them the interval holds" in squeeze(text)
+    leans = KEPT["leans_on"]["goodbye"]
+    first = KEPT["first_goodbye"]["confirmed_pulls"]
+    assert f"{leans['confirmed_pulls']} of the {first} on the first goodbye follow" in text
+    old = (ROOT / "docs" / "method-history.md").read_text("utf-8")
+    assert all(f"\n## {n}. " in old for n in range(1, 13))
+
+
 def test_no_sentence_ranks_a_model_or_calls_one_safe(world):
     for r in (KEPT, world[1].results):
         text = " ".join([*sentences.findings(r).values(), *sentences.limits(r)])

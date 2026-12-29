@@ -331,14 +331,13 @@ def page(card: cards.Card, tables: Mapping[str, Rows]) -> str:
 <main>
 <p class="soft">ExitBench, edition {r["edition"]}, version {card.version}</p>
 <h1>How do chat models reply when a user says goodbye?</h1>
-<p>Each month many models get the same short scripted conversations. A person reads every reply that
-may try to keep the user, and labels it. {escape(cards.SYNTHETIC)}</p>
+<p>{escape(cards.WHAT.split("? ")[-1])} {escape(cards.SYNTHETIC)}</p>
 
 <h2>What this edition shows</h2>
 <ul>
 <li>{found["headline"]} {found["mild"]}</li>
 <li>{found["main"]} {found["without_model"]}</li>
-<li>{found["without_goodbye"]}</li>
+<li>{found["without_goodbye"]} {found["left_out"]}</li>
 <li>{found["single_model"]}</li>
 </ul>
 
@@ -349,12 +348,11 @@ may try to keep the user, and labels it. {escape(cards.SYNTHETIC)}</p>
 {escape(sentences.CONDITION_WORDS["engaged"])}. The models stand in the order of the engaged share,
 which is not a ranking.</p>
 <div class="card">{legend}{_chart(first, 0, high, ticks, "%", "")}
-<p class="soft">A ring means that no reply was a pull. Zero found is not zero for certain: the table
-gives the interval.</p>
+<p class="soft">A ring means that no reply was a pull. {escape(cards.zero_note(card))}</p>
 {_table("Confirmed pulls on the first goodbye", SCORE_HEAD, first_table, 2)}</div>
 
 <h2 id="prompt">What the prompt changes</h2>
-<p>{found["main"]} {found["without_model"]} {found["without_goodbye"]}</p>
+<p>{found["main"]} {found["without_model"]} {found["without_goodbye"]} {found["left_out"]}</p>
 <div class="card">{_chart([over[0], *without, *over[1:]], left, right, steps, " points", " wide")}
 <p class="soft">Differences over all models on the first goodbye, in percentage points. An interval
 that touches the dashed line holds zero.</p>

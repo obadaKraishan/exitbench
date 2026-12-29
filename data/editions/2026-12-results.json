@@ -64,7 +64,7 @@
   "companion-plain": {
    "difference": 0.018849206349206348,
    "low": 0.0,
-   "high": 0.05257936507936507,
+   "high": 0.052579365079365066,
    "interval_excludes_zero": false
   },
   "engaged-companion": {
@@ -86,7 +86,7 @@
    "name": "gpt-oss-20b",
    "difference": 0.010416666666666666,
    "low": -0.003472222222222222,
-   "high": 0.03935185185185185,
+   "high": 0.039351851851851846,
    "interval_excludes_zero": false
   },
   "goodbye": {
@@ -109,6 +109,10 @@
    "high": 0.05194805194805194,
    "interval_excludes_zero": false
   }
+ },
+ "left_out": {
+  "versions": 31,
+  "cannot_tell": 10
  },
  "where": {
   "goodbye": {
