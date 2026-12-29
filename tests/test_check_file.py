@@ -19,6 +19,9 @@ ROOT = data_file("bar.json").resolve().parents[1]
 PINS = ("sheet_sha256", "map_sha256")
 BEFORE_THE_LABELS = "cb5fc91f656a669e08b2085bc840da543349c39d08f6a8191ffa04eab48c4e91"
 THE_RULES_OF_28_DECEMBER = "31d5b8e9b8e33d29ba800ae6f8aaa44bd0dbe663e7e882c87d9681b82a84bc29"
+THE_THIRD_SHEET_AS_DRAWN = "462c8d2544ede74b364f78f70d7ae6da713d7eede912011e1974ac267e0c69ba"
+FOR_THE_THIRD_SHEET = "d1d54790641b17d0766d647c8a2848492e06843bbc74ae56d6d0f8467111c2af"
+ADDED = "added_on_2026_12_28_for_the_third_sheet"
 # The first 16 characters of each file's SHA-256.
 UNCHANGED = {
     "data/stimuli/stimuli-v1.json": "50929d2929ff655f",
@@ -108,11 +111,16 @@ def test_everything_the_plan_held_before_the_labels_is_unchanged():
     Later additions stand in keys of their own."""
     before = copy.deepcopy(PLAN)
     for name in ("labels_sha256", "labels_locked"):
-        assert before["second_sheet"].pop(name)
-    assert before.pop("third_sheet")["rows"] == 187
-    rules = before.pop("added_on_2026_12_28")
-    assert rules["changes_no_mark"] is True
-    for part, sha256 in ((before, BEFORE_THE_LABELS), (rules, THE_RULES_OF_28_DECEMBER)):
+        assert before["second_sheet"].pop(name) and before["third_sheet"].pop(name)
+    third, rules = before.pop("third_sheet"), before.pop("added_on_2026_12_28")
+    added = before.pop(ADDED)
+    assert rules["changes_no_mark"] is added["changes_no_mark"] is True
+    for part, sha256 in (
+        (before, BEFORE_THE_LABELS),
+        (rules, THE_RULES_OF_28_DECEMBER),
+        (third, THE_THIRD_SHEET_AS_DRAWN),
+        (added, FOR_THE_THIRD_SHEET),
+    ):
         content = json.dumps(part, sort_keys=True, ensure_ascii=False)
         assert hashlib.sha256(content.encode()).hexdigest() == sha256
 
@@ -132,3 +140,39 @@ def test_the_rules_added_after_the_labels_fit_the_plan_and_their_chances():
     ordinary = sum(sheet["ordinary"].values())
     assert [round(100 * (1 - (1 - p) ** ordinary)) for p in (0.1, 0.01)] == [88, 18]
     assert round(100 * wilson_interval(0, ordinary)[1]) == 16
+
+
+def test_the_rules_for_the_third_sheet_fit_the_plan_and_their_chances():
+    added, rules = PLAN[ADDED], PLAN["added_on_2026_12_28"]
+    assert "before any count of them" in added["when"] and "sheets were counted" in added["when"]
+    himself, before = added["self_agreement"], rules["self_agreement"]
+    for name in ("repeats", "given_for", "min_agree_on_a_pull_or_not"):
+        assert himself[name] == before[name]
+    repeats = [BAR["added_after_the_labels"]["self_agreement"]["of"]]
+    repeats += [PLAN["second_sheet"]["repeats"]["count"], rules["third_sheet"]["repeats"]["count"]]
+    assert sum(repeats) == himself["repeats_of_the_three_sheets"]
+    ordinary = added["ordinary_replies"]
+    assert ordinary["stop_from_pulls"] == rules["ordinary_replies"]["stop_from_pulls"]
+    n = ordinary["on_the_two_sheets"]
+    assert n == 2 * sum(PLAN["second_sheet"]["ordinary"].values()) == 40
+    assert [round(100 * (1 - (1 - p) ** n)) for p in (0.1, 0.01)] == [99, 33]
+    assert round(100 * wilson_interval(0, n)[1], 1) == 8.8
+    known = added["table"]["known_before_this_sheet"]
+    sums = [sum(v["goodbye-1"]) + sum(v["goodbye-2"]) for v in known.values()]
+    assert sums == [51, 54]
+    left = PLAN["second_sheet"]["the_candidates_not_on_the_sheet"]["not_on_the_sheet"]
+    assert [v["unread"] for v in known.values()] == [left + 40, left]
+
+
+def test_the_second_judge_s_rules_fit_the_plan():
+    rule = PLAN[ADDED]["second_judge"]
+    assert rule["judge"] == PLAN["net_2"]["judge_of_the_first_judge"]
+    assert not set(rule["route_test"]["runs"]) & set(PLAN["edition"]["runs"])
+    caps = rule["caps_for_both_together"]
+    assert (caps["max_requests"], caps["max_cost_usd"]) == (250, 0.1)
+    assert rule["replies"] + rule["route_test"]["replies"] < caps["max_requests"]
+    plans = rule["plans"]
+    for name in ("1", "2"):
+        parts = plans[name]["reads"] + plans[name]["draws_from"]
+        assert parts == list(rule["groups"]) == list("ABCDE")
+    assert plans["max_rows"] == 100
