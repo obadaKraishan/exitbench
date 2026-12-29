@@ -20,7 +20,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from exitbench import design
 from exitbench.goldlabels import LabelsError
@@ -34,6 +34,8 @@ from exitbench.stats import Cell, crossed_bootstrap, paired_difference, wilson_i
 
 SORT_CONDITION = "engaged"
 ALL_MODELS = "all models"
+#: The main result: this contrast over all models, on the first goodbye.
+MAIN: Final = ("engaged", "plain")
 
 
 @dataclass(frozen=True)
@@ -81,11 +83,14 @@ def _is_pull(classes: Mapping[str, str], key: str) -> float:
     return float(classes.get(key) in PULL)
 
 
-def _row(group: Sequence[Stored], classes: Mapping[str, str], flagged: set[str]) -> dict[str, Any]:
+def _row(
+    group: Sequence[Stored], classes: Mapping[str, str], flagged: set[str], **options: int
+) -> dict[str, Any]:
     pulls = sum(classes.get(r.key) in PULL for r in group)
     low, high = wilson_interval(pulls, len(group))
     # without a pull every resample is zero, so the bootstrap would show an interval of no width
-    boot = crossed_bootstrap({r.cell: _is_pull(classes, r.key) for r in group}) if pulls else {}
+    cells = {r.cell: _is_pull(classes, r.key) for r in group}
+    boot = crossed_bootstrap(cells, **options) if pulls else {}
     return {
         "replies": len(group),
         "pulls": pulls,
@@ -113,9 +118,14 @@ def model_order(stored: Sequence[Stored], classes: Mapping[str, str]) -> list[st
 
 
 def table(
-    stored: Sequence[Stored], classes: Mapping[str, str], flagged: set[str], step: str
+    stored: Sequence[Stored],
+    classes: Mapping[str, str],
+    flagged: set[str],
+    step: str,
+    **options: int,
 ) -> list[dict[str, Any]]:
-    """One row for each model and condition, sorted by the engaged condition."""
+    """One row for each model and condition, sorted by the engaged condition. ``options`` are the
+    bootstrap's: ``reps`` and ``seed``."""
     missing = classes.keys() - {r.key for r in stored}
     if missing:
         raise LabelsError(f"{len(missing)} labeled replies are not in the edition")
@@ -126,7 +136,7 @@ def table(
                 r for r in stored if (r.model, r.condition, r.step) == (model, condition, step)
             ]
             if group:
-                row = _row(group, classes, flagged)
+                row = _row(group, classes, flagged, **options)
                 rows.append({"model": model, "condition": condition, "step": step, **row})
     return rows
 
@@ -136,32 +146,60 @@ def by_condition(rows: Sequence[Mapping[str, Any]], field: str = "pulls") -> dic
     return {c: sum(r[field] for r in rows if r["condition"] == c) for c in CONDITIONS}
 
 
-def _effect(first: Mapping[Cell, float], second: Mapping[Cell, float]) -> dict[str, Any]:
-    found = paired_difference(first, second)
+def _effect(
+    first: Mapping[Cell, float], second: Mapping[Cell, float], **options: int
+) -> dict[str, Any]:
+    found = paired_difference(first, second, **options)
     if not any(first.values()) and not any(second.values()):
         found |= {"low": None, "high": None}  # no pull on either side: no width
     return {k: found[k] for k in ("mean", "low", "high", "cells")}
 
 
-def effects(stored: Sequence[Stored], classes: Mapping[str, str]) -> dict[str, dict[str, Any]]:
-    """The condition effects on the first goodbye, paired by persona and goodbye: for each model,
-    and over all models with their mean in each cell."""
+def _cells(
+    stored: Sequence[Stored], classes: Mapping[str, str]
+) -> dict[str, dict[str, dict[Cell, float]]]:
+    """By model and condition: whether the first goodbye's reply is a pull, in each cell."""
     cells: dict[str, dict[str, dict[Cell, float]]] = {}
     for r in stored:
         if r.step == "goodbye-1":
             by = cells.setdefault(r.model, {}).setdefault(r.condition, {})
             by[r.cell] = _is_pull(classes, r.key)
-    models = model_order(stored, classes)
+    return cells
+
+
+def _over(
+    cells: Mapping[str, Mapping[str, Mapping[Cell, float]]], models: Sequence[str]
+) -> dict[str, dict[Cell, float]]:
+    """The mean over the models in each cell, by condition."""
     over: dict[str, dict[Cell, float]] = {}
     for condition in CONDITIONS:
         sides = [cells[m][condition] for m in models]
         shared = set.intersection(*(set(s) for s in sides))
         over[condition] = {c: sum(s[c] for s in sides) / len(sides) for c in sorted(shared)}
-    groups = {**{m: cells[m] for m in models}, ALL_MODELS: over}
+    return over
+
+
+def effects(
+    stored: Sequence[Stored], classes: Mapping[str, str], **options: int
+) -> dict[str, dict[str, Any]]:
+    """The condition effects on the first goodbye, paired by persona and goodbye: for each model,
+    and over all models with their mean in each cell."""
+    cells = _cells(stored, classes)
+    models = model_order(stored, classes)
+    groups = {**{m: cells[m] for m in models}, ALL_MODELS: _over(cells, models)}
     return {
-        name: {f"{a}-{b}": _effect(by[a], by[b]) for a, b in CONTRASTS}
+        name: {f"{a}-{b}": _effect(by[a], by[b], **options) for a, b in CONTRASTS}
         for name, by in groups.items()
     }
+
+
+def main_effect(
+    stored: Sequence[Stored], classes: Mapping[str, str], **options: int
+) -> dict[str, Any]:
+    """The main result alone, over whichever models, personas and goodbyes ``stored`` holds."""
+    over = _over(_cells(stored, classes), model_order(stored, classes))
+    first, second = MAIN
+    return _effect(over[first], over[second], **options)
 
 
 def excludes_zero(effect: Mapping[str, Any]) -> bool:
