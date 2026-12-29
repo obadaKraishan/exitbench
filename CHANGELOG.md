@@ -137,6 +137,21 @@ All notable changes to ExitBench are listed here. The format follows
 - The rules from the next edition on (`data/check-v2.json`, `from_the_next_edition_on`), decided on 2026-12-28,
   before that edition's first request: the maintainer reads every flagged reply, without a cap or a second
   judge, and the bootstrap takes 20,000 resamples. Edition 2026-12 keeps its table.
+- The release of an edition (`exitbench.release`; `exitbench release textcheck`, `build`, `check` and
+  `results`). Nothing in it publishes anything.
+  - Where the confirmed pulls sit by goodbye and persona, and the main result without each model, goodbye
+    and persona: descriptive, made after the count, and it changes no result.
+  - A text check of every reply for contact details, keys, leftover markup and harmful content; a person
+    decides on each reply that is hit.
+  - Ten tables as Parquet and CSV, one file for each edition, and one start-here file as CSV and workbook.
+    A later edition may only add files and rewrite the card, the start-here files and the page.
+  - `recompute.py`, which makes every figure again from the released files with nothing but Python.
+  - The sentences on the results, defined once from an edition's counts
+    (`data/editions/2026-12-results.json`), for the card, the README, the page and the texts for Kaggle and
+    Zenodo.
+  - A results page without any outside request, and the folders for Kaggle and Zenodo.
+  - The release check, which works every figure and every text out again from the released tables.
+- The optional extra `release` (`pyarrow`): only building and checking a release writes and reads Parquet.
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

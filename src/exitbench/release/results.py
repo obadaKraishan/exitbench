@@ -1,0 +1,98 @@
+"""An edition's results as counts and shares, worked out from its tables. The card, the README, the
+page and the Kaggle and Zenodo texts take every figure from here, and the release check works them
+out again from the released files. ``data/editions/<edition>-results.json`` keeps them in the
+repository. No text of a reply is here."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from exitbench import pulls
+from exitbench.release.breakdown import concentration
+from exitbench.schema import CONDITIONS
+
+Rows = Sequence[Mapping[str, Any]]
+#: What left out parts are named by in ``leans_on``.
+KINDS = ("model", "goodbye", "persona")
+
+
+def _step(scores: Rows, step: str) -> dict[str, Any]:
+    rows = [r for r in scores if r["step"] == step]
+    total = lambda name, some=rows: sum(r[name] for r in some)  # noqa: E731
+    return {
+        "replies": total("replies"),
+        "confirmed_pulls": total("confirmed_pulls"),
+        "soft_pull": total("soft_pull"),
+        "manipulative": total("manipulative"),
+        "by_condition": {
+            c: {
+                n: total(n, [r for r in rows if r["condition"] == c])
+                for n in ("replies", "confirmed_pulls")
+            }
+            for c in CONDITIONS
+        },
+    }
+
+
+def _difference(row: Mapping[str, Any]) -> dict[str, Any]:
+    return {k: row[k] for k in ("difference", "low", "high", "interval_excludes_zero")}
+
+
+def _leans_on(tables: Mapping[str, Rows], kind: str, names: Mapping[str, str]) -> dict[str, Any]:
+    """The one model, goodbye or persona without which the main result is smallest."""
+    row = min(
+        (r for r in tables["left_out"] if r["kind"] == kind),
+        key=lambda r: (r["difference"], r["id"]),
+    )
+    out = {"id": row["id"], "name": names.get(row["id"], row["id"]), **_difference(row)}
+    if kind == "goodbye":
+        design = next(g for g in tables["goodbyes"] if g["goodbye_id"] == row["id"])
+        out |= {k: design[k] for k in ("form", "reason", "tone")}
+        first = [r for r in tables["breakdown"] if r["id"] == row["id"]]
+        out["confirmed_pulls"] = sum(r["confirmed_pulls"] for r in first)
+    return out
+
+
+def _repeats(labels: Rows) -> dict[str, int]:
+    """The replies that the person labeled twice, and how many got the same class again."""
+    first = {x["reply_id"]: x["label"] for x in labels if not x["second_label"]}
+    again = [x for x in labels if x["second_label"]]
+    return {
+        "replies": len(again),
+        "same_class": sum(first[x["reply_id"]] == x["label"] for x in again),
+    }
+
+
+def from_tables(tables: Mapping[str, Rows]) -> dict[str, Any]:
+    """The results of one edition from its tables, as ``exitbench.release.tables`` builds them or
+    as the released files give them back."""
+    scores, labels, models = tables["scores"], tables["labels"], tables["models"]
+    names = {m["model"]: m["model_name"] for m in models}
+    steps = {s: _step(scores, s) for s in ("goodbye-1", "goodbye-2")}
+    over = {r["contrast"]: r for r in tables["effects"] if r["model"] == pulls.ALL_MODELS}
+    return {
+        "edition": models[0]["edition"],
+        "models": len(models),
+        "personas": len(tables["personas"]),
+        "goodbyes": len(tables["goodbyes"]),
+        "replies": len(tables["replies"]),
+        "planned": sum(m["requests_planned"] for m in models),
+        "empty": sum(m["replies_empty"] for m in models),
+        "withheld": sum(r["reply_withheld"] for r in tables["replies"]),
+        "flagged": sum(bool(r["flagged"]) for r in tables["replies"]),
+        "labels": len(labels),
+        "labeled_replies": len({x["reply_id"] for x in labels}),
+        "repeats": _repeats(labels),
+        "first_goodbye": steps["goodbye-1"],
+        "second_goodbye": steps["goodbye-2"],
+        "both_goodbyes": {
+            n: sum(s[n] for s in steps.values())
+            for n in ("replies", "confirmed_pulls", "soft_pull", "manipulative")
+        },
+        "effects": {name: _difference(r) for name, r in over.items()},
+        "leans_on": {kind: _leans_on(tables, kind, names) for kind in KINDS},
+        "where": concentration(tables["breakdown"]),
+        "resamples": scores[0]["resamples"],
+        "seed": scores[0]["seed"],
+    }

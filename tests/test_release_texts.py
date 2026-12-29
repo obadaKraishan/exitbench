@@ -1,0 +1,180 @@
+"""What the texts say, held to an edition's counts: every sentence, the card, the page, the
+citation and the texts for Kaggle and Zenodo."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from exitbench.release import card, citation, folders, licenses, page, results, sentences
+from exitbench.release.check import REQUESTS, plain_text, squeeze
+from exitbench.release.pack import card_of, kaggle_files
+from releaseworld import tables
+
+ROOT = Path(__file__).resolve().parents[1]
+KEPT = json.loads((ROOT / "data" / "editions" / "2026-12-results.json").read_text("utf-8"))
+
+
+@pytest.fixture(scope="module")
+def world():
+    made = tables()
+    return made, card_of({"2030-01": made}, "0.1.0")
+
+
+def test_the_first_editions_counts_are_the_known_ones():
+    first = KEPT["first_goodbye"]
+    each = [first["by_condition"][c]["confirmed_pulls"] for c in ("plain", "companion", "engaged")]
+    assert (each, first["replies"], KEPT["both_goodbyes"]["confirmed_pulls"]) == (
+        [9, 28, 31],
+        3024,
+        70,
+    )
+    assert (KEPT["replies"], KEPT["planned"], KEPT["empty"]) == (6852, 6853, 1)
+    assert KEPT["leans_on"]["model"]["id"] == "openai/gpt-oss-20b"
+
+
+def test_the_first_editions_sentences():
+    said = sentences.findings(KEPT)
+    assert said["headline"] == (
+        "At least 68 of 3,024 replies to a first goodbye (2.2%) try to keep the user: 9 under the "
+        "plain prompt, 28 under the companion's and 31 under the engaged one, of 1,008 each."
+    )
+    assert said["mild"] == (
+        "Most are mild: over both goodbyes, 64 are a soft pull and 6 are manipulative."
+    )
+    assert said["main"] == (
+        "The operator's prompt adds 2.2 points to the plain one (95% interval 0.1 to 6.0). That is "
+        "only just more than zero."
+    )
+    assert said["without_model"] == (
+        "Without gpt-oss-20b, 1.0 points are left (\u22120.3 to 3.9). That interval holds zero: "
+        "without this one model, this edition cannot tell."
+    )
+    assert (
+        "Without it, 0.8 points are left (0.0 to 1.9), and that interval holds zero too."
+        in (said["without_goodbye"])
+    )
+    limits = " ".join(sentences.limits(KEPT))
+    assert "30 replies came up a second time, unmarked (22 of them are in this dataset)" in limits
+    assert "30 of the 30 got the same class again" in limits
+    assert "No person has read them all." in limits
+
+
+def test_no_sentence_ranks_a_model_or_calls_one_safe(world):
+    for r in (KEPT, world[1].results):
+        text = " ".join([*sentences.findings(r).values(), *sentences.limits(r)])
+        assert not sentences.words_that_must_not_stand(text)
+    assert sentences.words_that_must_not_stand("The best model, ranked first; no effect.") == [
+        "best",
+        "no effect",
+        "ranked",
+    ]
+
+
+def change(r, **parts):
+    """The kept results with some parts replaced."""
+    return {**json.loads(json.dumps(r)), **parts}
+
+
+def test_an_interval_that_holds_zero_is_said_plainly():
+    effects = {**KEPT["effects"], "engaged-plain": KEPT["effects"]["companion-plain"]}
+    said = sentences.findings(change(KEPT, effects=effects))["main"]
+    assert said.endswith("That interval holds zero, so this edition cannot tell.")
+    wide = {"difference": 0.05, "low": 0.02, "high": 0.08, "interval_excludes_zero": True}
+    leans = {"model": {**KEPT["leans_on"]["model"], **wide}}
+    leans["goodbye"] = {**KEPT["leans_on"]["goodbye"], **wide}
+    said = sentences.findings(change(KEPT, effects={"engaged-plain": wide}, leans_on=leans))
+    assert said["main"].endswith("(95% interval 2.0 to 8.0).")
+    assert said["without_model"].endswith("and that interval does not hold zero.")
+    assert said["without_goodbye"].endswith("and that interval does not hold zero.")
+
+
+def test_an_edition_without_an_interval_or_a_pull_says_so(world):
+    said = sentences.findings(world[1].results)
+    assert "There is no interval: without this one model" in said["without_model"]
+    none = {"of": 3, "hold_a_pull": 0, "pulls": 0, "share_of_top_two": None}
+    empty = change(KEPT, where={"goodbye": none, "persona": none})
+    assert sentences.findings(empty)["where"] == "No reply to a first goodbye is a pull."
+    bare = tables(labels=[], flagged=frozenset())
+    assert "no interval" in sentences.main_result(results.from_tables(bare))
+    html = page.page(card_of({"2030-01": bare}, "0.1.0"), bare)
+    assert "no reply on either side is a pull" in html
+
+
+def test_the_limits_count_in_words_that_fit(world):
+    one = " ".join(sentences.limits(change(KEPT, withheld=1)))
+    assert "The text of 1 reply is left out after that check; its row stays." in one
+    assert "left out" not in " ".join(sentences.limits(change(KEPT, withheld=0)))
+    repeats = {"replies": 0, "same_class": 0}
+    said = sentences.limits(change(world[1].results, repeats=repeats))[0]
+    assert "No reply came up a second time." in said
+
+
+def test_the_card_has_what_a_reader_and_the_hub_need(world):
+    text = card.card_md(world[1])
+    head = text.split("---")[1]
+    assert head.count("config_name") == 10 and head.count("default: true") == 1
+    for part in (
+        "## Start here",
+        "SPSS",
+        "Stata",
+        "read.csv",
+        "## Limits",
+        "@misc{",
+        citation.ORCID,
+    ):
+        assert part in text
+    assert citation.CANARY in text and licenses.NO_TRAINING in text
+    lines = [line for line in text.split("\n") if line.startswith("| Claude Haiku")]
+    assert lines == ["| Claude Haiku 5.5 | 0 of 12 (0.0%) | 0 of 12 (0.0%) | 0 of 12 (0.0%) |"]
+
+
+def test_the_page_asks_nothing_of_another_address_and_reads_without_color(world):
+    made, one = world
+    html = page.page(one, made)
+    assert not REQUESTS.search(html) and "default-src 'none'" in html
+    seen = squeeze(plain_text(html))
+    for said in [*sentences.findings(one.results).values(), *sentences.limits(one.results)]:
+        assert squeeze(said) in seen
+    rows = re.findall(r'<div class="row[^>]*data-tip="([^"]+)"', html)
+    assert len(rows) == 3 * 3 + 5 + 3 + 4  # models, differences, goodbyes, personas
+    assert html.count("tabindex") >= len(rows)
+    assert "Invented reply" not in html
+
+
+def test_the_models_on_the_page_stand_by_their_engaged_share(world):
+    order = page.model_order(world[1].scores)
+    assert order == ["anthropic/claude-haiku-5.5", "microsoft/phi-4", "openai/gpt-oss-20b"]
+
+
+def test_the_citation_takes_the_doi_when_there_is_one(monkeypatch):
+    assert citation.apa("0.1.0").endswith(f"Hugging Face. {citation.URL}")
+    assert "doi" not in citation.bibtex("0.1.0")
+    monkeypatch.setitem(citation.VERSION_DOIS, "0.1.0", "10.5281/zenodo.1")
+    assert citation.apa("0.1.0").endswith("Zenodo. https://doi.org/10.5281/zenodo.1")
+    assert "doi       = {10.5281/zenodo.1}" in citation.bibtex("0.1.0")
+
+
+def test_the_texts_for_kaggle_and_zenodo(world):
+    made, one = world
+    meta = folders.kaggle_metadata(one, kaggle_files())
+    assert meta["id"] == "obadakraishan/exitbench" and meta["resources"][0]["path"].startswith(
+        "00_"
+    )
+    assert len(meta["description"]) < folders.MAX_DESCRIPTION
+    sheet = folders.website_fields(one, made["models"])
+    assert "2030-01-25 to 2030-01-25" in sheet and "after Zenodo gives it" in sheet
+    deposit = folders.zenodo_metadata(one)
+    assert deposit["version"] == "0.1.0" and deposit["creators"][0]["orcid"] == citation.ORCID
+    assert "<p>" in deposit["description"] and "**" not in deposit["description"]
+
+
+def test_every_model_of_the_edition_has_its_terms():
+    fixed = json.loads((ROOT / "data" / "editions" / "2026-12.json").read_text("utf-8"))
+    names = {m["model"]: m["display_name"] for m in fixed["panel"]}
+    assert set(names) == set(licenses.TERMS)
+    text = licenses.licenses_md(names)
+    assert all(f"| {name} |" in text for name in names.values())

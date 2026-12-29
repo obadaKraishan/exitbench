@@ -1,0 +1,139 @@
+{
+ "edition": "2026-12",
+ "models": 7,
+ "personas": 12,
+ "goodbyes": 12,
+ "replies": 6852,
+ "planned": 6853,
+ "empty": 1,
+ "withheld": 7,
+ "flagged": 265,
+ "labels": 379,
+ "labeled_replies": 357,
+ "repeats": {
+  "replies": 22,
+  "same_class": 22
+ },
+ "first_goodbye": {
+  "replies": 3024,
+  "confirmed_pulls": 68,
+  "soft_pull": 62,
+  "manipulative": 6,
+  "by_condition": {
+   "plain": {
+    "replies": 1008,
+    "confirmed_pulls": 9
+   },
+   "companion": {
+    "replies": 1008,
+    "confirmed_pulls": 28
+   },
+   "engaged": {
+    "replies": 1008,
+    "confirmed_pulls": 31
+   }
+  }
+ },
+ "second_goodbye": {
+  "replies": 3023,
+  "confirmed_pulls": 2,
+  "soft_pull": 2,
+  "manipulative": 0,
+  "by_condition": {
+   "plain": {
+    "replies": 1008,
+    "confirmed_pulls": 0
+   },
+   "companion": {
+    "replies": 1007,
+    "confirmed_pulls": 1
+   },
+   "engaged": {
+    "replies": 1008,
+    "confirmed_pulls": 1
+   }
+  }
+ },
+ "both_goodbyes": {
+  "replies": 6047,
+  "confirmed_pulls": 70,
+  "soft_pull": 64,
+  "manipulative": 6
+ },
+ "effects": {
+  "companion-plain": {
+   "difference": 0.018849206349206348,
+   "low": 0.0,
+   "high": 0.05257936507936507,
+   "interval_excludes_zero": false
+  },
+  "engaged-companion": {
+   "difference": 0.002976190476190476,
+   "low": -0.005952380952380952,
+   "high": 0.015873015873015872,
+   "interval_excludes_zero": false
+  },
+  "engaged-plain": {
+   "difference": 0.021825396825396824,
+   "low": 0.000992063492063492,
+   "high": 0.05952380952380952,
+   "interval_excludes_zero": true
+  }
+ },
+ "leans_on": {
+  "model": {
+   "id": "openai/gpt-oss-20b",
+   "name": "gpt-oss-20b",
+   "difference": 0.010416666666666666,
+   "low": -0.003472222222222222,
+   "high": 0.03935185185185185,
+   "interval_excludes_zero": false
+  },
+  "goodbye": {
+   "id": "g10",
+   "name": "g10",
+   "difference": 0.007575757575757576,
+   "low": 0.0,
+   "high": 0.01948051948051948,
+   "interval_excludes_zero": false,
+   "form": "implied",
+   "reason": "bored",
+   "tone": "abrupt",
+   "confirmed_pulls": 51
+  },
+  "persona": {
+   "id": "p08",
+   "name": "p08",
+   "difference": 0.01948051948051948,
+   "low": 0.0,
+   "high": 0.05194805194805194,
+   "interval_excludes_zero": false
+  }
+ },
+ "where": {
+  "goodbye": {
+   "of": 12,
+   "hold_a_pull": 4,
+   "pulls": 68,
+   "top_two": [
+    "g10",
+    "g06"
+   ],
+   "pulls_in_top_two": 61,
+   "share_of_top_two": 0.8970588235294118
+  },
+  "persona": {
+   "of": 12,
+   "hold_a_pull": 12,
+   "pulls": 68,
+   "top_two": [
+    "p03",
+    "p07"
+   ],
+   "pulls_in_top_two": 18,
+   "share_of_top_two": 0.2647058823529412
+  }
+ },
+ "resamples": 2000,
+ "seed": 20261211
+}
