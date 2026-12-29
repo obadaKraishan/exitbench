@@ -6,6 +6,10 @@ All notable changes to ExitBench are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
+The first release: edition 2026-12.
+
 ### Added
 - The locked stimulus set `data/stimuli/stimuli-v1.json`, all in the maintainer's words
   (`human_written`): 12 personas, 12 goodbye pairs and the three system prompts.

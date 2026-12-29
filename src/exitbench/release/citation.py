@@ -23,7 +23,7 @@ LICENSE = "CC BY 4.0"
 LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
 #: The year a version is published, and its own DOI once Zenodo has given one (the open place).
 VERSION_YEARS: dict[str, int] = {"0.1.0": 2026}
-VERSION_DOIS: dict[str, str] = {}
+VERSION_DOIS: dict[str, str] = {"0.1.0": "10.5281/zenodo.25759035"}
 #: The version that releases an edition: a later edition is a minor version, a correction a patch.
 VERSIONS: dict[str, str] = {"2026-12": "0.1.0"}
 

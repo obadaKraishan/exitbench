@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from exitbench import __version__
 from exitbench.release import card, citation, folders, licenses, page, results, sentences
 from exitbench.release.check import REQUESTS, plain_text, squeeze
 from exitbench.release.pack import card_of, kaggle_files
@@ -457,11 +458,21 @@ def test_the_goodbyes_on_the_page_stand_under_two_headings(world):
 
 
 def test_the_citation_takes_the_doi_when_there_is_one(monkeypatch):
-    assert citation.apa("0.1.0").endswith(f"Hugging Face. {citation.URL}")
-    assert "doi" not in citation.bibtex("0.1.0")
-    monkeypatch.setitem(citation.VERSION_DOIS, "0.1.0", "10.5281/zenodo.1")
-    assert citation.apa("0.1.0").endswith("Zenodo. https://doi.org/10.5281/zenodo.1")
-    assert "doi       = {10.5281/zenodo.1}" in citation.bibtex("0.1.0")
+    assert citation.apa("0.2.0").endswith(f"Hugging Face. {citation.URL}")
+    assert "doi" not in citation.bibtex("0.2.0")
+    monkeypatch.setitem(citation.VERSION_DOIS, "0.2.0", "10.5281/zenodo.1")
+    assert citation.apa("0.2.0").endswith("Zenodo. https://doi.org/10.5281/zenodo.1")
+    assert "doi       = {10.5281/zenodo.1}" in citation.bibtex("0.2.0")
+
+
+def test_the_citation_file_names_the_newest_version_and_its_doi():
+    text = (ROOT / "CITATION.cff").read_text("utf-8")
+    version = max(citation.VERSION_DOIS)
+    code, data = text.split("preferred-citation:")
+    assert f'version: "{version}"' in code and f'version: "{version}"' in data
+    assert f'doi: "{citation.VERSION_DOIS[version]}"' in data and "doi:" not in code
+    assert f"year: {citation.VERSION_YEARS[version]}" in data
+    assert __version__ == version
 
 
 def test_the_texts_for_kaggle_and_zenodo(world):
@@ -472,7 +483,8 @@ def test_the_texts_for_kaggle_and_zenodo(world):
     )
     assert len(meta["description"]) < folders.MAX_DESCRIPTION
     sheet = folders.website_fields(one, made["models"])
-    assert "2030-01-25 to 2030-01-25" in sheet and "after Zenodo gives it" in sheet
+    assert "2030-01-25 to 2030-01-25" in sheet
+    assert f"| DOI citation | {citation.VERSION_DOIS['0.1.0']} |" in sheet
     deposit = folders.zenodo_metadata(one)
     assert deposit["version"] == "0.1.0" and deposit["creators"][0]["orcid"] == citation.ORCID
     assert "<p>" in deposit["description"] and "**" not in deposit["description"]

@@ -6,5 +6,5 @@ import exitbench
 
 
 def test_version() -> None:
-    assert exitbench.__version__ == "0.0.1"
+    assert exitbench.__version__ == "0.1.0"
     assert version("exitbench") == exitbench.__version__

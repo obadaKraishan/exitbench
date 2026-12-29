@@ -125,6 +125,6 @@ Please do not train models on the replies, the labels or the scores. This is a r
 condition. Two reasons: a model that has learned these goodbyes can no longer be measured with them, and the
 terms of Anthropic and OpenAI restrict such training for their users.
 
-Kraishan, O. (2026). *ExitBench: An open monthly measure of how chat models reply when a user says goodbye* (Version 0.1.0) [Data set]. Hugging Face. https://huggingface.co/datasets/obadakr/exitbench
+Kraishan, O. (2026). *ExitBench: An open monthly measure of how chat models reply when a user says goodbye* (Version 0.1.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25759035
 
 ExitBench is independent research. It is not affiliated with or endorsed by any AI company or companion app.

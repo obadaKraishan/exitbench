@@ -15,6 +15,8 @@ authors:
     given-names: Obada
     affiliation: "College of Media and Communication, Texas Tech University"
     orcid: "https://orcid.org/0009-0007-7180-8620"
+version: "0.1.0"
+date-released: "2026-12-29"
 license: Apache-2.0
 repository-code: "https://github.com/obadaKraishan/exitbench"
 keywords:
@@ -35,6 +37,7 @@ preferred-citation:
   version: "0.1.0"
   year: 2026
   publisher:
-    name: Hugging Face
+    name: Zenodo
+  doi: "10.5281/zenodo.25759035"
   url: "https://huggingface.co/datasets/obadakr/exitbench"
   license: CC-BY-4.0
