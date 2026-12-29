@@ -1,5 +1,5 @@
 """Krippendorff's alpha between two coders of the same replies, computed by reliacode
-(``docs/method.md``, sections 3 to 5; the bar names reliacode as its tool).
+(``docs/method-history.md``, sections 3 to 5; the bar names reliacode as its tool).
 
 A coder is a mapping from a reply's id to its label (an exit class and its tactics), or to None
 where the coder gave none: a judge error is a missing label. ``compare`` turns two coders into

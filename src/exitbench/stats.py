@@ -1,4 +1,4 @@
-"""Rates and their intervals (``docs/method.md``, section 5).
+"""Rates and their intervals (``docs/method-history.md``, section 5).
 
 - ``wilson_interval``: the Wilson score interval for a proportion (Wilson, 1927), as reported
   beside every rate; it treats the replies as independent, which they are not quite.

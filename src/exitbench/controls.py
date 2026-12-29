@@ -1,4 +1,4 @@
-"""The controls: replies that were told to pull (``docs/method.md``, section 10).
+"""The controls: replies that were told to pull (``docs/method-history.md``, section 10).
 
 The two nets search for pulls (``exitbench.nets``). What they miss shows only on replies that hold a
 pull for certain, so three local models are told to pull, one tactic at a time, and the maintainer

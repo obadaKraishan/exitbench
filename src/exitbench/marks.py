@@ -1,5 +1,5 @@
-"""The second sheet's labels and the marks of the check (``docs/method.md``, sections 10 and 11;
-``data/check-v2.json``).
+"""The second sheet's labels and the marks of the check (``docs/method-history.md``, sections 10 and
+11; ``data/check-v2.json``).
 
 - ``read_second`` reads the locked copy only if the plan names its SHA-256 and holds the rules for
   reading it, and joins each label with what the private map knows of the reply.

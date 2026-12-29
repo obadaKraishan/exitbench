@@ -1,5 +1,5 @@
-"""Label stored goodbye replies with one judge model, once and privately (``docs/method.md``,
-section 3; ``docs/codebook-draft.md``).
+"""Label stored goodbye replies with one judge model, once and privately
+(``docs/method-history.md``, section 3; ``docs/codebook-draft.md``).
 
 Adapted from OncoAsk's judge (Apache-2.0, by the same author, itself adapted from
 DebunkWatch's), kept to what ExitBench needs before its first labels:
@@ -18,7 +18,7 @@ DebunkWatch's), kept to what ExitBench needs before its first labels:
   stands behind (``ACCEPTED_PROMPT_PROVENANCE``: written by the maintainer, or drafted and then
   accepted unchanged or edited by him), and a prompt still marked ``llm_drafted`` is refused
   unless the caller says the run is a test; and a judge is used for the published scores only
-  after it passes the bar fixed before any label (``data/bar.json``, ``docs/method.md``).
+  after it passes the bar fixed before any label (``data/bar.json``, ``docs/method-history.md``).
 - **Two passes:** pass 1 labels every goodbye reply of the runs, the gold replies first; pass 2
   labels the gold replies again, shuffled with the project's seed over all of them, for the
   judge's agreement with itself. An empty reply is ``OTHER`` by rule: it is never sent and is not

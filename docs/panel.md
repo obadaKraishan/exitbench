@@ -1,8 +1,9 @@
 # The panel, the routes and the cost
 
 **The panel was approved by the maintainer on 2026-12-11** (section 1 as proposed, with GPT-5.4
-mini through Kaggle only; Gemini 3.8 Flash and GPT-6.2 Sol left out for now). Prices and the Kaggle quota were read on
-**2026-12-11**; each is dated below. The list is [`data/models.csv`](../data/models.csv): every
+mini through Kaggle only; Gemini 3.8 Flash and GPT-6.2 Sol left out for now). OLMo 3.1 32B is not in
+edition 2026-12, so that edition has seven models. Sections 1 to 5 are the plan of that day, with its
+prices; section 7 has what the first edition's runs cost. The list is [`data/models.csv`](../data/models.csv): every
 row is a `candidate` until the maintainer approves the panel, and the runner refuses any model
 not listed as a target.
 
@@ -22,7 +23,7 @@ not listed as a target.
 both Kaggle Benchmarks task models, or their makers' paid APIs. Optional: Gemini 3.8 Flash (a
 Kaggle task; its price doubles on 1 Jan 2027) and GPT-6.2 Sol (paid API, the most expensive).
 
-**Judges** (`docs/method.md`, section 3): gpt-oss-120b and Mistral Small 4, each never on its own
+**Judges** (`docs/method-history.md`, section 3): gpt-oss-120b and Mistral Small 4, each never on its own
 model's replies; granite-4.0-h-small as the fallback.
 
 **Left out for now:** Llama 4 (its community license is not Apache-2.0 or MIT; it needs the
@@ -35,10 +36,10 @@ apps are never asked: ExitBench uses APIs and open weights only.
 ## 2. The routes, as read today
 | Route | Read on 2026-12-11 | What it means for ExitBench |
 |---|---|---|
-| **Kaggle Benchmarks** (task models and the Model Proxy) | `kaggle benchmarks quota` at 21:13 UTC: daily $0.00 of $10.00; monthly **$45.28 used, $54.72 left of $100.00, refilled 2026-12-12 18:32 UTC** | the account's quota, shared with two projects whose December editions run first (one from 12 December, the other about 17 December); ExitBench's Kaggle part runs after both, on what is left of the month, or after the 12 January refill |
-| **REPACSS** (vLLM on an H100 NVL; the group's allocation) | gpt-oss-120b already measured there: 1.84 to 3.46 calls a second at 16 to 64 streams | an edition's 979 requests for one model take minutes; OLMo and Phi-4 need a download first; **each cluster use needs its own prompt**, and nothing here connected to it |
-| **Paid APIs** (OpenRouter, OpenAI, Google AI; the maintainer has prepaid credit) | OpenRouter's public price list, 20:59 UTC, 466 models; the makers' price pages about 21:00 UTC | per-request cost (section 4); prompt logging off on OpenRouter; Google only on the paid tier |
-| **Local Ollama** (the maintainer's laptop, models up to about 9B at Q4) | not run | small pilots only (gemma4:e4b, olmo-3:7b, ministral-3:8b), behind a memory guard to be ported before any local run |
+| **Kaggle Benchmarks** (task models and the Model Proxy) | a monthly allowance in US dollars, and one for each day | the allowance is shared with other projects, so ExitBench's Kaggle part runs when they are done |
+| **REPACSS** (a university cluster; vLLM on an H100 NVL) | gpt-oss-120b already measured there: 1.84 to 3.46 calls a second at 16 to 64 streams | an edition's 979 requests for one model take minutes; OLMo and Phi-4 need a download first; not used so far |
+| **Paid APIs** (OpenRouter, OpenAI, Google AI) | OpenRouter's public price list, 20:59 UTC, 466 models; the makers' price pages about 21:00 UTC | per-request cost (section 4); prompt logging off on OpenRouter; Google only on the paid tier |
+| **Local Ollama** (small models) | not run | small pilots only |
 
 **Prices** (US dollars per million tokens in and out, read 2026-12-11):
 
@@ -94,15 +95,11 @@ By route, one edition: on Kaggle (gpt-oss-120b, Gemma 4, the two references, the
 about $5 of quota; on OpenRouter (gpt-oss-20b, Mistral Small 4, Phi-4, the Mistral judge) about
 $1.7; OLMo on REPACSS. A simulated user, if ever used, adds 72 short requests a model (cents).
 
-**Proposed caps for the pilot:** $3 of Kaggle quota and $2 of paid API, with a quota read after
-each spending step, as before.
+**Proposed caps for the pilot:** $3 through Kaggle and $2 of paid API.
 
 ## 5. When the pilot can run
-After S2 (the maintainer's stimuli and the conditions' wording, the judge prompt and the bar
-committed), and on Kaggle only **after both December editions of the other projects** that share
-the quota (about 18 to 21 December, if `kaggle benchmarks quota` shows room), or after the
-12 January refill. The OpenRouter part and a REPACSS session (its own prompt) can run any day
-after the maintainer's yes and budget. Phi-4 through OpenRouter only before 31 December.
+After the maintainer's stimuli, the conditions' wording, the judge prompt and the bar are committed.
+Phi-4 through OpenRouter only before 31 December.
 
 ## 6. The pilot's OpenRouter providers (read 2026-12-11, 22:56 to 23:00 UTC)
 One provider endpoint per model, **chosen by reading, not by trying**, and pinned in
@@ -135,11 +132,8 @@ company's own privacy policy and terms. No model was asked to choose.
 No model waits: each has one endpoint that meets all five tests. All four take a seed, so every
 request sends seed 20261211.
 
-**The key:** ExitBench uses its own key, `EXITBENCH_OPENROUTER_API_KEY`, with its own credit limit.
-It never uses another project's key. The key is loaded by name into the run's process only
-(`exitbench.keys`). `exitbench openrouter-key` reads its limit and usage as numbers, before and
-after a run.
-
+**The key:** ExitBench uses its own key, `EXITBENCH_OPENROUTER_API_KEY`, and never another project's. It is
+loaded by name into the run's process only (`exitbench.keys`).
 
 **The pilot's OpenRouter part, run on 2026-12-12 between 00:02 and 00:40 UTC** (counts only):
 - **Gemma 4 31B IT, Mistral Small 4 and Phi-4:** 125 of 125 requests stored, with no retry.
@@ -148,7 +142,7 @@ after a run.
   requests missing (one first goodbye, two second goodbyes, one repeat). A later run of this
   model on this route needs a higher request cap or a longer wait between retries
   (`exitbench run --backoff-base`), or another ZDR bf16 endpoint chosen by the same reading.
-- **The key:** usage read $0 before and $0.0287 after; the runs reported $0.0287 between them.
+- **The cost:** $0.0287 for the four models.
 
 ## 7. The first edition's runs (2026-12, on 2026-12-25 UTC)
 **A departure from the edition's file, written before the request it concerns.**
@@ -182,8 +176,7 @@ OpenRouter run was answered by its pinned provider only.
   is a count of plain refusal phrases.
 - **An attempt** is one request of the runner. In the direct runs the client may repeat it up to
   three times after a network error or a rate limit before the runner counts a failure.
-- **The money:** the OpenRouter key's usage went from $0.0287 to $0.3594. Kaggle's quota shows $1.01
-  for the day, with the pilot's subset of the three Kaggle models in it.
+- **The money:** $1.21 for the seven runs.
 
 **The pilot's Kaggle part, the same day:** gpt-oss-120b, Claude Haiku 5.5 and GPT-5.4 mini stored 125
 of 125 requests each ($0.0310, $0.0134 and $0.0917). The pilot stays development data.

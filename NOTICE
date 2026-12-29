@@ -16,3 +16,6 @@ a conversation from its stored turns. docs/provenance.md gives each file's sourc
 
 kaggle/ask_task.py, kaggle/task_common.py, kaggle/tests/ and src/exitbench/kaggletasks.py adapt
 OncoAsk's Kaggle task, which adapted DebunkWatch's (same author, same license).
+
+src/exitbench/release/citation.py, cover.py and files.py adapt DebunkWatch's citation, cover image and
+CSV and Parquet writers (same author, same license).

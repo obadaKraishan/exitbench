@@ -1,5 +1,5 @@
 """The second and the third blind sheet: controls, new candidates, ordinary replies and unmarked
-repeats (``docs/method.md``, section 11; ``data/check-v2.json``).
+repeats (``docs/method-history.md``, section 11; ``data/check-v2.json``).
 
 ``draw_second_sheet`` draws its rows once, with the plan's seed:
 

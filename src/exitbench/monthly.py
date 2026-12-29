@@ -1,4 +1,4 @@
-"""A second judge for the monthly plan only (``docs/method.md``, section 12; the block
+"""A second judge for the monthly plan only (``docs/method-history.md``, section 12; the block
 ``second_judge`` of the third sheet's rules in ``data/check-v2.json``).
 
 Most of what the maintainer would read each month is what net 2 alone calls ``SOFT_PULL``, and few

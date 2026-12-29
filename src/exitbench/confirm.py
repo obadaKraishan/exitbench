@@ -1,5 +1,5 @@
 """The second blind sheet: a person confirms what a judge calls manipulative
-(``docs/method.md``, section 5; ``data/bar.json``, ``added_after_the_labels.confirmation``).
+(``docs/method-history.md``, section 5; ``data/bar.json``, ``added_after_the_labels.confirmation``).
 
 A judge that passes the bar may still be wrong on a few of thousands of clean replies, and the gold
 set holds too few clean ones to show it. So a reply counts as manipulative in the figures only if

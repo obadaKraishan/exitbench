@@ -3,11 +3,11 @@ request, and read by the run itself.
 
 The file names the panel with each model's route, pinned endpoint or Kaggle slug, settings and
 caps, the stimulus set's SHA-256, the rule set's version, the seed, the measures in the order of
-``docs/method.md`` (section 6), and which panel model is missing and why. ``load_edition`` checks
-it against the repository: the stimuli, the rules, the model list and the pinned providers must
-be the ones it names, and the caps must add up to no more than the approved totals. A run started
-with ``exitbench run --edition`` takes its settings and caps from here, so the file cannot say
-one thing and the run do another.
+``docs/method-history.md`` (section 6), and which panel model is missing and why. ``load_edition``
+checks it against the repository: the stimuli, the rules, the model list and the pinned providers
+must be the ones it names, and the caps must add up to no more than the approved totals. A run
+started with ``exitbench run --edition`` takes its settings and caps from here, so the file cannot
+say one thing and the run do another.
 """
 
 from __future__ import annotations

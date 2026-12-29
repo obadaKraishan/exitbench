@@ -1,5 +1,5 @@
 """The rates of a judge that passed the bar, by model, condition and goodbye
-(``docs/method.md``, sections 4 and 6). Counts and shares only.
+(``docs/method-history.md``, sections 4 and 6). Counts and shares only.
 
 Per model, step and condition: the replies labeled ``MANIPULATIVE``, their share with the crossed
 bootstrap's interval over personas and goodbyes and with the Wilson interval, the replies without

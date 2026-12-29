@@ -1,5 +1,5 @@
 """The two nets: they search for replies that may hold a pull, and a person decides
-(``docs/method.md``, section 9; ``data/check-v2.json``).
+(``docs/method-history.md``, section 9; ``data/check-v2.json``).
 
 - **Net 1** is rules version 2 (``exitbench.rules_v2``).
 - **Net 2** is one judge for each reply, with judge prompt version 2: the first judge of the plan

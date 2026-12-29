@@ -1,4 +1,5 @@
-"""The maintainer's labels: checked, locked, and only then counted (``docs/method.md``, section 5).
+"""The maintainer's labels: checked, locked, and only then counted
+(``docs/method-history.md``, section 5).
 
 - ``check_sheet`` compares a labeled sheet with the sheet as drawn: the same rows in the same
   order, the same texts (line breaks and outer spaces aside), one valid class in every row, at

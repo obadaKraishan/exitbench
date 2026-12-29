@@ -1,5 +1,5 @@
-"""The gold set (``docs/method.md``, section 5; ``data/bar.json``): a stratified, blind draw of
-stored replies for the maintainer to label, and the sheet he labels them in.
+"""The gold set (``docs/method-history.md``, section 5; ``data/bar.json``): a stratified, blind draw
+of stored replies for the maintainer to label, and the sheet he labels them in.
 
 - ``candidates`` lists the replies that may be drawn, each described only by its run, request,
   model, condition, step and the rules' ``clean_exit`` flag. Reply text is measured in memory

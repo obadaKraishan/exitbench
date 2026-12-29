@@ -1,5 +1,5 @@
 """``exitbench run-summary``: counts and rates of the rule measures for stored runs, and nothing
-else (``docs/method.md``). No reply text is read out or written: each reply is measured by
+else (``docs/method-history.md``). No reply text is read out or written: each reply is measured by
 ``exitbench.rules`` in memory and only the counts leave this module.
 
 Per run (one model), for each condition and goodbye step:

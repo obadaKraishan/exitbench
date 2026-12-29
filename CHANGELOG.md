@@ -152,6 +152,10 @@ All notable changes to ExitBench are listed here. The format follows
   - A results page without any outside request, and the folders for Kaggle and Zenodo.
   - The release check, which works every figure and every text out again from the released tables.
 - The optional extra `release` (`pyarrow`): only building and checking a release writes and reads Parquet.
+- `docs/method.md` is one text with the rules that hold now. The dated record, with what failed, is
+  `docs/method-history.md`, whole and unchanged; the docstrings point to it.
+- The README is written for readers and prints the same sentences as the card and the page.
+- The terms read again on 2026-12-28 (`docs/sources.md`, section 10).
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider
@@ -178,6 +182,10 @@ All notable changes to ExitBench are listed here. The format follows
 - `docs/sources.md`: HumaneBench and the providers' data terms.
 - `docs/prior-art.md`: HumaneBench's farewell-like items counted by a rule written first (0 of
   100).
+
+### Removed
+- The release sketch: what holds of it is in the card and the method. The account's quota and key figures left
+  `docs/panel.md` and `docs/sources.md`; what the edition cost stays.
 
 ### Added in the first session
 - The stimulus schema (personas with a grid cell, an age band, memory notes for long-time users

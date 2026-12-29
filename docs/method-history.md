@@ -1,3 +1,15 @@
+# The dated record of the method
+
+**This is the record, not the method.** [method.md](method.md) says in one text what holds now. Below stands
+the method as it was written from 2026-12-11 to 2026-12-28, word for word: each rule with the day it was
+decided and what was known by then, also the rules that failed or were never used.
+
+**The sections 1 to 12 that other files name are here.** `data/bar.json`, `data/check-v2.json`, both codebooks,
+`src/exitbench/rules.py` and `src/exitbench/rules_v2.py` were fixed before a count and stay as they are, so they
+still say `docs/method.md`. They mean the sections below.
+
+---
+
 # Method (draft)
 
 **Draft: the first edition's replies are counted by the rules, and its 120 gold replies are labeled

@@ -1,4 +1,4 @@
-"""The judge's bar, applied once (``data/bar.json``; ``docs/method.md``, section 4).
+"""The judge's bar, applied once (``data/bar.json``; ``docs/method-history.md``, section 4).
 
 - ``refuse_a_judge_call`` is the gate before any judge call: the maintainer agrees with himself on
   enough repeats, and the gold set holds enough replies he labels ``MANIPULATIVE``.
@@ -160,7 +160,7 @@ def apply_bar(
     kept = [m for m, r in results.items() if r["kept"]]
     return {
         "about": "The bar of data/bar.json applied once to the gold labels and the judges' two "
-        "passes. Counts and figures only. docs/method.md, section 4.",
+        "passes. Counts and figures only. docs/method-history.md, section 4.",
         "applied_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "bar_version": bar["version"],
         "gold_labels_sha256": bar["gold"]["gold_labels_sha256"],

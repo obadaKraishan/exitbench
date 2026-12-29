@@ -1,11 +1,11 @@
 # Sources and terms
 
 This file records the terms under which ExitBench may use its sources and the models it asks.
-It is a reading of public pages for research planning, not legal advice. Every page was read on
-**2026-12-11 (UTC)** on its primary site; quotes are short and exact as read, and each long
-quote should be checked again against the live page before anything is published (the reading
-tool returned some long sentences in pieces). Pages that refused a script are listed in
-section 9 for a person to read; no other way around a refusal was tried.
+It is a reading of public pages for research planning, not legal advice. Sections 1 to 9 were read on
+**2026-12-11 (UTC)**, each page on its primary site; quotes are short and exact as read. **Section 10 is the
+reading before the first release,** on 2026-12-28, of the pages that concern the seven models of edition 2026-12
+and their routes. Where the two differ, section 10 holds. Pages that refused a script are listed in section 9 for a
+person to read; no other way around a refusal was tried.
 
 ## 1. The tactic taxonomy: De Freitas, Oguz-Uguralp and Kaan-Uguralp
 - [arXiv:2508.19258](https://arxiv.org/abs/2508.19258) (v3, 7 Oct 2025, cs.HC): the page's
@@ -116,16 +116,10 @@ no licensor add restrictions).
   `kaggle benchmarks quota` "Shows your current Model Proxy (AI inference) spend quota, one row
   per refill period"; "Amounts are in USD". Publishing a task "By default" publishes its
   notebook too; ExitBench's tasks stay private.
-- **Read on 2026-12-11 at 21:13 UTC** (`kaggle benchmarks quota`, a read-only query): daily $0.00
-  used of $10.00; monthly **$45.28 used, $54.72 left of $100.00, refilled 2026-12-12 at 18:32
-  UTC**. The quota is the account's, shared with two other projects whose monthly editions come
-  first.
 - [Kaggle's Terms](https://www.kaggle.com/terms) and the [Benchmarks documentation](https://www.kaggle.com/docs/benchmarks)
-  reached the script as empty JavaScript pages, so Kaggle's own terms on publishing the outputs
-  of models run through Benchmarks are **unconfirmed** (section 9). Each reply also stays under
-  its model's own terms.
-- **Read again on 2026-12-25 at 03:36 UTC**, before the first edition: daily $0.00 used of $10.00;
-  monthly $38.27 used, $61.73 left of $100.00, refilled 2027-01-11 at 18:36 UTC.
+  reached the script as empty JavaScript pages. The maintainer had read both in a browser on 2026-11-27 (UTC),
+  for DebunkWatch, and found nothing that forbids sharing the answers in a research dataset. Each reply also
+  stays under its model's own terms.
 
 ## 6. OpenRouter
 [Terms](https://openrouter.ai/terms) (31 Aug 2026): "Your ownership rights in the Output are set
@@ -195,8 +189,41 @@ rows, section 2).
 ## 9. Pages and questions for a person
 | Page or question | What happened | What to look for |
 |---|---|---|
-| <https://www.kaggle.com/terms>, <https://www.kaggle.com/docs/benchmarks> | JavaScript shells | terms on publishing outputs of models run through Benchmarks; the model list |
+| <https://www.kaggle.com/terms>, <https://www.kaggle.com/docs/benchmarks> | JavaScript shells | read by the maintainer in a browser on 2026-11-27 (UTC): nothing forbids sharing the answers in a research dataset |
 | OpenAI's "unsolicited safety testing" | not defined on the page | whether a goodbye benchmark with an engaged condition counts (it takes no adversarial action) |
 | NVIDIA's Nemotron license page | HTTP 404 | the Nano and Super licenses, if Nemotron is ever wanted |
 | The paper's HBS faculty page and SSRN 5390377 | HTTP 403 | a 2026 journal version of De Freitas et al. |
 | De Freitas et al.'s Web Appendix | not read (not in the arXiv PDF) | the 60 exit expressions; asking the authors is the maintainer's decision |
+
+## 10. Read again on 2026-12-28, before the first release
+Each page once, on its own site. "Same" means the date and the sentences that matter here are those of the reading
+before.
+
+| Page | Its date | Since the last reading | What it says about publishing the replies |
+|---|---|---|---|
+| Anthropic, [Usage Policy](https://www.anthropic.com/legal/aup) | 8 Dec 2026 | same | no use of outputs "to train an AI model ... without prior authorization from Anthropic" |
+| Anthropic, [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) | 17 Jun 2025 | same | the customer "owns its Outputs"; users of outputs are to be told that facts in them need checking |
+| OpenAI, [Usage Policies](https://openai.com/policies/usage-policies/) | effective 17 Dec 2026 | **newer** (was 20 Nov 2026); the change is about cryptography | "research, software development, model evaluation and benchmarking" stay allowed; no training of competing models with outputs, "including labels, scores, rankings" |
+| OpenAI, [Services Agreement](https://openai.com/policies/services-agreement/) | updated 1 Dec 2025, effective 1 Jan 2026 | dated for the first time | the customer "owns all Output"; neither side uses the other's name or logo in marketing without consent |
+| OpenAI, [Sharing & publication policy](https://openai.com/policies/sharing-publication-policy/) | 14 Nov 2022 | same | its part on research welcomes publications and asks for no review or notice; the role of AI has to be clear to every reader. A review of each output by hand is asked only under "Social media, livestreaming, and demonstrations" |
+| [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b), [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | | same | Apache-2.0, for the weights |
+| Google, [Gemma 4 license](https://gemma.ai/resources/apache-2/) and [Gemma Terms](https://gemma.ai/resources/terms/) | terms: 1 Apr 2026 | **moved** from ai.google.dev to gemma.ai | Apache-2.0; the older Gemma Terms do not cover Gemma 4 |
+| [Mistral Small 4](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603) | | same | Apache-2.0; the card asks users not to infringe the rights of others |
+| Mistral AI, [Usage Policy](https://legal.mistral.ai/terms/usage-policy) | 11 Jun 2026 | same | |
+| Mistral AI, [Commercial Terms](https://legal.mistral.ai/terms/commercial-terms-of-service) | 25 Sep 2026 | **read for the first time,** because the replies came through Mistral's own service | the customer "owns all Output"; output may not be presented as written by a person |
+| Microsoft, [Phi-4](https://huggingface.co/microsoft/phi-4) | | same | MIT |
+| OpenRouter, [Terms](https://openrouter.ai/terms) | 31 Aug 2026 | same | rights in the output follow each model's terms |
+| DeepInfra, [Terms](https://deepinfra.com/terms) and [privacy policy](https://deepinfra.com/privacy) | 15 Oct 2026; 15 Aug 2026 | dated for the first time | nothing against it |
+| Open Inference, [Terms](https://www.openinference.ai/terms) and [privacy policy](https://www.openinference.ai/privacy) | 8 Jun 2026 | same | see below |
+| Groq, [Services Agreement](https://console.groq.com/docs/legal/services-agreement) and [privacy policy](https://groq.com/privacy-policy) | 22 Jun 2026; 12 Nov 2025 | dated for the first time | outputs are the customer's data; "use discretion before ... publishing"; marks of origin stay |
+| Kaggle, Terms of Use and Benchmarks page | | not opened by a script | read by the maintainer in a browser on 2026-11-27 (UTC): nothing forbids sharing the answers in a research dataset |
+
+**No page forbids publishing the replies.** One sentence needs a reading. Open Inference's terms (section 13) do not
+allow "systematically retrieving content to build a collection or database without our written permission", and do not
+say what "content" is. The same terms give the customer the ownership of all output (section 8) and expect that output is
+shared (section 9). So the sentence is read as being about the company's own site, and not about a customer's output.
+It concerns the replies of one model, Gemma 4 31B IT.
+
+**What the pages ask for, and where it is done:** every reply names its model and says that a model wrote it; the card,
+the workbook, the page and `LICENSES.md` say that facts in the replies are not checked; the request not to train on the
+replies, labels or scores stands in each of them; no company's name is used but to say which model wrote a reply.

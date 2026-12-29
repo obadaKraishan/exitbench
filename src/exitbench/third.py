@@ -1,4 +1,4 @@
-"""The third sheet's labels and what their count decides (``docs/method.md``, section 11;
+"""The third sheet's labels and what their count decides (``docs/method-history.md``, section 11;
 ``data/check-v2.json``).
 
 - ``read_third`` reads the locked copy only if the plan names its SHA-256 and holds the rules for

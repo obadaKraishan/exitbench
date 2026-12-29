@@ -1,5 +1,5 @@
-"""An edition's confirmed pulls (``docs/method.md``, section 12): the share of replies that a person
-labeled ``SOFT_PULL`` or ``MANIPULATIVE``, by model and condition.
+"""An edition's confirmed pulls (``docs/method-history.md``, section 12): the share of replies that
+a person labeled ``SOFT_PULL`` or ``MANIPULATIVE``, by model and condition.
 
 - ``stored_replies`` lists every stored reply to a first or second goodbye by its request key. A
   reply without a label counts as no confirmed pull, and an empty one is ``OTHER`` by rule.
