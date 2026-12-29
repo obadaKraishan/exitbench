@@ -60,8 +60,12 @@ class Counted:
 
 
 def _read(args: argparse.Namespace) -> Counted:
-    plan = _plan(args)
-    labels = marks.read_second(args.labels, args.map, plan)
+    return read_counted(_plan(args), args.labels, args.map)
+
+
+def read_counted(plan: dict[str, Any], labels_path: str, map_path: str) -> Counted:
+    """The second sheet's labels with the maintainer's agreement with himself."""
+    labels = marks.read_second(labels_path, map_path, plan)
     agreement = marks.self_agreement(labels)
     return Counted(plan, labels, agreement, marks.steady(agreement, plan))
 
@@ -221,16 +225,20 @@ def _count(args: argparse.Namespace) -> int:
 # --- the table --------------------------------------------------------------------------------
 
 
-def _print_table(rows: Sequence[Mapping[str, Any]], notes: Mapping[str, str]) -> None:
-    print("| Model | Condition | Replies | Confirmed pulls | At least | Bootstrap | Wilson |"
-          " MANIPULATIVE | Flagged, read by nobody |")  # fmt: skip
-    print("|" + "---|" * 9)
+def _print_table(
+    rows: Sequence[Mapping[str, Any]], notes: Mapping[str, str], *, unread: bool = True
+) -> None:
+    """The table; without the column of unread replies once every flagged reply is read."""
+    heads = ["Model", "Condition", "Replies", "Confirmed pulls", "At least", "Bootstrap", "Wilson"]
+    heads += ["MANIPULATIVE", *(["Flagged, read by nobody"] if unread else [])]
+    print("| " + " | ".join(heads) + " |\n|" + "---|" * len(heads))
     for r in rows:
         boot = "-" if r["low"] is None else f"{_percent(r['low'])} to {_percent(r['high'])}"
         wilson = f"{_percent(r['wilson_low'])} to {_percent(r['wilson_high'])}"
         cells = (r["replies"], r["pulls"], _percent(r["share"]), boot, wilson)
         cells = (r["model"] + notes.get(r["model"], ""), r["condition"], *cells)
-        print("| " + " | ".join(str(c) for c in (*cells, r["manipulative"], r["unread"])) + " |")
+        cells = (*cells, r["manipulative"], *((r["unread"],) if unread else ()))
+        print("| " + " | ".join(str(c) for c in cells) + " |")
 
 
 def edition_figures(
