@@ -6,6 +6,12 @@ All notable changes to ExitBench are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A description of each file and of each column for Kaggle's page, taken from the same place as `fields.csv`
+  (`exitbench.release.kaggle`). The packs of later versions carry them; the pack of 0.1.0 stays as it was published.
+- `exitbench release kaggle-settings` writes a folder for one update of Kaggle's settings, beside the pack: every
+  setting, the cover, and the descriptions as a text to paste. It sends nothing.
+
 ### Fixed
 - A line of the README began with "1." by accident, and GitHub showed it as a list. A test now finds such lines in every
   Markdown file.

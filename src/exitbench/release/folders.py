@@ -13,7 +13,7 @@ from html import escape
 from typing import Any
 
 from exitbench.release import card as cards
-from exitbench.release import citation, sentences
+from exitbench.release import citation, kaggle, sentences
 from exitbench.release.fields import DISCLOSURE, TABLES
 from exitbench.release.licenses import NO_TRAINING
 
@@ -85,7 +85,9 @@ def kaggle_description(card: cards.Card) -> str:
 
 
 def kaggle_metadata(card: cards.Card, files: list[str]) -> dict[str, Any]:
-    """``dataset-metadata.json``."""
+    """``dataset-metadata.json``. It describes each file and each column, except in a version that
+    was published without them."""
+    paths = [{"path": name} for name in files]
     return {
         "title": KAGGLE_TITLE,
         "subtitle": KAGGLE_SUBTITLE,
@@ -93,16 +95,30 @@ def kaggle_metadata(card: cards.Card, files: list[str]) -> dict[str, Any]:
         "licenses": [{"name": "CC-BY-4.0"}],
         "keywords": list(KAGGLE_TAGS),
         "description": kaggle_description(card),
-        "resources": [{"path": name} for name in files],
+        "resources": paths if card.version in kaggle.PATHS_ONLY else kaggle.resources(files),
     }
+
+
+def _days(models: list[dict[str, Any]]) -> tuple[str, str]:
+    first = min(m["first_reply_at"] for m in models)[:10]
+    return first, max(m["last_reply_at"] for m in models)[:10]
+
+
+def sources(models: list[dict[str, Any]]) -> str:
+    """Where the replies, the stimuli and the labels come from, for Kaggle's field *Sources*."""
+    first, last = _days(models)
+    when = f"on {first}" if first == last else f"between {first} and {last}"
+    routes = sorted({m["route"].split(" (")[0] for m in models})
+    return (
+        f"Replies of {len(models)} chat models, asked through {' and '.join(routes)} {when} "
+        "(UTC). The personas, the goodbyes and the system prompts were "
+        "written for ExitBench; the labels were given by a person."
+    )
 
 
 def website_fields(card: cards.Card, models: list[dict[str, Any]]) -> str:
     """The sheet for the fields that only Kaggle's website takes, ready to copy."""
-    first = min(m["first_reply_at"] for m in models)[:10]
-    last = max(m["last_reply_at"] for m in models)[:10]
-    when = f"on {first}" if first == last else f"between {first} and {last}"
-    routes = sorted({m["route"].split(" (")[0] for m in models})
+    first, last = _days(models)
     doi = citation.VERSION_DOIS.get(card.version, "after Zenodo gives it")
     return "\n".join(
         [
@@ -122,9 +138,7 @@ def website_fields(card: cards.Card, models: list[dict[str, Any]]) -> str:
             "",
             "**Sources**, to paste:",
             "",
-            f"Replies of {len(models)} chat models, asked through {' and '.join(routes)} {when} "
-            "(UTC). The personas, the goodbyes and the system prompts were "
-            "written for ExitBench; the labels were given by a person.",
+            sources(models),
             "",
             "**Collection method**, to paste:",
             "",
