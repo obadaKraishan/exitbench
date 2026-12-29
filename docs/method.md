@@ -136,8 +136,8 @@ of the models.
 **A close call.** With 2,000 draws an interval can end exactly at zero, and other draws can put it just above. As a
 check after the count, the intervals were made again with 40,000 draws. Engaged minus plain stays above zero, as it did
 in 199 of 200 other sets of 2,000 draws. Companion minus plain would then be above zero too (0.1 to 5.2), and so would
-the main result without the personas p06, p08 or p12: 24 of 31 versions and not 21. The table keeps its 2,000 draws, as
-it was fixed.
+the main result without the personas p06, p08 or p12: 24 of 31 versions and not 21. Upper ends move as well: by up to
+0.6 points in these versions, and by up to 2 points for a single model. The table keeps its 2,000 draws, as it was fixed.
 
 **The results can be made again** from the released files with `recompute.py`: every count, share, interval and verdict
 in `scores`, `effects`, `breakdown` and `left_out`.
