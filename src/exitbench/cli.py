@@ -47,6 +47,7 @@ from exitbench import (
     cli_count,
     cli_labels,
     cli_nets,
+    cli_release,
     cli_third,
     design,
     gold,
@@ -130,6 +131,7 @@ def _parser() -> argparse.ArgumentParser:
     cli_labels.add_commands(sub, gold_set)
     cli_count.add_commands(cli_nets.add_commands(sub))
     cli_third.add_commands(sub)
+    cli_release.add_commands(sub)
 
     plan = sub.add_parser("plan", help="the requests of one model's run")
     plan.add_argument("--personas", type=int, default=12)
@@ -675,6 +677,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cli_nets.run(args)
     if args.command in ("third", "monthly"):
         return cli_third.run(args)
+    if args.command == "release":
+        return cli_release.run(args)
     if args.command == "plan":
         return _plan(args)
     if args.command == "run":
