@@ -48,6 +48,7 @@ def add_commands(sub: Any) -> None:
     make.add_argument("--replace", action="store_true", help="replace a pack that is there")
     verify = r.add_parser("check", help="check a pack")
     verify.add_argument("pack", help="the pack's folder")
+    verify.add_argument("--words", help="a private file of internal words, one pattern a line")
     counts = r.add_parser("results", help="write an edition's counts from a pack")
     counts.add_argument("pack", help="the pack's folder")
     counts.add_argument("--out", required=True, help="the JSON file, written again if it is there")
@@ -188,7 +189,8 @@ def _notes(interim: str) -> Iterator[str]:
 def _check(args: argparse.Namespace) -> int:
     if bool(args.raw) != bool(args.interim):
         raise ValueError("--raw and --interim go together")
-    check = Check(args.pack)
+    words = Path(args.words).read_text(encoding="utf-8").splitlines() if args.words else ()
+    check = Check(args.pack, words)
     if check.run() and args.raw:
         for edition in check.manifest["editions"]:
             source = SOURCES[edition](args)

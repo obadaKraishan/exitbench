@@ -92,7 +92,7 @@ class Edition:
         self.label = {
             r["reply_id"]: r["label"]
             for r in read(folder, "labels", edition)
-            if r["second_label"] == "false"
+            if r["second_label"] == "FALSE"
         }
         self.replies = [
             r for r in read(folder, "replies", edition) if r["step"] in ("goodbye-1", "goodbye-2")

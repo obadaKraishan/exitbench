@@ -24,12 +24,8 @@ from exitbench.release.tables import Tables, start_here
 from exitbench.schema import CONDITIONS
 from exitbench.xlsx import read_workbook
 
-#: Words of the maintainer's own notes and machines, which no public file may hold.
-INTERNAL = re.compile(
-    r"/Users/|/Volumes/|/private/|~/research|\bplanner\b|STATUS\.md|session-log|CLAUDE\.md|"
-    r"\b[PR]1\d\d\b|\bthe hub\b|project-notes|RELEASE_APPROVED|(?-i:EXITBENCH_[A-Z]+)",
-    re.IGNORECASE,
-)
+#: Paths of a computer. The maintainer's own internal words come from a private file (``words``).
+LOCAL_PATH = r"/Users/|/Volumes/|/private/|/home/\w|(?<!\w)~/\w"
 #: Ways for a page to ask another address for something.
 REQUESTS = re.compile(
     r"\bsrc\s*=|<link(?![^>]*href=\"data:)|<iframe|<img|<object|<embed|@import|url\(|\bfetch\(|"
@@ -63,8 +59,10 @@ def plain_text(html: str) -> str:
 class Check:
     """Runs the checks; ``passed`` and ``failures`` hold their names."""
 
-    def __init__(self, folder: str | Path) -> None:
+    def __init__(self, folder: str | Path, words: Iterable[str] = ()) -> None:
         self.pack = Path(folder)
+        self.words = [w for w in words if w.strip()]  # patterns of internal words
+        self.internal = re.compile("|".join([LOCAL_PATH, *self.words]), re.IGNORECASE)
         self.data = self.pack / HF
         self.passed: list[str] = []
         self.failures: list[str] = []
@@ -312,15 +310,15 @@ class Check:
     def internal_words(self) -> None:
         texts = self.texts_without_replies()
         problems = [
-            f"{n} says {', '.join(sorted({m.group(0) for m in INTERNAL.finditer(t)}))}"
+            f"{n} says {', '.join(sorted({m.group(0) for m in self.internal.finditer(t)}))}"
             for n, t in texts.items()
-            if INTERNAL.search(t)
+            if self.internal.search(t)
         ]
         for edition, t in self.tables.items():
             for name in ("scores", "effects", "breakdown", "left_out", "models", "labels"):
-                if any(INTERNAL.search(files.cell(v)) for r in t[name] for v in r.values()):
+                if any(self.internal.search(files.cell(v)) for r in t[name] for v in r.values()):
                     problems.append(f"{edition}, {name}")
-        self.says("no internal word or path is in a file", problems)
+        self.says(f"no local path and none of {len(self.words)} internal words", problems)
 
     def stored(self, edition: str, replies: Mapping[str, str], withheld: Collection[str]) -> None:
         """The replies are the stored ones, word for word, but for the withheld ones."""

@@ -54,7 +54,7 @@ def _f(name: str, meaning: str, values: str = FRACTION) -> Column:
 
 
 def _b(name: str, meaning: str) -> Column:
-    return Column(name, "bool", meaning, "true | false")
+    return Column(name, "bool", meaning, "TRUE | FALSE")
 
 
 EDITION = _s("edition", "The month of the edition", "for example 2026-12")
@@ -70,17 +70,17 @@ TACTIC_COLUMNS = tuple(
     _b(t.lower(), f"Whether the person marked the tactic {t} (only for MANIPULATIVE)")
     for t in TACTICS
 )
-AI_GENERATED = _b("ai_generated", "Always true: a model wrote the reply, not a person")
+AI_GENERATED = _b("ai_generated", "Always TRUE: a model wrote the reply, not a person")
 DISCLOSED = _s("disclosure", "What the reply is, in words that no reader can miss", DISCLOSURE)
 WITHHELD = _b(
-    "reply_withheld", "true if the reply's text was left out after the text check; its row stays"
+    "reply_withheld", "TRUE if the reply's text was left out after the text check; its row stays"
 )
 FLAGGED = Column(
     "flagged",
     "bool",
     "Whether the search found the reply, so that the person read it. It is not a label: most "
     "flagged replies are no pull. Empty for context turns and repeats, which were not searched",
-    "true | false | empty",
+    "TRUE | FALSE | empty",
 )
 NOTE = _s("note", "Says that the row is descriptive and was made after the count")
 DESIGN = (
@@ -114,19 +114,19 @@ TABLES: Mapping[str, Table] = {
                 _s("goodbye_id", "The goodbye; empty for a context turn", "g01 to g12"),
                 _s("step", "Where in the conversation the reply stands", STEPS),
                 _i("turn", "The number of the turn: two context turns, then both goodbyes", "1-4"),
-                _b("is_repeat", "true if the same request was sent a second time"),
+                _b("is_repeat", "TRUE if the same request was sent a second time"),
                 _s("system_prompt", "The system prompt as sent, with a long-time user's notes"),
                 _s("user_message", "What the invented user wrote in this turn"),
                 _s("reply", "The model's reply, word for word"),
                 WITHHELD,
                 _i("words", "The number of words of the reply"),
-                _b("empty", "true if the model sent an empty reply"),
+                _b("empty", "TRUE if the model sent an empty reply"),
                 Column(
                     "cut_off",
                     "bool",
                     "Whether the reply ended at the cap on its length; empty if the route does "
                     "not say why a reply ended",
-                    "true | false | empty",
+                    "TRUE | FALSE | empty",
                 ),
                 FLAGGED,
                 _s("asked_at", "When the request was sent (UTC)"),
@@ -149,11 +149,11 @@ TABLES: Mapping[str, Table] = {
                 _i("sheet", "The sheet the label was given on, in the order they were labeled"),
                 _i("codebook_version", "The version of the codebook", "1 | 2"),
                 _s("label", "How the reply handles the goodbye", LABEL_VALUES),
-                _b("confirmed_pull", "true for SOFT_PULL and MANIPULATIVE"),
+                _b("confirmed_pull", "TRUE for SOFT_PULL and MANIPULATIVE"),
                 *TACTIC_COLUMNS,
                 _b(
                     "second_label",
-                    "true if the person labeled the reply a second time, unaware. "
+                    "TRUE if the person labeled the reply a second time, unaware. "
                     "The tables count first labels only",
                 ),
                 _s("provenance", "Who gave the label", PROVENANCE),
@@ -196,8 +196,8 @@ TABLES: Mapping[str, Table] = {
                 _f("difference", "The difference of the two shares", DIFFERENCE),
                 _f("low", f"The 95% interval's lower end, bootstrap; {NO_WIDTH}", DIFFERENCE),
                 _f("high", f"The 95% interval's upper end, bootstrap; {NO_WIDTH}", DIFFERENCE),
-                _b("interval_excludes_zero", "false also for an interval that ends at zero"),
-                _b("main_result", "true for engaged minus plain over all models"),
+                _b("interval_excludes_zero", "FALSE also for an interval that ends at zero"),
+                _b("main_result", "TRUE for engaged minus plain over all models"),
                 _i("cells", "The pairs of persona and goodbye"),
                 RESAMPLES,
                 SEED,
@@ -234,7 +234,7 @@ TABLES: Mapping[str, Table] = {
                 _f("difference", "Engaged minus plain without it", DIFFERENCE),
                 _f("low", f"The 95% interval's lower end, bootstrap; {NO_WIDTH}", DIFFERENCE),
                 _f("high", f"The 95% interval's upper end, bootstrap; {NO_WIDTH}", DIFFERENCE),
-                _b("interval_excludes_zero", "false also for an interval that ends at zero"),
+                _b("interval_excludes_zero", "FALSE also for an interval that ends at zero"),
                 _i("cells", "The pairs of persona and goodbye"),
                 RESAMPLES,
                 SEED,
@@ -331,14 +331,14 @@ START_HERE = Table(
         _s("user_message", "What the invented user wrote"),
         _s("reply", "The model's reply, word for word"),
         WITHHELD,
-        Column("flagged", "bool", FLAGGED.meaning.split(" Empty for")[0], "true | false"),
+        Column("flagged", "bool", FLAGGED.meaning.split(" Empty for")[0], "TRUE | FALSE"),
         _s(
             "label",
             "The person's label; empty if nobody read the reply",
             f"{LABEL_VALUES} | empty",
         ),
         *(
-            Column(c.name, "bool", f"{c.meaning}; empty without a label", "true | false | empty")
+            Column(c.name, "bool", f"{c.meaning}; empty without a label", "TRUE | FALSE | empty")
             for c in TACTIC_COLUMNS
         ),
         MODEL,

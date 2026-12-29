@@ -36,7 +36,7 @@ def cell(value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, bool):
-        return "true" if value else "false"
+        return "TRUE" if value else "FALSE"  # R, pandas and Excel read these as logical values
     return repr(value) if isinstance(value, float) else str(value)
 
 

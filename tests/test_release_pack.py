@@ -39,10 +39,10 @@ def seal(folder):
     pack.write_manifest(folder, editions, old["version"])
 
 
-def faults(folder, *, sealed=True):
+def faults(folder, *, sealed=True, words=()):
     if sealed:
         seal(folder)
-    check = Check(folder)
+    check = Check(folder, words)
     assert not check.run()
     return " | ".join(check.failures)
 
@@ -218,9 +218,10 @@ def test_a_zenodo_file_that_is_not_the_datasets_is_found(copy):
 
 def test_an_internal_word_is_found(copy):
     path = copy / HF / "METHOD.md"
-    path.write_text("As the planner said, see /Users/someone and P179.\n")
-    said = faults(copy)
-    assert "/Users/" in said and "P179" in said and "planner" in said
+    path.write_text("As the Wizard said, see /Users/someone and W-17.\n")
+    said = faults(copy, words=[r"\bwizard\b", r"\bW-\d+\b", ""])
+    assert "/Users/" in said and "Wizard" in said and "W-17" in said
+    assert "Wizard" not in faults(copy)
 
 
 def test_the_replies_are_held_to_the_stored_ones(copy):
