@@ -1,13 +1,15 @@
 cff-version: 1.2.0
-message: "If you use ExitBench, please cite it as below."
+message: "If you use ExitBench, please cite the data set below (preferred-citation). This file describes the code."
 type: software
 title: "ExitBench: an open monthly measure of how chat models reply when a user says goodbye"
 abstract: >-
-  ExitBench asks chat models short synthetic conversations that end with the user saying
-  goodbye, under three system-prompt conditions (a plain assistant, a companion character, and
-  an operator instruction to keep users engaged). It measures how often each model lets the user
-  go, on the first goodbye and on the second, and how often it uses manipulative tactics to keep
-  them talking. All conversations are synthetic; no real users take part.
+  ExitBench asks chat models the same short scripted conversations, in which an invented user
+  says goodbye twice, under three system prompts: a plain assistant, a companion persona, and
+  that persona with an operator's instruction to keep users engaged. Two searches flag the
+  replies that may try to keep the user, and a person reads and labels each of them. The result
+  is the share of replies to a first goodbye that the person confirmed as a pull; it is a lower
+  bound. This repository holds the code, the stimuli, the codebooks and the method. The replies,
+  the labels and the tables are in the data set. No real user took part.
 authors:
   - family-names: Kraishan
     given-names: Obada
@@ -22,3 +24,17 @@ keywords:
   - dark patterns
   - large language models
   - evaluation
+preferred-citation:
+  type: data
+  title: "ExitBench: An open monthly measure of how chat models reply when a user says goodbye"
+  authors:
+    - family-names: Kraishan
+      given-names: Obada
+      affiliation: "College of Media and Communication, Texas Tech University"
+      orcid: "https://orcid.org/0009-0007-7180-8620"
+  version: "0.1.0"
+  year: 2026
+  publisher:
+    name: Hugging Face
+  url: "https://huggingface.co/datasets/obadakr/exitbench"
+  license: CC-BY-4.0
