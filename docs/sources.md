@@ -219,10 +219,18 @@ before.
 | Kaggle, Terms of Use and Benchmarks page | | not opened by a script | read by the maintainer in a browser on 2026-11-27 (UTC): nothing forbids sharing the answers in a research dataset |
 
 **No page forbids publishing the replies.** One sentence needs a reading. Open Inference's terms (section 13) do not
-allow "systematically retrieving content to build a collection or database without our written permission", and do not
-say what "content" is. The same terms give the customer the ownership of all output (section 8) and expect that output is
-shared (section 9). So the sentence is read as being about the company's own site, and not about a customer's output.
-It concerns the replies of one model, Gemma 4 31B IT.
+allow "systematically retrieving content to build a collection or database without our written permission". It concerns
+the replies of one model, Gemma 4 31B IT. The page was read again for this on 2026-12-29 (still of 8 June 2026):
+- **The "Platform"** is the company's site "and any related website, application, or media channel"; it provides the
+  service that answers requests.
+- **"Customer Content"** is what a customer sends and what comes back, input and output together. The customer owns the
+  output (section 8).
+- **"Company Content"** is all content on the platform "excluding Customer Content" (section 14).
+- **Section 9** expects that output is shared: the customer has to check it, "including human review where appropriate,
+  before using or sharing it". ExitBench's own checks are in the dataset's card: scripts checked every reply's text, and
+  a person read every flagged reply, not all of them.
+
+So the sentence is read as being about the company's own content, and not about a customer's output.
 
 **What the pages ask for, and where it is done:** every reply names its model and says that a model wrote it; the card,
 the workbook, the page and `LICENSES.md` say that facts in the replies are not checked; the request not to train on the
