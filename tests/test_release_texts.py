@@ -87,7 +87,7 @@ def test_the_readme_says_the_same_and_no_figure_of_its_own():
 
 def test_the_method_is_short_and_says_the_known_figures():
     text = (ROOT / "docs" / "method.md").read_text("utf-8")
-    assert len(text.split()) <= 2500
+    assert len(text.split()) <= 2750
     assert f"flagged {KEPT['flagged']} of the" in text
     assert f"{KEPT['replies']:,} of {KEPT['planned']:,} replies" in text
     assert f"{KEPT['labels']} labels on {KEPT['labeled_replies']} replies" in squeeze(text)

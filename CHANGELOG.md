@@ -137,6 +137,10 @@ All notable changes to ExitBench are listed here. The format follows
 - The rules from the next edition on (`data/check-v2.json`, `from_the_next_edition_on`), decided on 2026-12-28,
   before that edition's first request: the maintainer reads every flagged reply, without a cap or a second
   judge, and the bootstrap takes 20,000 resamples. Edition 2026-12 keeps its table.
+- More rules for later editions (`data/check-v2.json`, `added_on_2026_12_29_for_the_next_editions`;
+  `docs/method.md`, section 8), decided on 2026-12-29, before the first request of the edition after 2026-12: a
+  second planned comparison (implied goodbyes minus goodbyes said in words), the tactics as counts, and
+  version 2 of the codebook only.
 - The release of an edition (`exitbench.release`; `exitbench release textcheck`, `build`, `check` and
   `results`). Nothing in it publishes anything.
   - Where the confirmed pulls sit by goodbye and persona, and the main result without each model, goodbye

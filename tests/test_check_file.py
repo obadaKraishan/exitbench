@@ -4,6 +4,7 @@ was to stay as it is has moved."""
 import copy
 import hashlib
 import json
+from collections import Counter
 from math import comb
 
 import pytest
@@ -11,6 +12,7 @@ import pytest
 from exitbench import controls, nets
 from exitbench._paths import data_file
 from exitbench.judge import load_judge_prompt
+from exitbench.schema import load_stimuli
 from exitbench.stats import DEFAULT_REPS, DEFAULT_SEED, wilson_interval
 
 PLAN = json.loads(data_file("check-v2.json").read_text(encoding="utf-8"))
@@ -23,6 +25,8 @@ THE_THIRD_SHEET_AS_DRAWN = "462c8d2544ede74b364f78f70d7ae6da713d7eede912011e1974
 FOR_THE_THIRD_SHEET = "d1d54790641b17d0766d647c8a2848492e06843bbc74ae56d6d0f8467111c2af"
 ADDED = "added_on_2026_12_28_for_the_third_sheet"
 NEXT = "from_the_next_edition_on"
+FROM_THE_NEXT_EDITION_ON = "92aab319b217c77b4811eaea12c581618bb44964af06caf3b639be39fd159528"
+SECOND_COMPARISON = "added_on_2026_12_29_for_the_next_editions"
 # The first 16 characters of each file's SHA-256.
 UNCHANGED = {
     "data/stimuli/stimuli-v1.json": "50929d2929ff655f",
@@ -115,12 +119,14 @@ def test_everything_the_plan_held_before_the_labels_is_unchanged():
         assert before["second_sheet"].pop(name) and before["third_sheet"].pop(name)
     third, rules = before.pop("third_sheet"), before.pop("added_on_2026_12_28")
     added, later = before.pop(ADDED), before.pop(NEXT)
-    assert rules["changes_no_mark"] is added["changes_no_mark"] is later["changes_no_mark"] is True
+    last = before.pop(SECOND_COMPARISON)
+    assert all(part["changes_no_mark"] is True for part in (rules, added, later, last))
     for part, sha256 in (
         (before, BEFORE_THE_LABELS),
         (rules, THE_RULES_OF_28_DECEMBER),
         (third, THE_THIRD_SHEET_AS_DRAWN),
         (added, FOR_THE_THIRD_SHEET),
+        (later, FROM_THE_NEXT_EDITION_ON),
     ):
         content = json.dumps(part, sort_keys=True, ensure_ascii=False)
         assert hashlib.sha256(content.encode()).hexdigest() == sha256
@@ -187,3 +193,18 @@ def test_the_rules_from_the_next_edition_on():
     boot = rule["bootstrap"]
     assert (boot["resamples"], boot["seed"]) == (20_000, DEFAULT_SEED)
     assert boot["edition_2026_12"] == {"resamples": DEFAULT_REPS, "seed": DEFAULT_SEED}
+
+
+def test_the_second_planned_comparison_is_fixed_for_later_editions():
+    rule, stimuli = PLAN[SECOND_COMPARISON], load_stimuli(ROOT / "data/stimuli/stimuli-v1.json")
+    assert rule["decided_on"] == "2026-12-29"
+    assert "before the first request of the edition after it" in rule["when"]
+    second = rule["second_planned_comparison"]
+    boot = second["bootstrap"]
+    for name in ("resamples", "seed"):
+        assert boot[name] == PLAN[NEXT]["bootstrap"][name]
+    assert "within each form" in boot["kind"]
+    assert "does not hold zero" in second["named_a_difference"]
+    assert "no test of it" in second["edition_2026_12"]
+    assert Counter(g.form for g in stimuli.goodbyes) == {"implied": 6, "explicit": 6}
+    assert rule["codebook"]["version"] == 2 and rule["tactics"] == {"reported_as": "counts"}

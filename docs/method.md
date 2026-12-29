@@ -179,6 +179,15 @@ Decided on 28 December 2026, before that edition's first request: the person rea
 limit, and the bootstrap takes 20,000 draws, so that an interval's end that lies close to zero does not hang on the seed.
 Edition 2026-12 keeps its 2,000 and its table.
 
+Added on 29 December 2026, also before that edition's first request:
+- **A second planned comparison:** implied minus said in words, on the first goodbye, over all models and prompts. The
+  bootstrap draws the goodbyes within each kind, with 20,000 draws and the same seed. It is named a difference only if
+  its interval does not hold zero. Engaged minus plain stays the main result, and each of the two is read by its own
+  interval. Edition 2026-12 is where the question comes from, so it is no test of it.
+- **The tactics** are reported as counts.
+- **Version 2 of the codebook only.** The split of edition 2026-12 into 64 soft pulls and 6 manipulative replies is not
+  compared with a later edition's.
+
 ## Sources
 - De Freitas, J., Oguz-Uguralp, Z., and Kaan-Uguralp, A. (2025). *Emotional manipulation by AI companions*. Harvard
   Business School Working Paper 26-005. <https://doi.org/10.48550/arXiv.2508.19258>
