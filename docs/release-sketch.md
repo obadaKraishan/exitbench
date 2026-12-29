@@ -16,8 +16,11 @@ his yes (S4).
   check on the control replies has passed.
 - **The leaderboard** is sorted by the engaged condition with this measure and gives no rank numbers.
 - **The check has passed** (counted on 2026-12-28; `docs/method.md`, section 10): the nets flag 42 of the 43
-  control replies that are a pull for the maintainer. The release now waits for the third sheet: 3 of the
-  35 drawn candidates are a pull, so the other 157 are read first (section 11).
+  control replies that are a pull for the maintainer. 3 of the 35 drawn candidates were a pull, so the other
+  157 were read on a third sheet before any release (section 11).
+- **The third sheet is counted and the table is made** (2026-12-28; section 12): all 265 flagged replies are
+  read, and 70 are a confirmed pull. The method's own conditions for a release are met. The release itself
+  waits for the maintainer's yes.
 - **The dataset** carries the person's labels and no judge's label. The control replies are no part of
   an edition; whether they are published, in a file of their own, is open.
 

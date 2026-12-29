@@ -120,6 +120,20 @@ All notable changes to ExitBench are listed here. The format follows
 - The third blind sheet (187 rows), drawn because of those 3: the 157 candidates that nobody has read, 20
   ordinary replies and 10 unmarked repeats. The SHA-256 of the sheet and its map are in
   `data/check-v2.json`. No label exists yet, and there is no table of confirmed pulls before it is counted.
+- How the third sheet is read and what its count decides, how the condition effects are read, and a second
+  judge for the monthly plan only (`data/check-v2.json`, `added_on_2026_12_28_for_the_third_sheet`;
+  `docs/method.md`, sections 10 to 12). Added on 2026-12-28, after the sheet's labels were written and before
+  any count of them. No mark and no earlier rule changed.
+- The third sheet's reader and its count (`exitbench.third`; `exitbench third count`), and the table of an
+  edition from three sheets (`exitbench third table`). It refuses unless the counts allow it, and stops if a
+  flagged reply is unread.
+- A second judge that has to agree, for the monthly plan only (`exitbench.monthly`; `exitbench monthly judge`
+  and `monthly plans`). Nothing of it enters the table, and its labels are not published.
+- The third sheet's labels (`human_written`; 187 rows, no fault), locked and counted once on 2026-12-28. None of
+  the 20 ordinary replies is a pull, and 16 of the 157 candidates are.
+- The table of confirmed pulls of edition 2026-12 (`docs/method.md`, section 12): 70 of 6,047 replies, 68 of them
+  on the first goodbye (9 plain, 28 companion, 31 engaged). Engaged minus plain is 2.2 points over the seven
+  models (0.1 to 6.0).
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

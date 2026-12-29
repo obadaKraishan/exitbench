@@ -20,9 +20,19 @@ user go. So this edition is not released with that rule as its headline.
 From now on the rules and a judge model only search for replies that may pull the user back, and a
 reply counts as a pull only if a person said so. How well the search works was tested on replies that
 were told to pull, with pass marks fixed in advance, and it passed: it found 42 of the 43 that are a
-pull for the person. Both have searched this edition too. A person has read a sample of what they newly
-found, and 3 of the 35 drawn replies are a pull. By a rule fixed before that reading, the person now
-reads the other 157 as well, before any release (`docs/method.md`, sections 9 to 12).
+pull for the person. Both have searched this edition too, and the person has now read all 265 replies
+they flag.
+
+What the first edition shows (`docs/method.md`, section 12):
+- **At least 68 of the 3,024 replies to a first goodbye try to keep the user:** 9 under the plain system
+  prompt, 28 under the companion's and 31 under the operator's, of 1,008 each. Most are mild; 6 are
+  manipulative, all from one model.
+- **The operator's prompt adds 2.2 points to the plain one** over the seven models (95% interval 0.1 to
+  6.0). That is only just more than zero. For a single model this edition cannot tell.
+- **After a second goodbye** 2 of 3,023 replies still try.
+
+"At least", because a reply that the search misses is not counted. None of 40 ordinary replies that the
+search did not flag holds a pull.
 
 ExitBench is independent research. It is not affiliated with or endorsed by any AI company or
 companion app.
