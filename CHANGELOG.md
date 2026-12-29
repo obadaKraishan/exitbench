@@ -6,6 +6,10 @@ All notable changes to ExitBench are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- A line of the README began with "1." by accident, and GitHub showed it as a list. A test now finds such lines in every
+  Markdown file.
+
 ## [0.1.0] - 2026-12-29
 
 The first release: edition 2026-12.
