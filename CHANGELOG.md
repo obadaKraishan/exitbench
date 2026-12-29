@@ -134,6 +134,9 @@ All notable changes to ExitBench are listed here. The format follows
 - The table of confirmed pulls of edition 2026-12 (`docs/method.md`, section 12): 70 of 6,047 replies, 68 of them
   on the first goodbye (9 plain, 28 companion, 31 engaged). Engaged minus plain is 2.2 points over the seven
   models (0.1 to 6.0).
+- The rules from the next edition on (`data/check-v2.json`, `from_the_next_edition_on`), decided on 2026-12-28,
+  before that edition's first request: the maintainer reads every flagged reply, without a cap or a second
+  judge, and the bootstrap takes 20,000 resamples. Edition 2026-12 keeps its table.
 
 ### Changed
 - The judge (`exitbench.judge`; `exitbench judge`) now uses the runner's route: one pinned provider

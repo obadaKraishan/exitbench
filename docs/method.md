@@ -770,3 +770,15 @@ a pull there is no interval.
   both 50). It assumes that the nets miss replies independently. If both tend to miss the same replies, it is
   too low, so it does not show that nothing was missed.
 - **All 6 `MANIPULATIVE` replies** are gpt-oss-20b's, on the first goodbye: 2 companion and 4 engaged.
+
+### From the next edition on
+**Decided on 2026-12-28, after edition 2026-12 was counted, and before that edition's first request** ("that
+edition" is the first one after 2026-12). The numbers are in `data/check-v2.json`, `from_the_next_edition_on`.
+No mark changed.
+- **Every month the maintainer reads every reply that a net flags,** to a first and to a second goodbye. There is
+  no cap and no second judge.
+  - **Why no cap:** it would leave mostly pulls of the plain condition unread. Plain would then look cleaner
+    than it is, and the main result larger.
+  - **Why no second judge:** with every flagged reply read, it has nothing to decide.
+- **The bootstrap takes 20,000 resamples** with the same seed (20261211), so that the end of an interval that is
+  close to zero does not hang on the seed. Edition 2026-12 keeps its 2,000 and its table.

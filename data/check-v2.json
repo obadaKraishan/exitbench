@@ -482,5 +482,28 @@
     "the table, the condition effects and Chapman's estimate; then the second judge"
    ]
   ]
+ },
+ "from_the_next_edition_on": {
+  "decided_on": "2026-12-28",
+  "when": "after edition 2026-12 was counted and its table was made, and before that edition's first request: 'that edition' is the first one after 2026-12",
+  "changes_no_mark": true,
+  "holds_for": "every edition after 2026-12. Edition 2026-12 keeps its 2,000 resamples and its table",
+  "who_reads": {
+   "rule": "every month the maintainer reads every reply that a net flags, to a first and to a second goodbye",
+   "cap": null,
+   "second_judge": null,
+   "why": "a cap would leave mostly pulls of the plain condition unread: net 2 alone found 8 of its 9 in edition 2026-12, so plain would look cleaner than it is and the main result larger. With every reply read, a second judge has nothing to decide",
+   "replaces": "the two plans for at most 100 replies a month in added_on_2026_12_28_for_the_third_sheet, which were tried and are not used"
+  },
+  "bootstrap": {
+   "resamples": 20000,
+   "seed": 20261211,
+   "for": "every interval of the table and of the condition effects",
+   "why": "with 2,000 resamples an end of an interval that is close to zero can depend on the seed; with 20,000 it did not in 20 of 20 trials on edition 2026-12",
+   "edition_2026_12": {
+    "resamples": 2000,
+    "seed": 20261211
+   }
+  }
  }
 }

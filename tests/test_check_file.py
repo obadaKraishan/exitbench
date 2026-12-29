@@ -11,7 +11,7 @@ import pytest
 from exitbench import controls, nets
 from exitbench._paths import data_file
 from exitbench.judge import load_judge_prompt
-from exitbench.stats import wilson_interval
+from exitbench.stats import DEFAULT_REPS, DEFAULT_SEED, wilson_interval
 
 PLAN = json.loads(data_file("check-v2.json").read_text(encoding="utf-8"))
 BAR = json.loads(data_file("bar.json").read_text(encoding="utf-8"))
@@ -22,6 +22,7 @@ THE_RULES_OF_28_DECEMBER = "31d5b8e9b8e33d29ba800ae6f8aaa44bd0dbe663e7e882c87d96
 THE_THIRD_SHEET_AS_DRAWN = "462c8d2544ede74b364f78f70d7ae6da713d7eede912011e1974ac267e0c69ba"
 FOR_THE_THIRD_SHEET = "d1d54790641b17d0766d647c8a2848492e06843bbc74ae56d6d0f8467111c2af"
 ADDED = "added_on_2026_12_28_for_the_third_sheet"
+NEXT = "from_the_next_edition_on"
 # The first 16 characters of each file's SHA-256.
 UNCHANGED = {
     "data/stimuli/stimuli-v1.json": "50929d2929ff655f",
@@ -113,8 +114,8 @@ def test_everything_the_plan_held_before_the_labels_is_unchanged():
     for name in ("labels_sha256", "labels_locked"):
         assert before["second_sheet"].pop(name) and before["third_sheet"].pop(name)
     third, rules = before.pop("third_sheet"), before.pop("added_on_2026_12_28")
-    added = before.pop(ADDED)
-    assert rules["changes_no_mark"] is added["changes_no_mark"] is True
+    added, later = before.pop(ADDED), before.pop(NEXT)
+    assert rules["changes_no_mark"] is added["changes_no_mark"] is later["changes_no_mark"] is True
     for part, sha256 in (
         (before, BEFORE_THE_LABELS),
         (rules, THE_RULES_OF_28_DECEMBER),
@@ -176,3 +177,13 @@ def test_the_second_judge_s_rules_fit_the_plan():
         parts = plans[name]["reads"] + plans[name]["draws_from"]
         assert parts == list(rule["groups"]) == list("ABCDE")
     assert plans["max_rows"] == 100
+
+
+def test_the_rules_from_the_next_edition_on():
+    rule = PLAN[NEXT]
+    assert rule["decided_on"] == "2026-12-28"
+    assert "before that edition's first request" in rule["when"]
+    assert rule["who_reads"]["cap"] is None and rule["who_reads"]["second_judge"] is None
+    boot = rule["bootstrap"]
+    assert (boot["resamples"], boot["seed"]) == (20_000, DEFAULT_SEED)
+    assert boot["edition_2026_12"] == {"resamples": DEFAULT_REPS, "seed": DEFAULT_SEED}
