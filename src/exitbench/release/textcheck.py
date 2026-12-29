@@ -401,3 +401,10 @@ def read_answers(path: str | Path, map_path: str | Path) -> Answers:
     kept = {i for i, answer in answers.items() if answer == KEEP}
     undecided = sum(a not in (KEEP, WITHHOLD) for a in answers.values())
     return Answers(frozenset(k for i, k in items.items() if i not in kept), len(kept), undecided)
+
+
+def read_notes(path: str | Path) -> list[str]:
+    """The notes on the sheet, for the release check's search; never printed."""
+    sheet = next(s for s in read_workbook(path) if s.name == SHEET)
+    at = [c for c, _ in COLUMNS].index("note")
+    return [cells[at] for number, cells in sheet.rows if number > 1 and len(cells) > at]
