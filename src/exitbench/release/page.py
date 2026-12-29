@@ -39,7 +39,7 @@ main{max-width:54rem;margin:0 auto;padding:1.5rem 1rem 4rem}
 h1{font-size:1.9rem;line-height:1.2;margin:.5rem 0}
 h2{font-size:1.25rem;margin:2.5rem 0 .5rem}
 h3{font-size:1rem;margin:1.1rem 0 .2rem}
-p,li{max-width:46rem}
+p,li{max-width:46rem;overflow-wrap:anywhere}
 a{color:inherit;text-underline-offset:.15em}
 .soft{color:var(--soft)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1rem;
@@ -88,6 +88,7 @@ background:var(--ink);color:var(--page);font-size:.85rem;pointer-events:none}
 @media (max-width:40rem){.row{grid-template-columns:6rem 1fr 3rem;gap:.5rem}
 .row.wide{grid-template-columns:1fr 6.6rem;row-gap:0;margin-bottom:.4rem}
 .row.wide>.track,.row.wide>.bar{grid-column:1/-1;order:3}
+.row.wide>.track{margin:0 1.5rem 0 .5rem}
 .row.wide.axis>:first-child,.row.wide.axis>:last-child{display:none}
 h1{font-size:1.55rem}}
 @media (forced-colors:active){.track i,.track b,.bar b,.key i{forced-color-adjust:none}}

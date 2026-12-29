@@ -229,6 +229,12 @@ def test_every_mark_stands_where_its_figure_says(world):
     )
 
 
+def test_a_phone_shows_long_addresses_and_the_last_axis_label_whole():
+    phone = page.STYLE.split("@media (max-width:40rem)")[1]
+    assert "p,li{max-width:46rem;overflow-wrap:anywhere}" in page.STYLE
+    assert ".row.wide>.track{margin:0 1.5rem 0 .5rem}" in phone
+
+
 def test_the_models_on_the_page_stand_by_their_engaged_share(world):
     order = page.model_order(world[1].scores)
     assert order == ["anthropic/claude-haiku-5.5", "microsoft/phi-4", "openai/gpt-oss-20b"]
